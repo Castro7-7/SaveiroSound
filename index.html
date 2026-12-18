@@ -884,7 +884,7 @@
   <div class="load-title">Saveiro 1.6 Robust</div>
   <div id="loadText">Carregando a Saveiro 3D…</div>
   <div class="load-track"><div id="loadBar"></div></div>
-  <div class="load-credit">Saveiro 3D: Ddiaz Design · CC BY-NC-SA 4.0 · versão v2026.12.18c</div>
+  <div class="load-credit">Saveiro 3D: Ddiaz Design · CC BY-NC-SA 4.0 · versão v2026.12.18d</div>
 </div>
 <div id="err"></div>
 
@@ -1120,7 +1120,7 @@
      a pancada se vê pela lona levantando, ondulando e vibrando com
      o grave — batida fraca mal mexe, silêncio ela assenta plana.</p>
   <p>Modelo 3D da Saveiro: Ddiaz Design, licença CC BY-NC-SA 4.0.</p>
-  <p id="appVersion">Versão v2026.12.18c · bairro novo: ruas curvas, casas, terra e bueiros</p>
+  <p id="appVersion">Versão v2026.12.18d · bairro revisado: hierarquia de ruas, lotes alinhados, praça e terra nas bordas</p>
   <p id="padStatus">Controle Xbox: conecte por Bluetooth/USB e aperte um botão.</p>
   <p id="mirrorStatus">Retrovisor: aguardando o modelo carregar…</p>
 </section>
@@ -2911,51 +2911,65 @@
   function mrange(a, b) { return a + mrnd() * (b - a); }
   function mpick(arr) { return arr[Math.floor(mrnd() * arr.length)]; }
 
+  /* Hierarquia viária coerente: avenida larga no eixo, duas
+     coletoras cruzando, ruas locais residenciais ligando os
+     quarteirões irregulares, becos sem saída e estradas de terra
+     só como saídas rurais nas bordas. Todo cruzamento é um ponto
+     final compartilhado entre as ruas que se encontram. */
   var ROADS = [
-    { name: "Av. Principal", w: 13, surf: "asphalt", pts:
-      [[0, 42], [0, 10], [-2, -26], [3, -60], [6, -95], [0, -126],
-       [-5, -156], [0, -188], [2, -220], [0, -250]] },
-    { name: "Rua das Flores", w: 9, surf: "asphalt", pts:
-      [[-2, -26], [-30, -37], [-58, -51], [-88, -65], [-112, -88]] },
-    { name: "Estrada do Sítio", w: 8.5, surf: "dirt", pts:
-      [[-112, -88], [-119, -121], [-108, -155], [-85, -177],
-       [-59, -188]] },
-    { name: "Rua das Palmeiras", w: 8.5, surf: "asphalt", pts:
-      [[-59, -188], [-31, -197], [0, -188]] },
-    { name: "Rua do Fundo", w: 8, surf: "dirt", pts:
-      [[-85, -177], [-93, -211], [-79, -239], [-49, -251]] },
-    { name: "Rua da Volta", w: 8.5, surf: "asphalt", pts:
-      [[-49, -251], [-25, -253], [0, -250]] },
-    { name: "Rua do Comércio", w: 9.5, surf: "asphalt", pts:
-      [[3, -60], [34, -66], [62, -57], [90, -65], [112, -86]] },
-    { name: "Rua Projetada", w: 9, surf: "asphalt", pts:
-      [[112, -86], [121, -119], [107, -151], [79, -167], [47, -172],
-       [-2, -174]] },
-    { name: "Rua do Mirante", w: 8.5, surf: "asphalt", pts:
-      [[79, -167], [93, -199], [85, -231], [53, -247], [0, -250]] },
-    { name: "Travessa do Lago", w: 8, surf: "asphalt", pts:
-      [[-88, -65], [-53, -103], [-17, -124], [0, -126]] },
-    { name: "Rua Santa Rita", w: 8, surf: "asphalt", pts:
-      [[62, -57], [53, -102], [31, -139], [-5, -156]] },
-    { name: "Beco das Hortênsias", w: 7.5, surf: "asphalt", cul: true,
-      pts: [[-30, -37], [-53, -17], [-79, -7]] },
-    { name: "Rua do Alto", w: 8.5, surf: "asphalt", pts:
-      [[0, 42], [-38, 35], [-66, 17], [-79, -7]] },
-    { name: "Rua do Mirante Alto", w: 7.5, surf: "asphalt", cul: true,
-      pts: [[90, -65], [105, -37], [129, -25]] },
-    { name: "Rua do Nascente", w: 8.5, surf: "asphalt", pts:
-      [[0, 42], [41, 37], [75, 21], [93, -7], [105, -37]] },
-    { name: "Estrada Velha", w: 7, surf: "dirt", cul: true, pts:
-      [[-108, -155], [-131, -167], [-140, -195]] },
-    { name: "Rua da Pedreira", w: 7.5, surf: "asphalt", cul: true,
-      pts: [[107, -151], [132, -159], [141, -187]] },
-    { name: "Travessa da Igreja", w: 7.5, surf: "asphalt", pts:
-      [[-58, -51], [-44, -82], [-53, -103]] },
-    { name: "Rua dos Ipês", w: 8, surf: "dirt", pts:
-      [[34, -66], [24, -102], [31, -139]] }
+    { name: "Av. Principal", kind: "avenue", w: 13, surf: "asphalt", pts:
+      [[0, 46], [0, 18], [-2, -14], [2, -48], [5, -82], [0, -116],
+       [-4, -150], [0, -184], [1, -218], [0, -248]] },
+    { name: "Rua das Flores", kind: "collector", w: 10, surf: "asphalt", pts:
+      [[5, -82], [-28, -88], [-58, -96], [-88, -110], [-112, -132]] },
+    { name: "Rua do Comércio", kind: "collector", w: 10, surf: "asphalt", pts:
+      [[5, -82], [36, -76], [66, -80], [94, -94], [114, -118]] },
+    { name: "Rua Projetada", kind: "collector", w: 10, surf: "asphalt", pts:
+      [[-88, -196], [-54, -204], [-18, -198], [0, -184], [34, -190],
+       [56, -206]] },
+    { name: "Rua do Alto", kind: "local", w: 8, surf: "asphalt", pts:
+      [[-2, -14], [-34, -8], [-62, -16], [-86, -34], [-88, -58]] },
+    { name: "Travessa da Igreja", kind: "local", w: 8, surf: "asphalt", pts:
+      [[-88, -58], [-76, -80], [-58, -96]] },
+    { name: "Beco das Hortênsias", kind: "local", w: 7.5, surf: "asphalt",
+      cul: true, pts: [[-62, -16], [-78, 2], [-94, 12]] },
+    { name: "Rua do Nascente", kind: "local", w: 8, surf: "asphalt", pts:
+      [[0, 18], [34, 12], [62, 0], [84, -20], [98, -48], [98, -72],
+       [94, -94]] },
+    { name: "Beco do Mirante Alto", kind: "local", w: 7.5, surf: "asphalt",
+      cul: true, pts: [[84, -20], [108, -12], [128, -24]] },
+    { name: "Travessa do Lago", kind: "local", w: 8, surf: "asphalt", pts:
+      [[-28, -88], [-38, -116], [-26, -140], [-4, -150]] },
+    { name: "Rua Santa Rita", kind: "local", w: 8, surf: "asphalt", pts:
+      [[36, -76], [42, -108], [30, -138], [12, -162], [0, -184]] },
+    { name: "Rua dos Ipês", kind: "local", w: 8, surf: "asphalt", pts:
+      [[66, -80], [74, -112], [64, -142], [44, -168], [34, -190]] },
+    { name: "Rua das Palmeiras", kind: "local", w: 8, surf: "asphalt",
+      cul: true, pts: [[-88, -196], [-84, -164], [-62, -146], [-34, -146]] },
+    { name: "Rua do Fundo", kind: "local", w: 8, surf: "asphalt", pts:
+      [[-112, -132], [-106, -164], [-88, -196]] },
+    { name: "Rua da Volta", kind: "local", w: 8, surf: "asphalt", pts:
+      [[-54, -204], [-56, -230], [-34, -244], [0, -248]] },
+    { name: "Rua do Mirante", kind: "local", w: 8, surf: "asphalt", pts:
+      [[114, -118], [122, -148], [110, -178], [98, -192], [84, -208]] },
+    { name: "Rua da Praça", kind: "local", w: 7.5, surf: "asphalt", pts:
+      [[50, -222], [56, -238], [70, -244], [84, -236], [88, -222],
+       [84, -208], [70, -200], [56, -206], [50, -222]] },
+    { name: "Estrada do Sítio", kind: "dirt", w: 7.5, surf: "dirt", pts:
+      [[-112, -132], [-130, -150], [-140, -182], [-142, -214]] },
+    { name: "Estrada Velha", kind: "dirt", w: 7.5, surf: "dirt", pts:
+      [[-34, -244], [-64, -258], [-96, -264]] },
+    { name: "Estrada da Pedreira", kind: "dirt", w: 7.5, surf: "dirt",
+      cul: true, pts: [[114, -118], [134, -128], [144, -154]] },
+    { name: "Beco das Acácias", kind: "local", w: 7.5, surf: "asphalt",
+      cul: true, pts: [[62, 0], [76, 20], [94, 28]] }
   ];
-  var ROUNDABOUT = { x: 6, z: -95, r: 13.5, island: 5.4 };
-  var PLAZA = { x: 66, z: -186, r: 15 };
+  var ROUNDABOUT = { x: 5, z: -82, r: 13.5, island: 5.4 };
+  var PLAZA = { x: 69, z: -222, r: 16.5 };
+  function roadWalk(road) {
+    return road.kind === "avenue" ? 2.2
+      : road.kind === "collector" ? 1.9 : 1.7;
+  }
 
   /* amostragem Catmull-Rom de cada rua: pontos + tangentes */
   function sampleRoad(road, step) {
@@ -2999,7 +3013,8 @@
     for (var i = 1; i < r.samples.length; i++) {
       var a = r.samples[i - 1], b = r.samples[i];
       roadSegs.push({ ax: a.x, az: a.z, bx: b.x, bz: b.z,
-        w: r.w, surf: r.surf, name: r.name });
+        w: r.w, surf: r.surf, name: r.name, kind: r.kind,
+        walk: roadWalk(r) });
     }
   });
   function segDist(px, pz, s) {
@@ -3049,7 +3064,7 @@
     }
     _surf.dist = best; _surf.w = bs.w; _surf.name = bs.name;
     _surf.surf = best <= bs.w / 2 ? bs.surf
-      : (best <= bs.w / 2 + 1.9 && bs.surf === "asphalt"
+      : (best <= bs.w / 2 + (bs.walk || 1.9) && bs.surf === "asphalt"
         ? "sidewalk" : "grass");
     return _surf;
   }
@@ -3075,30 +3090,36 @@
     return BUMP_H * 0.5 * (1 + Math.cos(Math.PI * u));
   }
   var mapBumps = [], mapPotholes = [], mapManholes = [];
-  [[0, 0.13], [0, 0.34], [0, 0.58], [0, 0.82], [1, 0.45], [6, 0.4],
-   [7, 0.45], [9, 0.5], [10, 0.5], [4, 0.5], [14, 0.45], [12, 0.5]
-  ].forEach(function (cfg) {
+  /* lombadas só em ruas locais/coletoras, longe de cruzamento e
+     da rotatória; buracos na faixa de rodagem; bueiros na sarjeta */
+  [[4, 0.55], [7, 0.42], [9, 0.52], [10, 0.55], [11, 0.52],
+   [12, 0.45], [13, 0.5], [14, 0.42], [15, 0.45], [16, 0.3],
+   [1, 0.36], [2, 0.36]].forEach(function (cfg) {
     var p = roadPointAt(ROADS[cfg[0]], cfg[1], 0);
     p.halfW = p.w / 2 - 0.35;
+    p.road = ROADS[cfg[0]].name;
     mapBumps.push(p);
   });
-  [[0, 0.20, -2.6], [0, 0.27, 2.4], [0, 0.46, -0.5], [0, 0.68, 3.0],
-   [0, 0.90, 0.8], [1, 0.65, -1.8], [6, 0.65, 2.0], [7, 0.25, -2.2],
-   [8, 0.5, 1.6], [2, 0.4, -1.4], [2, 0.75, 1.2], [18, 0.55, -1.0],
-   [13, 0.6, 1.4], [11, 0.7, -1.2], [16, 0.6, 1.0], [3, 0.5, -2.0]
+  [[0, 0.16, -2.8], [0, 0.34, 2.6], [0, 0.62, -2.4], [0, 0.88, 2.2],
+   [1, 0.68, -1.8], [2, 0.66, 1.9], [3, 0.3, -2.0], [4, 0.3, 1.5],
+   [7, 0.62, -1.6], [9, 0.3, 1.4], [10, 0.34, -1.5], [11, 0.34, 1.5],
+   [13, 0.72, -1.3], [15, 0.68, 1.4], [17, 0.45, -1.1], [19, 0.55, 1.0]
   ].forEach(function (cfg) {
     var p = roadPointAt(ROADS[cfg[0]], cfg[1], cfg[2]);
     p.rx = mrange(0.52, 0.72); p.rz = mrange(0.7, 0.92);
     p.d = mrange(0.075, 0.098);
+    p.road = ROADS[cfg[0]].name;
     mapPotholes.push(p);
   });
-  [[0, 0.08, 2.8], [0, 0.24, -3.1], [0, 0.42, 3.0], [0, 0.55, -2.7],
-   [0, 0.74, 2.9], [0, 0.93, -2.5], [1, 0.3, 2.2], [6, 0.25, -2.4],
-   [6, 0.8, 2.3], [7, 0.6, 2.4], [9, 0.3, -1.9], [10, 0.75, 1.9],
-   [12, 0.3, -2.2], [14, 0.7, 2.2], [8, 0.3, -2.1], [3, 0.7, 2.1]
+  [[0, 0.1, 1], [0, 0.26, -1], [0, 0.52, 1], [0, 0.58, -1],
+   [0, 0.76, 1], [0, 0.93, -1], [1, 0.3, 1], [1, 0.78, -1],
+   [2, 0.28, -1], [2, 0.8, 1], [3, 0.52, 1], [4, 0.72, -1],
+   [7, 0.3, 1], [10, 0.78, -1], [14, 0.3, 1], [15, 0.3, -1]
   ].forEach(function (cfg) {
-    var p = roadPointAt(ROADS[cfg[0]], cfg[1], cfg[2]);
+    var road = ROADS[cfg[0]];
+    var p = roadPointAt(road, cfg[1], cfg[2] * (road.w / 2 - 0.55));
     p.r = 0.46; p.cool = 0;
+    p.road = road.name;
     mapManholes.push(p);
   });
   var featureGrid = {};
@@ -3255,8 +3276,9 @@
   var asphaltRoads = ROADS.filter(function (r) { return r.surf === "asphalt"; });
   var dirtRoads = ROADS.filter(function (r) { return r.surf === "dirt"; });
   var walkMesh = new THREE.Mesh(mergedRibbons(asphaltRoads.map(
-    function (r) { return roadRibbon(r, r.w + 3.8, 0.07, 0.12, false); })),
-    sidewalkMat);
+    function (r) {
+      return roadRibbon(r, r.w + roadWalk(r) * 2, 0.07, 0.12, false);
+    })), sidewalkMat);
   walkMesh.receiveShadow = true;
   mapGroup.add(walkMesh);
   var curbMesh = new THREE.Mesh(mergedRibbons(asphaltRoads.map(
@@ -3325,44 +3347,58 @@
       v[2][0], v[2][1], v[2][2], v[1][0], v[1][1], v[1][2],
       v[3][0], v[3][1], v[3][2], v[2][0], v[2][1], v[2][2]);
   }
+  var yellowPos = [];
   asphaltRoads.forEach(function (r) {
     r.samples.forEach(function (p, i) {
       if (Math.hypot(p.x - ROUNDABOUT.x, p.z - ROUNDABOUT.z) <
           ROUNDABOUT.r + 2) return;
-      if (r.w >= 8.5 && i % 2 === 0) {
+      /* centro conforme a hierarquia: avenida com dupla amarela,
+         coletora tracejada branca, local sem faixa central */
+      if (r.kind === "collector" && i % 2 === 0) {
         flatQuad(markPos, p.x, p.z, p.tx, p.tz, 0.16, 2.1, 0.028);
       }
       if (i > 0) {
         var q = r.samples[i - 1];
+        var segLen = Math.hypot(p.x - q.x, p.z - q.z) + 0.05;
+        if (r.kind === "avenue") {
+          [-0.28, 0.28].forEach(function (off) {
+            flatQuad(yellowPos, (p.x + q.x) / 2 + p.nx * off,
+              (p.z + q.z) / 2 + p.nz * off, p.tx, p.tz, 0.14, segLen, 0.028);
+          });
+        }
         [-1, 1].forEach(function (side) {
           var off = side * (r.w / 2 - 0.38);
           var mx = (p.x + q.x) / 2 + p.nx * off;
           var mz = (p.z + q.z) / 2 + p.nz * off;
-          flatQuad(markPos, mx, mz, p.tx, p.tz, 0.13,
-            Math.hypot(p.x - q.x, p.z - q.z) + 0.05, 0.027);
+          flatQuad(markPos, mx, mz, p.tx, p.tz, 0.13, segLen, 0.027);
         });
       }
-      if (mrnd() < 0.05) {   // remendo/valeta no asfalto
+      if (r.kind !== "avenue" && mrnd() < 0.035) {  // remendo no asfalto
         var lat = mrange(-r.w / 3, r.w / 3);
         flatQuad(patchPos, p.x + p.nx * lat, p.z + p.nz * lat,
           p.tx, p.tz, mrange(1.2, 2.6), mrange(1.6, 4.2), 0.024);
       }
     });
   });
-  /* faixas de pedestre nos cruzamentos principais */
-  [[0, -18, 0, -1], [3, -52, 0.1, -1], [-1, -140, -0.1, -1],
-   [0, -182, 0, -1], [46, -64, 1, -0.1], [-44, -44, -1, -0.35],
-   [86, -72, 0.3, -1], [-96, -76, -0.7, -0.7]].forEach(function (cw) {
-    var tl = Math.hypot(cw[2], cw[3]), tx = cw[2] / tl, tz = cw[3] / tl;
-    for (var i = -3; i <= 3; i++) {
-      flatQuad(markPos, cw[0] + (-tz) * i * 1.55, cw[1] + tx * i * 1.55,
-        tx, tz, 0.85, 3.4, 0.029);
+  /* faixas de pedestre atravessando a rua indicada, logo antes
+     dos cruzamentos com a avenida e as coletoras */
+  function crosswalk(roadIdx, frac) {
+    var road = ROADS[roadIdx];
+    var p = roadPointAt(road, frac, 0);
+    var n = Math.floor((road.w - 1.6) / 1.55);
+    for (var i = -n; i <= n; i++) {
+      flatQuad(markPos, p.x + p.nx * i * 1.55, p.z + p.nz * i * 1.55,
+        p.tx, p.tz, 0.85, 3.2, 0.029);
     }
-  });
-  /* faixa de largada onde a Saveiro abre */
-  for (var li = 0; li < 8; li++) {
-    flatQuad(markPos, -6.1 + li * 1.75, 5.6, 0, -1, 0.9, 0.7, 0.03);
   }
+  crosswalk(0, 0.115);   // Av. Principal antes da Rua do Alto
+  crosswalk(0, 0.245);   // antes da rotatória
+  crosswalk(0, 0.475);   // antes da Travessa do Lago
+  crosswalk(0, 0.635);   // antes da Rua Projetada
+  crosswalk(1, 0.14);    // Rua das Flores saindo da rotatória
+  crosswalk(2, 0.14);    // Rua do Comércio saindo da rotatória
+  crosswalk(3, 0.46);    // Rua Projetada antes da avenida
+  crosswalk(16, 0.06);   // entrada da Rua da Praça
   function flatMesh(list, mat, order) {
     var geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(list, 3));
@@ -3372,6 +3408,7 @@
     return m;
   }
   flatMesh(markPos, markingMat, 2);
+  flatMesh(yellowPos, yellowMat, 2);
   flatMesh(patchPos, new THREE.MeshBasicMaterial({ color: 0x0a0a10,
     transparent: true, opacity: 0.55, depthWrite: false }), 1);
 
@@ -3494,109 +3531,213 @@
     return mesh;
   }
 
-  /* casas ao longo das ruas, viradas p/ a rua, sem invadir outra rua */
+  /* ---------- lotes e casas alinhados à rua ----------
+     Cada lote nasce de uma estação ao longo da rua: frente e muro
+     paralelos à calçada, recuo igual p/ todas as casas da mesma
+     hierarquia, portão de pedestre na porta e portão de veículo
+     na garagem com entrada de concreto. Candidato que invade rua,
+     cruzamento, praça, rotatória, spawn ou outro lote é recusado
+     na geração — nada nasce torto nem sobreposto. */
   var houseWalls = [], houseRoofs = [], houseWindows = [], houseDoors = [],
-    houseGarages = [], fenceSegs = [], gateSegs = [], yardTrees = [];
+    houseGarages = [], fenceSegs = [], gateSegs = [], yardTrees = [],
+    drivewaySegs = [];
   var wallPalette = [0x8a7a68, 0x9c8a76, 0x7d7468, 0xa39a8c, 0x8f6f5e,
     0x6e7a7c, 0x94826a, 0x7a6a72, 0x86755c, 0x9a8f7a];
   var roofPalette = [0x6e3a2a, 0x5c3226, 0x4a3436, 0x70452e, 0x3e3a44];
-  var placedHouses = [];
+  var placedHouses = [];      // lotes aceitos, com geometria completa
+  var mapOccupied = [];       // pontos que poste/árvore/placa evitam
   var nodePts = [];
   ROADS.forEach(function (r) {
     nodePts.push(r.pts[0], r.pts[r.pts.length - 1]);
   });
-  nodePts.push([ROUNDABOUT.x, ROUNDABOUT.z], [PLAZA.x, PLAZA.z], [0, 0]);
+  function lotCorners(cx, cz, cosY, sinY, hw, hd) {
+    var out = [];
+    [[-hw, -hd], [hw, -hd], [-hw, hd], [hw, hd]].forEach(function (c) {
+      out.push([cx + c[0] * cosY + c[1] * sinY,
+                cz - c[0] * sinY + c[1] * cosY]);
+    });
+    return out;
+  }
+  function obbOverlap(a, b, margin) {
+    var axes = [[a.cos, -a.sin], [a.sin, a.cos],
+                [b.cos, -b.sin], [b.sin, b.cos]];
+    var dx = b.x - a.x, dz = b.z - a.z;
+    for (var i = 0; i < axes.length; i++) {
+      var ax = axes[i][0], az = axes[i][1];
+      var ra = Math.abs(a.hx * (ax * a.cos - az * a.sin)) +
+               Math.abs(a.hz * (ax * a.sin + az * a.cos));
+      var rb = Math.abs(b.hx * (ax * b.cos - az * b.sin)) +
+               Math.abs(b.hz * (ax * b.sin + az * b.cos));
+      if (Math.abs(dx * ax + dz * az) > ra + rb + margin) return false;
+    }
+    return true;
+  }
+  function lotFits(lot) {
+    var corners = lotCorners(lot.x, lot.z, lot.cos, lot.sin,
+      lot.hx, lot.hz);
+    for (var ci = 0; ci < corners.length; ci++) {
+      var cx = corners[ci][0], cz = corners[ci][1];
+      if (cx < MAP.xMin + 4 || cx > MAP.xMax - 4 ||
+          cz < MAP.zMin + 4 || cz > MAP.zMax - 4) return false;
+      if (Math.hypot(cx - ROUNDABOUT.x, cz - ROUNDABOUT.z) <
+          ROUNDABOUT.r + 2.5) return false;
+      if (Math.hypot(cx - PLAZA.x, cz - PLAZA.z) < PLAZA.r + 1.5) {
+        return false;
+      }
+      if (Math.hypot(cx, cz) < 15) return false;      // spawn limpo
+      for (var si = 0; si < roadSegs.length; si++) {
+        var sg = roadSegs[si];
+        if (segDist(cx, cz, sg) < sg.w / 2 + (sg.walk || 1.7) - 1.0) {
+          return false;
+        }
+      }
+    }
+    for (var pi = 0; pi < placedHouses.length; pi++) {
+      if (obbOverlap(lot, placedHouses[pi], 0.25)) return false;
+    }
+    return true;
+  }
   ROADS.forEach(function (road) {
-    var nextAt = mrange(6, 14);
-    road.samples.forEach(function (p) {
-      if (p.d < nextAt) return;
-      nextAt = p.d + mrange(10.5, 14.5);
+    if (road.surf === "dirt") return;   // terra é saída rural, sem lote
+    var walk = roadWalk(road);
+    var fenceOff = road.w / 2 + walk + 0.25;
+    var setback = road.kind === "avenue" ? 3.8
+      : road.kind === "collector" ? 3.2 : 2.8;
+    var station = 16;
+    var sidePhase = mrnd() < 0.5 ? 0 : 6.5;
+    while (station < road.length - 13) {
+      var lotW = mrange(10.5, 12.5);
       [-1, 1].forEach(function (side) {
-        if (mrnd() < 0.12) return;               // lote vazio de vez em quando
-        var hw = mrange(7, 11), hd = mrange(7, 10);
-        var hh = mrnd() < 0.24 ? mrange(5.4, 6.4) : mrange(3.1, 4.4);
-        var off = road.w / 2 + 1.9 + 2.3 + hd / 2;
-        var cx = p.x + p.nx * side * off, cz = p.z + p.nz * side * off;
-        if (cx < MAP.xMin + 9 || cx > MAP.xMax - 9 ||
-            cz < MAP.zMin + 9 || cz > MAP.zMax - 9) return;
+        var at = station + (side > 0 ? sidePhase : 0);
+        if (at > road.length - 12) return;
+        if (mrnd() < 0.06) return;                   // lote vazio raro
+        var p = roadPointAt(road, at / road.length, 0);
+        /* longe de cruzamento: estação e frente do lote */
         for (var ni = 0; ni < nodePts.length; ni++) {
-          if (Math.hypot(cx - nodePts[ni][0], cz - nodePts[ni][1]) < 14) return;
+          if (Math.hypot(p.x - nodePts[ni][0],
+              p.z - nodePts[ni][1]) < 12) return;
         }
-        for (var si = 0; si < roadSegs.length; si++) {
-          var sg = roadSegs[si];
-          if (segDist(cx, cz, sg) < sg.w / 2 + Math.max(hw, hd) / 2 + 2.6) return;
-        }
-        for (var pi = 0; pi < placedHouses.length; pi++) {
-          if (Math.hypot(cx - placedHouses[pi].x,
-              cz - placedHouses[pi].z) < 11) return;
-        }
-        placedHouses.push({ x: cx, z: cz });
-        /* frente (+Z local) virada p/ a rua */
-        var fx = -p.nx * side, fz = -p.nz * side;
+        if (Math.hypot(p.x - ROUNDABOUT.x, p.z - ROUNDABOUT.z) <
+            ROUNDABOUT.r + 9) return;
+        var hd = mrange(6.5, 8), lotD = setback + hd + 2.4;
+        var hw = Math.min(lotW - 3.4, mrange(6.5, 8.5));
+        var hh = mrnd() < 0.22 ? mrange(5.4, 6.3) : mrange(3.1, 4.3);
+        var fx = -p.nx * side, fz = -p.nz * side;    // frente p/ a rua
         var yaw = Math.atan2(fx, fz);
         var cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        var centerOff = fenceOff + lotD / 2;
+        var lot = { x: p.x + p.nx * side * centerOff,
+          z: p.z + p.nz * side * centerOff, hx: lotW / 2, hz: lotD / 2,
+          cos: cosY, sin: sinY, yaw: yaw, road: road.name,
+          kind: road.kind, side: side };
+        if (!lotFits(lot)) return;
+        placedHouses.push(lot);
         function local(lx, lz) {
-          return { x: cx + lx * cosY + lz * sinY,
-                   z: cz - lx * sinY + lz * cosY };
+          return { x: lot.x + lx * cosY + lz * sinY,
+                   z: lot.z - lx * sinY + lz * cosY };
         }
-        houseWalls.push({ x: cx, y: 0, z: cz, yaw: yaw,
+        var houseZ = lotD / 2 - setback - hd / 2;    // frente no recuo
+        var hasGarage = lotW >= 11.8 && mrnd() < 0.55;
+        var garageSide = mrnd() < 0.5 ? -1 : 1;
+        var houseX = hasGarage ? -garageSide * 1.55 : 0;
+        var hp = local(houseX, houseZ);
+        houseWalls.push({ x: hp.x, y: 0, z: hp.z, yaw: yaw,
           sx: hw, sy: hh, sz: hd, color: mpick(wallPalette) });
-        houseRoofs.push({ x: cx, y: hh - 0.04, z: cz, yaw: yaw,
-          sx: hw + 0.8, sy: mrange(1.3, 2.1), sz: hd + 0.8,
+        houseRoofs.push({ x: hp.x, y: hh - 0.04, z: hp.z, yaw: yaw,
+          sx: hw + 0.8, sy: mrange(1.3, 2.0), sz: hd + 0.8,
           color: mpick(roofPalette) });
-        addCollider({ x: cx, z: cz, hx: hw / 2 + 0.25, hz: hd / 2 + 0.25,
+        addCollider({ x: hp.x, z: hp.z, hx: hw / 2 + 0.2, hz: hd / 2 + 0.2,
           cos: cosY, sin: sinY, h: hh + 1.6, obb: true });
-        var doorX = mrange(-hw / 4, hw / 4);
-        var dp = local(doorX, hd / 2 + 0.04);
+        var doorX = houseX + mrange(-hw / 5, hw / 5);
+        var dp = local(doorX, houseZ + hd / 2 + 0.04);
         houseDoors.push({ x: dp.x, y: 1.05, z: dp.z, yaw: yaw,
           sx: 0.98, sy: 2.1, sz: 1, color: mpick([0x3a2c22, 0x24303a,
             0x40262a, 0x2c3a2e]) });
         var nWin = 2 + Math.floor(mrnd() * 3);
         for (var wi = 0; wi < nWin; wi++) {
-          var wx = -hw / 2 + (wi + 0.5) * (hw / nWin) + mrange(-0.4, 0.4);
-          if (Math.abs(wx - doorX) < 0.9) continue;
+          var wx = houseX - hw / 2 + (wi + 0.5) * (hw / nWin);
+          if (Math.abs(wx - doorX) < 1.0) continue;
           var wy = hh > 5 && wi % 2 ? 3.9 : 1.75;
-          var wp2 = local(wx, hd / 2 + 0.04);
+          var wp2 = local(wx, houseZ + hd / 2 + 0.04);
           houseWindows.push({ x: wp2.x, y: wy, z: wp2.z, yaw: yaw,
-            sx: mrange(0.9, 1.3), sy: mrange(1.0, 1.4), sz: 1,
+            sx: mrange(0.9, 1.25), sy: mrange(1.0, 1.35), sz: 1,
             color: mrnd() < 0.62 ? mpick([0xffd98a, 0xffc46b, 0xbcd6ff])
               : 0x14161e });
         }
-        if (mrnd() < 0.45) {                     // garagem ao lado
-          var gx = (hw / 2 + 1.7) * (mrnd() < 0.5 ? -1 : 1);
-          var gp = local(gx, hd / 2 - 1.6);
+        var openings = [[doorX - 0.65, doorX + 0.65]];
+        if (hasGarage) {
+          var gx = garageSide * (lotW / 2 - 1.85);
+          var gp = local(gx, houseZ + hd / 2 - 2.3);
           houseGarages.push({ x: gp.x, y: 0, z: gp.z, yaw: yaw,
-            sx: 3.1, sy: 2.5, sz: 4.6, color: mpick(wallPalette) });
-          addCollider({ x: gp.x, z: gp.z, hx: 1.7, hz: 2.45,
+            sx: 3.3, sy: 2.5, sz: 4.8, color: mpick(wallPalette) });
+          addCollider({ x: gp.x, z: gp.z, hx: 1.8, hz: 2.55,
             cos: cosY, sin: sinY, h: 2.6, obb: true });
+          openings.push([gx - 1.8, gx + 1.8]);
+          var drv = local(gx, lotD / 2 - setback / 2 + 0.4);
+          drivewaySegs.push({ x: drv.x, y: -0.01, z: drv.z, yaw: yaw,
+            sx: 3.4, sy: 0.09, sz: setback + 1.6 });
+          var gateAt = local(gx, lotD / 2);
+          mapOccupied.push({ x: gateAt.x, z: gateAt.z, r: 3.2,
+            label: "garage" });
         }
-        /* muro da frente com portão */
-        var fenceZ = hd / 2 + 2.15, gateW = 2.9;
-        var gateX = doorX;
-        [[-hw / 2 - 0.6, gateX - gateW / 2],
-         [gateX + gateW / 2, hw / 2 + 0.6]].forEach(function (seg) {
-          var len = seg[1] - seg[0];
-          if (len < 0.5) return;
-          var mid = local((seg[0] + seg[1]) / 2, fenceZ);
-          fenceSegs.push({ x: mid.x, y: 0, z: mid.z, yaw: yaw,
-            sx: len, sy: mrange(0.95, 1.3), sz: 0.16,
-            color: mpick([0x6a6258, 0x7a7268, 0x5e5a54]) });
-          addCollider({ x: mid.x, z: mid.z, hx: len / 2, hz: 0.22,
-            cos: cosY, sin: sinY, h: 1.25, obb: true });
+        /* muro da frente contínuo, com abertura só nos portões */
+        openings.sort(function (a, b) { return a[0] - b[0]; });
+        var cursor = -lotW / 2;
+        var fenceH = mrange(1.0, 1.3);
+        var fenceColor = mpick([0x6a6258, 0x7a7268, 0x5e5a54]);
+        openings.concat([[lotW / 2, lotW / 2]]).forEach(function (op) {
+          var len = op[0] - cursor;
+          if (len > 0.4) {
+            var mid = local(cursor + len / 2, lotD / 2);
+            fenceSegs.push({ x: mid.x, y: 0, z: mid.z, yaw: yaw,
+              sx: len, sy: fenceH, sz: 0.16, color: fenceColor });
+            addCollider({ x: mid.x, z: mid.z, hx: len / 2, hz: 0.22,
+              cos: cosY, sin: sinY, h: fenceH + 0.1, obb: true });
+          }
+          if (op[1] > op[0]) {
+            var gp2 = local((op[0] + op[1]) / 2, lotD / 2);
+            gateSegs.push({ x: gp2.x, y: 0.62, z: gp2.z, yaw: yaw,
+              sx: op[1] - op[0], sy: 1.24, sz: 1,
+              color: mpick([0x2c2c34, 0x3a3430, 0x26303a]) });
+            addCollider({ x: gp2.x, z: gp2.z, hx: (op[1] - op[0]) / 2,
+              hz: 0.2, cos: cosY, sin: sinY, h: 1.3, obb: true });
+            mapOccupied.push({ x: gp2.x, z: gp2.z, r: 1.8,
+              label: "gate" });
+          }
+          cursor = Math.max(cursor, op[1]);
         });
-        var gateP = local(gateX, fenceZ);
-        gateSegs.push({ x: gateP.x, y: 0.62, z: gateP.z, yaw: yaw,
-          sx: gateW, sy: 1.24, sz: 1,
-          color: mpick([0x2c2c34, 0x3a3430, 0x26303a]) });
-        addCollider({ x: gateP.x, z: gateP.z, hx: gateW / 2, hz: 0.2,
-          cos: cosY, sin: sinY, h: 1.3, obb: true });
-        if (mrnd() < 0.55) {
-          var tp = local(mrange(-hw / 2, hw / 2), hd / 2 + 1.1);
-          yardTrees.push({ x: tp.x, z: tp.z, s: mrange(0.8, 1.25) });
+        if (mrnd() < 0.6) {          // árvore no quintal, atrás da casa
+          var tp = local(mrange(-lotW / 3, lotW / 3), -lotD / 2 + 1.8);
+          yardTrees.push({ x: tp.x, z: tp.z, s: mrange(0.85, 1.25) });
+          mapOccupied.push({ x: tp.x, z: tp.z, r: 1.2, label: "tree" });
         }
       });
-    });
+      station += lotW + 0.4;
+    }
   });
+  function pointClearOfMap(x, z, clearance, ignoreLabel) {
+    if (Math.hypot(x - ROUNDABOUT.x, z - ROUNDABOUT.z) <
+        ROUNDABOUT.r + 1) return false;
+    if (Math.hypot(x - PLAZA.x, z - PLAZA.z) < PLAZA.r - 1) return false;
+    for (var si = 0; si < roadSegs.length; si++) {
+      var sg = roadSegs[si];
+      if (segDist(x, z, sg) < sg.w / 2 + clearance) return false;
+    }
+    for (var li = 0; li < placedHouses.length; li++) {
+      var lot = placedHouses[li];
+      var dx = x - lot.x, dz = z - lot.z;
+      var lx = dx * lot.cos - dz * lot.sin;
+      var lz = dx * lot.sin + dz * lot.cos;
+      if (Math.abs(lx) < lot.hx + clearance &&
+          Math.abs(lz) < lot.hz + clearance) return false;
+    }
+    for (var oi = 0; oi < mapOccupied.length; oi++) {
+      var o = mapOccupied[oi];
+      if (ignoreLabel && o.label === ignoreLabel) continue;
+      if (Math.hypot(x - o.x, z - o.z) < o.r + clearance) return false;
+    }
+    return true;
+  }
   var boxUnit = new THREE.BoxGeometry(1, 1, 1);
   boxUnit.translate(0, 0.5, 0);
   makeInstanced(boxUnit, new THREE.MeshStandardMaterial({
@@ -3629,22 +3770,22 @@
   makeInstanced(new THREE.PlaneGeometry(1, 1),
     new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.5,
       envMapIntensity: 0.2, side: THREE.DoubleSide }), gateSegs, false);
+  makeInstanced(boxUnit, sidewalkMat, drivewaySegs, false);
 
   /* árvores: calçada, quintais, praça e ilha da rotatória */
   var treeList = yardTrees.slice();
   asphaltRoads.forEach(function (road) {
-    var nextAt = mrange(8, 20);
-    road.samples.forEach(function (p) {
-      if (p.d < nextAt) return;
-      nextAt = p.d + mrange(19, 30);
-      var side = mrnd() < 0.5 ? -1 : 1;
-      var tx2 = p.x + p.nx * side * (road.w / 2 + 1.15);
-      var tz2 = p.z + p.nz * side * (road.w / 2 + 1.15);
-      if (Math.hypot(tx2, tz2) < 13) return;
-      if (Math.hypot(tx2 - ROUNDABOUT.x, tz2 - ROUNDABOUT.z) <
-          ROUNDABOUT.r + 3) return;
-      treeList.push({ x: tx2, z: tz2, s: mrange(0.85, 1.3), street: true });
-    });
+    if (road.kind === "avenue") return;   // avenida: poste, não árvore
+    var side = 1;
+    for (var at = 26; at < road.length - 20; at += 26) {
+      side = -side;
+      var p = roadPointAt(road, at / road.length, 0);
+      var tx2 = p.x + p.nx * side * (road.w / 2 + roadWalk(road) - 0.55);
+      var tz2 = p.z + p.nz * side * (road.w / 2 + roadWalk(road) - 0.55);
+      if (!pointClearOfMap(tx2, tz2, 0.55)) continue;
+      treeList.push({ x: tx2, z: tz2, s: mrange(0.85, 1.2), street: true });
+      mapOccupied.push({ x: tx2, z: tz2, r: 1.4, label: "tree" });
+    }
   });
   for (var pti = 0; pti < 9; pti++) {
     var pa = pti / 9 * Math.PI * 2;
@@ -3676,15 +3817,15 @@
   /* postes com braço, lâmpada e brilho (um Points p/ todos) */
   var poleList = [], armList = [], bulbList = [], glowPos = [];
   asphaltRoads.forEach(function (road) {
-    var nextAt = mrange(4, 16), flip = mrnd() < 0.5 ? -1 : 1;
-    road.samples.forEach(function (p) {
-      if (p.d < nextAt) return;
-      nextAt = p.d + mrange(27, 34);
+    var spacing = road.kind === "avenue" ? 30
+      : road.kind === "collector" ? 32 : 38;
+    var flip = 1;
+    for (var at = 15; at < road.length - 12; at += spacing) {
       flip = -flip;
-      var px = p.x + p.nx * flip * (road.w / 2 + 1.25);
-      var pz = p.z + p.nz * flip * (road.w / 2 + 1.25);
-      if (Math.hypot(px - ROUNDABOUT.x, pz - ROUNDABOUT.z) <
-          ROUNDABOUT.r + 2) return;
+      var p = roadPointAt(road, at / road.length, 0);
+      var px = p.x + p.nx * flip * (road.w / 2 + roadWalk(road) - 0.5);
+      var pz = p.z + p.nz * flip * (road.w / 2 + roadWalk(road) - 0.5);
+      if (!pointClearOfMap(px, pz, 0.45)) continue;
       var yaw = Math.atan2(-p.nx * flip, -p.nz * flip);
       poleList.push({ x: px, y: 0, z: pz });
       armList.push({ x: px - p.nx * flip * 0.72, y: 4.82,
@@ -3693,7 +3834,17 @@
       bulbList.push({ x: bx, y: 4.76, z: bz });
       glowPos.push(bx, 4.76, bz);
       addCollider({ x: px, z: pz, r: 0.24, h: 5.2 });
-    });
+      mapOccupied.push({ x: px, z: pz, r: 1.5, label: "pole" });
+    }
+  });
+  /* praça iluminada nos quatro cantos do passeio */
+  [[-11, -11], [11, -11], [-11, 11], [11, 11]].forEach(function (c) {
+    var px = PLAZA.x + c[0], pz = PLAZA.z + c[1];
+    poleList.push({ x: px, y: 0, z: pz });
+    bulbList.push({ x: px, y: 4.76, z: pz });
+    glowPos.push(px, 4.76, pz);
+    addCollider({ x: px, z: pz, r: 0.24, h: 5.2 });
+    mapOccupied.push({ x: px, z: pz, r: 1.5, label: "pole" });
   });
   var poleGeo = new THREE.CylinderGeometry(0.05, 0.075, 4.9, 8);
   poleGeo.translate(0, 2.45, 0);
@@ -3760,22 +3911,49 @@
   });
   var signPosts = [], stopSigns = [], speedSigns = [], bumpSigns = [];
   function addSign(list, x, z, yaw) {
+    if (!pointClearOfMap(x, z, 0.35)) return false;
     signPosts.push({ x: x, y: 0, z: z });
     list.push({ x: x, y: 2.35, z: z, yaw: yaw, sx: 0.78, sy: 0.78, sz: 1 });
     addCollider({ x: x, z: z, r: 0.2, h: 2.8 });
+    mapOccupied.push({ x: x, z: z, r: 1.3, label: "sign" });
+    return true;
   }
-  [[-7.6, -21, 0], [8.2, -55, 0], [-8.4, -132, 0], [7.8, -180, 0],
-   [-34, -44, 1.2], [40, -72, -1.4], [98, -78, 0.7], [-100, -80, -0.8],
-   [60, -50, 1.5], [-64, -58, -1.2]].forEach(function (s) {
-    addSign(stopSigns, s[0], s[1], s[2]);
+  /* PARE no fim de cada rua local que entra numa via maior:
+     7 m antes do cruzamento, do lado direito de quem chega,
+     virada p/ o motorista que se aproxima */
+  [[4, "start"], [5, "end"], [7, "start"], [7, "end"], [9, "start"],
+   [9, "end"], [10, "start"], [10, "end"], [11, "start"], [11, "end"],
+   [12, "start"], [13, "end"], [14, "start"], [14, "end"],
+   [15, "start"], [15, "end"]].forEach(function (cfg) {
+    var road = ROADS[cfg[0]];
+    var at = cfg[1] === "start" ? 7 : road.length - 7;
+    var dir = cfg[1] === "start" ? -1 : 1;   // sentido de chegada
+    var p = roadPointAt(road, at / road.length, 0);
+    var rx = -p.tz * dir, rz = p.tx * dir;   // direita de quem chega
+    var off = road.w / 2 + roadWalk(road) - 0.55;
+    addSign(stopSigns, p.x + rx * off, p.z + rz * off,
+      Math.atan2(-p.tx * dir, -p.tz * dir));
   });
-  [[7.4, -8], [-7.6, -74], [6.8, -142], [-7.2, -206], [44, -72],
-   [-46, -46]].forEach(function (s) { addSign(speedSigns, s[0], s[1], 0); });
-  mapBumps.forEach(function (b, i) {
-    if (i % 2) return;
-    var sx = b.x - b.tx * 9 + b.nx * (b.halfW + 1.1);
-    var sz = b.z - b.tz * 9 + b.nz * (b.halfW + 1.1);
-    addSign(bumpSigns, sx, sz, Math.atan2(-b.tx, -b.tz));
+  /* velocidade na avenida e nas coletoras, no sentido do fluxo */
+  [[0, 0.08], [0, 0.38], [0, 0.68], [0, 0.9], [1, 0.3], [2, 0.3],
+   [3, 0.3]].forEach(function (cfg) {
+    var road = ROADS[cfg[0]];
+    var p = roadPointAt(road, cfg[1], 0);
+    var off = road.w / 2 + roadWalk(road) - 0.55;
+    addSign(speedSigns, p.x - p.tz * off, p.z + p.tx * off,
+      Math.atan2(-p.tx, -p.tz));
+  });
+  /* placa de lombada 12 m antes, nos dois sentidos */
+  mapBumps.forEach(function (b) {
+    [1, -1].forEach(function (dir) {
+      var road = null;
+      ROADS.forEach(function (r) { if (r.name === b.road) road = r; });
+      var off = b.halfW + 1.15;
+      var rx = -b.tz * dir, rz = b.tx * dir;
+      addSign(bumpSigns, b.x - b.tx * dir * 12 + rx * off,
+        b.z - b.tz * dir * 12 + rz * off,
+        Math.atan2(-b.tx * dir, -b.tz * dir));
+    });
   });
   var signPostGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.5, 7);
   signPostGeo.translate(0, 1.25, 0);
@@ -3786,37 +3964,60 @@
       new THREE.MeshBasicMaterial({ map: cfg[1], transparent: true,
         side: THREE.DoubleSide }), cfg[0], false);
   });
-  /* placas com nome da rua nos cruzamentos */
-  [[-8.6, -24, "Av. Principal", 0.4], [9.2, -58, "Rua do Comércio", -0.5],
-   [-34, -41, "Rua das Flores", 1.1], [66, -52, "Rua Santa Rita", -1.2],
-   [-92, -70, "Travessa do Lago", 0.8], [84, -160, "Rua Projetada", -0.7],
-   [-64, -182, "Rua das Palmeiras", 0.6], [112, -92, "Rua do Mirante", -0.9]
-  ].forEach(function (s) {
+  /* nome da rua na esquina, fora da pista e da calçada de passagem */
+  [[0, 0.2, 1, "Av. Principal"], [1, 0.16, -1, "Rua das Flores"],
+   [2, 0.16, 1, "Rua do Comércio"], [3, 0.55, 1, "Rua Projetada"],
+   [4, 0.14, -1, "Rua do Alto"], [7, 0.14, 1, "Rua do Nascente"],
+   [16, 0.1, 1, "Rua da Praça"], [13, 0.16, -1, "Rua do Fundo"]
+  ].forEach(function (cfg) {
+    var road = ROADS[cfg[0]];
+    var p = roadPointAt(road, cfg[1], 0);
+    var off = road.w / 2 + roadWalk(road) - 0.45;
+    var sx = p.x + p.nx * cfg[2] * off, sz = p.z + p.nz * cfg[2] * off;
+    if (!pointClearOfMap(sx, sz, 0.35)) return;
     var tex = canvasTex(512, 96, function (g, w, h) {
       g.fillStyle = "#123524"; g.fillRect(0, 0, w, h);
-      g.strokeStyle = "#e8f2e8"; g.lineWidth = 5; g.strokeRect(5, 5, w - 10, h - 10);
+      g.strokeStyle = "#e8f2e8"; g.lineWidth = 5;
+      g.strokeRect(5, 5, w - 10, h - 10);
       g.fillStyle = "#f2f6f2"; g.font = "700 44px system-ui";
       g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText(s[2], w / 2, h / 2 + 2);
+      g.fillText(cfg[3], w / 2, h / 2 + 2);
     });
     var post = new THREE.Mesh(signPostGeo, trimMat);
-    post.position.set(s[0], 0, s[1]);
+    post.position.set(sx, 0, sz);
     mapGroup.add(post);
     var plate = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.43),
       new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
-    plate.position.set(s[0], 2.62, s[1]);
-    plate.rotation.y = s[3];
+    plate.position.set(sx, 2.62, sz);
+    plate.rotation.y = Math.atan2(p.tx, p.tz);
     mapGroup.add(plate);
-    addCollider({ x: s[0], z: s[1], r: 0.2, h: 2.9 });
+    addCollider({ x: sx, z: sz, r: 0.2, h: 2.9 });
+    mapOccupied.push({ x: sx, z: sz, r: 1.3, label: "sign" });
+    signPosts.push({ x: sx, y: 0, z: sz });
   });
 
   /* carros estacionados simples, bancos da praça, lixeiras, cones */
   var parkedBodies = [], parkedCabins = [], parkedWheels = [];
-  [[0, 0.30, 1], [0, 0.52, -1], [6, 0.3, 1], [1, 0.55, -1],
-   [7, 0.35, 1], [12, 0.5, 1], [14, 0.45, -1], [8, 0.55, -1]
+  [[1, 0.42, 1], [2, 0.44, -1], [3, 0.68, 1], [4, 0.38, -1],
+   [7, 0.36, 1], [9, 0.7, -1], [10, 0.4, 1], [11, 0.7, -1],
+   [13, 0.34, 1], [14, 0.7, -1], [15, 0.34, 1], [16, 0.42, -1]
   ].forEach(function (cfg) {
     var road = ROADS[cfg[0]];
-    var p = roadPointAt(road, cfg[1], cfg[2] * (road.w / 2 - 1.35));
+    var p = roadPointAt(road, cfg[1], cfg[2] * (road.w / 2 - 1.25));
+    /* nada de estacionar em cruzamento, lombada, buraco, bueiro
+       ou na frente de garagem/portão */
+    for (var ni = 0; ni < nodePts.length; ni++) {
+      if (Math.hypot(p.x - nodePts[ni][0], p.z - nodePts[ni][1]) < 13) return;
+    }
+    var feats = mapBumps.concat(mapPotholes, mapManholes);
+    for (var fi = 0; fi < feats.length; fi++) {
+      if (Math.hypot(p.x - feats[fi].x, p.z - feats[fi].z) < 6) return;
+    }
+    for (var oi = 0; oi < mapOccupied.length; oi++) {
+      var o = mapOccupied[oi];
+      if ((o.label === "garage" || o.label === "gate") &&
+          Math.hypot(p.x - o.x, p.z - o.z) < o.r + 3.4) return;
+    }
     var yaw = Math.atan2(-p.tx, -p.tz) + (cfg[2] > 0 ? 0 : Math.PI);
     var col = mpick([0x5a6270, 0x7a2e2e, 0x2e4a6e, 0x8a8a92, 0x2e3a2e,
       0x6e5a2e]);
@@ -3833,6 +4034,7 @@
     });
     addCollider({ x: p.x, z: p.z, hx: 0.95, hz: 2.2,
       cos: Math.cos(yaw), sin: Math.sin(yaw), h: 1.5, obb: true });
+    mapOccupied.push({ x: p.x, z: p.z, r: 2.6, label: "parked" });
   });
   makeInstanced(boxUnit, new THREE.MeshStandardMaterial({
     roughness: 0.45, metalness: 0.35, envMapIntensity: 0.35 }),
@@ -4077,9 +4279,55 @@
   }
   var mapDrawCalls = 0;
   mapGroup.traverse(function (o) { if (o.isMesh || o.isPoints) mapDrawCalls++; });
+  /* auditoria de coerência do bairro, calculada na geração */
+  var mapAudit = (function () {
+    var houseOverlaps = 0, minRoadClear = 99, facingErr = 0;
+    placedHouses.forEach(function (lot, i) {
+      var corners = lotCorners(lot.x, lot.z, lot.cos, lot.sin,
+        lot.hx, lot.hz);
+      corners.forEach(function (c) {
+        roadSegs.forEach(function (sg) {
+          var clear = segDist(c[0], c[1], sg) - sg.w / 2;
+          if (clear < minRoadClear) minRoadClear = clear;
+        });
+      });
+      for (var j = i + 1; j < placedHouses.length; j++) {
+        if (obbOverlap(lot, placedHouses[j], 0)) houseOverlaps++;
+      }
+      var road = null;
+      ROADS.forEach(function (r) { if (r.name === lot.road) road = r; });
+      var best = 1e9, bt = null;
+      road.samples.forEach(function (q) {
+        var d = Math.hypot(lot.x - q.x, lot.z - q.z);
+        if (d < best) { best = d; bt = q; }
+      });
+      var fx = Math.sin(lot.yaw), fz = Math.cos(lot.yaw);
+      var dot = fx * -bt.nx * lot.side + fz * -bt.nz * lot.side;
+      facingErr = Math.max(facingErr, Math.acos(Math.max(-1,
+        Math.min(1, dot))) * 180 / Math.PI);
+    });
+    var polesOnRoad = 0;
+    poleList.forEach(function (pl) {
+      roadSegs.forEach(function (sg) {
+        if (segDist(pl.x, pl.z, sg) < sg.w / 2) polesOnRoad++;
+      });
+    });
+    var signsOnRoad = 0;
+    signPosts.forEach(function (sp) {
+      roadSegs.forEach(function (sg) {
+        if (segDist(sp.x, sp.z, sg) < sg.w / 2) signsOnRoad++;
+      });
+    });
+    return { houses: placedHouses.length, houseOverlaps: houseOverlaps,
+      minLotRoadClearance: Math.round(minRoadClear * 100) / 100,
+      maxFacingErrDeg: Math.round(facingErr * 10) / 10,
+      polesOnRoad: polesOnRoad, signsOnRoad: signsOnRoad,
+      parked: parkedBodies.length };
+  })();
   var mapInfo = {
     houses: placedHouses.length, trees: treeList.length,
-    poles: poleList.length, signs: signPosts.length + 8,
+    poles: poleList.length, signs: signPosts.length,
+    audit: mapAudit,
     bumps: mapBumps.length, potholes: mapPotholes.length,
     manholes: mapManholes.length, colliders: streetObstacles.length,
     roads: ROADS.length,
@@ -6379,7 +6627,7 @@
      Modos: "play" (boneco a pé / dirigindo, 3ª ou 1ª pessoa) e
      "orbit" (livre, p/ montar o som como antes). O som, a suspensão
      a ar, portas, tampa e lona funcionam igual em todos os modos. */
-  var APP_VERSION = "v2026.12.18c";
+  var APP_VERSION = "v2026.12.18d";
   var gameReady = false;
   var gameMode = "play";            // "play" | "orbit" | "drone"
   var camMode = "tp";               // "tp" 3ª pessoa | "fp" 1ª pessoa

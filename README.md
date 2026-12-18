@@ -2,7 +2,7 @@
 
 Saveiro de paredão 3D interativa no navegador, feita por Daniel's.
 Jogue em https://castro7-7.github.io/SaveiroSound/
-Versão atual: **v2026.12.18c** (a versão aparece no cartão de carregamento e no painel Editar — se não for essa, o navegador está com cache antigo)
+Versão atual: **v2026.12.18d** (a versão aparece no cartão de carregamento e no painel Editar — se não for essa, o navegador está com cache antigo)
 
 ## O que tem
 
@@ -21,8 +21,8 @@ Versão atual: **v2026.12.18c** (a versão aparece no cartão de carregamento e 
 - Interior do próprio modelo 3D: painel, bancos, console e volante originais do GLB, com o volante girando junto do esterço e as mãos nele
 - Retrovisores laterais e central do modelo com reflexo real da cena — no central dá pra ver o paredão tremendo na caçamba, e o espelho treme junto com o grave
 - Câmbio automático D/N/R: as marchas trocam sozinhas, entrada só com a porta aberta
-- Bairro inteiro p/ explorar (304 × 324 m, ~2,1 km de ruas): ruas curvas e irregulares de larguras variadas, cruzamentos em ângulo, rotatória, becos sem saída, ruas alternativas, praça e ruas de terra com poeira e aderência menor — nada de quadras quadradas
-- 113 casas variadas com muros, portões, garagens e janelas acesas, árvores, postes com luz, placas (PARE, 30, lombada e nome das ruas), calçadas, faixas de pedestre e carros estacionados — tudo instanciado p/ rodar liso no celular
+- Bairro inteiro p/ explorar (304 × 324 m, ~2,3 km de ruas) com hierarquia viária coerente: avenida principal larga com dupla amarela e rotatória, ruas coletoras, ruas locais residenciais curvas e irregulares (nada de quadras quadradas), becos sem saída, praça cercada pela Rua da Praça e estradas de terra só como saídas rurais nas bordas, com poeira e aderência menor
+- Casas em lotes alinhados à rua: frente e muro paralelos à calçada, recuo igual, portão de pedestre e de garagem com entrada de concreto, quintal atrás — nenhuma casa torta, sobreposta ou invadindo cruzamento; árvores, postes alinhados na calçada, placas nos lugares certos (PARE antes do cruzamento, 30 na avenida/coletoras, lombada 12 m antes, nome da rua na esquina), faixas de pedestre e carros estacionados junto ao meio-fio — tudo instanciado p/ rodar liso no celular
 - Lombadas, buracos, bueiros (com "clanc" ao passar por cima) e remendos no asfalto: cada roda lê o piso, a carroceria balança na suspensão (socada bate seco, alta passa macia), o som/lona reagem junto e socada na lombada raspa o assoalho, com faísca e barulho de ferro no asfalto
 - Colisão de verdade com casas, muros, postes, árvores e carros estacionados — dirigindo, a pé e de drone
 
