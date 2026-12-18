@@ -1798,6 +1798,8 @@
   var CAMBER_REAR_MAX = 0.085;    // ~4,9 graus socada, proporcional
   var camberFront = 0, camberRear = 0;   // radianos atuais (p/ teste)
   var lastCamberKey = "";
+  var lastGroundY = [null, null, null, null];
+  var rearBrakes = null, rearBrakesBaseY = 0;
   function camberFor(height, maxAngle) {
     var t = (-0.02 - height) / (-0.02 - AIR_MIN);
     t = Math.max(0, Math.min(1, t));
@@ -1810,10 +1812,16 @@
     camberRear = camberFor(airAxles.rear.y + (dipY || 0),
       CAMBER_REAR_MAX);
     var key = camberFront.toFixed(4) + "/" + camberRear.toFixed(4);
-    var groundKey = wheelPivots.map(function (w) {
-      return (w.groundY || 0).toFixed(3);
-    }).join("/");
-    if (key + "|" + groundKey === lastCamberKey) return;
+    /* sem map/join por quadro: compara os 4 pisos numericamente */
+    var groundSame = true;
+    for (var gi = 0; gi < wheelPivots.length; gi++) {
+      if (Math.abs((wheelPivots[gi].groundY || 0) -
+          (lastGroundY[gi] || 0)) > 0.0004) groundSame = false;
+    }
+    if (key === lastCamberKey && groundSame) return;
+    for (var gj = 0; gj < wheelPivots.length; gj++) {
+      lastGroundY[gj] = wheelPivots[gj].groundY || 0;
+    }
     for (var i = 0; i < wheelPivots.length; i++) {
       var w = wheelPivots[i];
       var ang = w.front ? camberFront : camberRear;
@@ -1825,7 +1833,18 @@
         w.halfW * Math.sin(ang) -
         w.radius * 1.08 * (1 - Math.cos(ang));
     }
-    lastCamberKey = key + "|" + groundKey;
+    lastCamberKey = key;
+    /* tambores traseiros acompanham a média do eixo na lombada */
+    if (rearBrakes) {
+      var rearGround = 0, rearN = 0;
+      for (var ri = 0; ri < wheelPivots.length; ri++) {
+        if (!wheelPivots[ri].front) {
+          rearGround += wheelPivots[ri].groundY || 0; rearN++;
+        }
+      }
+      if (rearN) rearBrakes.position.y =
+        rearBrakesBaseY + rearGround / rearN;
+    }
   }
   /* aberturas: ângulo de cada porta e da tampa, parâmetros únicos e
      limpos p/ os controles futuros (0 = fechado). A tampa já nasce
@@ -2631,15 +2650,35 @@
         wheelPivots.push({ pivot: pivot, spin: spin, name: name, radius: radius,
           front: name.indexOf("_F") >= 0,
           side: wc.x < 0 ? -1 : 1,
-          baseX: pivot.position.x, baseY: newY,
+          baseX: pivot.position.x, baseY: newY, baseZ: pivot.position.z,
           halfW: (wbox.max.x - wbox.min.x) / 2 * 1.08 });
       });
-    /* freios acompanham as rodas (não a carroceria), subindo o mesmo
-       tanto que os eixos subiram p/ o pneu sair do asfalto */
+    /* freios acompanham as rodas (não a carroceria): pinças dianteiras
+       vão no pivô de cada roda (sobem a lombada, esterçam e cambam
+       junto, sem girar com o pneu); tambores traseiros seguem a média
+       do eixo. Sem isso a roda subia e a pinça ficava no asfalto. */
     var brakes = model.getObjectByName("BRAKES");
     if (brakes) {
       carWheels.attach(brakes);
       if (wheelLiftN) brakes.position.y += wheelLift / wheelLiftN;
+      scene.updateMatrixWorld(true);
+      ["BRAKE_FL", "BRAKE_FR"].forEach(function (bname) {
+        var caliper = model.getObjectByName(bname);
+        if (!caliper) return;
+        var cp = caliper.getWorldPosition(new THREE.Vector3());
+        for (var wi = 0; wi < wheelPivots.length; wi++) {
+          var w = wheelPivots[wi];
+          if (w.front && (cp.x < 0) === (w.side < 0)) {
+            w.pivot.attach(caliper);
+            break;
+          }
+        }
+      });
+      rearBrakes = model.getObjectByName("BRAKE_REAR");
+      if (rearBrakes) {
+        carWheels.attach(rearBrakes);
+        rearBrakesBaseY = rearBrakes.position.y;
+      }
     }
 
     /* tampa traseira é nó separado no modelo: pivô horizontal na base
@@ -2700,6 +2739,9 @@
     }
     applyCamber(0);                    // já nasce com a cambagem da altura
 
+    /* compila todos os shaders agora, atrás do cartão de carga —
+       nenhum programa novo nasce no meio do jogo/lombada */
+    try { renderer.compile(scene, camera); } catch (e) {}
     scene.updateMatrixWorld(true);
     renderer.shadowMap.needsUpdate = true;
     lastRenderedX = null;
@@ -2741,17 +2783,27 @@
     { x: 0.8, z: -228, rx: 0.6, rz: 0.78, d: 0.08 }
   ];
   var streetObstacles = [];
+  /* Perfil ÚNICO da lombada: a malha visual e a física usam esta
+     mesma função. Antes o visual era um cilindro achatado e a física
+     uma curva mais baixa nas bordas — o pneu entrava até ~3 cm na
+     lombada desenhada. Cosseno elevado: rampa suave, topo redondo,
+     derivada zero nas pontas e na crista. */
+  var BUMP_H = 0.115, BUMP_HALF = 0.62;
+  function bumpProfile(dz) {
+    var u = dz / BUMP_HALF;
+    if (u <= -1 || u >= 1) return 0;
+    return BUMP_H * 0.5 * (1 + Math.cos(Math.PI * u));
+  }
   function roadHeightAt(x, z) {
-    var h = 0, i, dz, t;
+    var h = 0, i;
     if (Math.abs(x) < 6.6) {
+      var edge = Math.max(0, Math.min(1, (6.6 - Math.abs(x)) / 0.35));
+      edge = edge * edge * (3 - 2 * edge);
       for (i = 0; i < SPEED_BUMPS.length; i++) {
-        dz = (z - SPEED_BUMPS[i]) / 0.52;
-        if (dz > -1.6 && dz < 1.6) {
-          t = Math.max(0, 1 - dz * dz);
-          h += 0.115 * t * t * (3 - 2 * t);
-        }
+        h += bumpProfile(z - SPEED_BUMPS[i]) * edge;
       }
     }
+    var t;
     for (i = 0; i < POTHOLES.length; i++) {
       var ph = POTHOLES[i];
       var ex = (x - ph.x) / ph.rx, ez = (z - ph.z) / ph.rz;
@@ -2862,44 +2914,82 @@
   bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
   bumpTex.repeat.set(1, 10);
   var bumpMat = new THREE.MeshStandardMaterial({ map: bumpTex,
-    roughness: 0.85, envMapIntensity: 0.15 });
+    roughness: 0.85, envMapIntensity: 0.15,
+    polygonOffset: true, polygonOffsetFactor: -1 });
   SPEED_BUMPS.forEach(function (bz) {
-    var bumpGeo = new THREE.CylinderGeometry(0.52, 0.52, 13.2, 24, 1,
-      false, 0, Math.PI);
-    bumpGeo.rotateZ(Math.PI / 2);      // eixo atravessando a pista (X)
+    /* faixa gerada do bumpProfile: o que se vê é exatamente o que a
+       roda sente, sem folga nem invasão nas bordas */
+    var segZ = 36, segX = 8, pos = [], uv = [], idx = [];
+    for (var iz = 0; iz <= segZ; iz++) {
+      var lz = -BUMP_HALF + (iz / segZ) * BUMP_HALF * 2;
+      var y = bumpProfile(lz);
+      for (var ix = 0; ix <= segX; ix++) {
+        var lx = -6.6 + (ix / segX) * 13.2;
+        /* pontas laterais descem p/ o asfalto fora da pista */
+        var edge = Math.max(0, Math.min(1, (6.6 - Math.abs(lx)) / 0.35));
+        pos.push(lx, y * edge * edge * (3 - 2 * edge), lz);
+        uv.push(ix / segX, iz / segZ);
+      }
+    }
+    for (var qz = 0; qz < segZ; qz++) {
+      for (var qx = 0; qx < segX; qx++) {
+        var a = qz * (segX + 1) + qx, b = a + 1, c = a + segX + 1, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    var bumpGeo = new THREE.BufferGeometry();
+    bumpGeo.setAttribute("position",
+      new THREE.Float32BufferAttribute(pos, 3));
+    bumpGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    bumpGeo.setIndex(idx);
+    bumpGeo.computeVertexNormals();
     var bump = new THREE.Mesh(bumpGeo, bumpMat);
-    bump.scale.set(1, 0.22, 1);        // altura ~0,115, profundidade ~1,04
-    bump.position.set(0, 0.0, bz);
+    bump.position.set(0, 0, bz);
     bump.receiveShadow = true;
     bump.castShadow = false;
     scene.add(bump);
   });
   /* buracos: tigela escura afundada com borda quebrada */
   var potholeMat = new THREE.MeshStandardMaterial({ color: 0x08080c,
-    roughness: 1, envMapIntensity: 0.02 });
+    roughness: 1, envMapIntensity: 0.02,
+    polygonOffset: true, polygonOffsetFactor: -1 });
   var potholeRimMat = new THREE.MeshStandardMaterial({ color: 0x3a3a46,
     roughness: 0.95, envMapIntensity: 0.08 });
   POTHOLES.forEach(function (ph) {
-    var bowlGeo = new THREE.CircleGeometry(1, 26);
-    var pa = bowlGeo.attributes.position;
-    for (var i = 0; i < pa.count; i++) {
-      var px = pa.getX(i), py = pa.getY(i);
-      var r2 = px * px + py * py;
-      pa.setZ(i, -ph.d * Math.max(0, 1 - r2) + 0.004);
+    /* tigela em anéis com o MESMO perfil smoothstep da física:
+       a roda desce no buraco sem atravessar o fundo desenhado */
+    var rings = 10, segs = 28, pos = [], idx = [];
+    for (var ir = 0; ir <= rings; ir++) {
+      var rr = ir / rings;
+      var tt = Math.max(0, 1 - rr * rr);
+      var y = -ph.d * tt * tt * (3 - 2 * tt);
+      for (var is = 0; is <= segs; is++) {
+        var an = (is / segs) * Math.PI * 2;
+        pos.push(Math.cos(an) * rr * ph.rx, y,
+          Math.sin(an) * rr * ph.rz);
+      }
     }
+    for (var qr = 0; qr < rings; qr++) {
+      for (var qs = 0; qs < segs; qs++) {
+        var a = qr * (segs + 1) + qs, b = a + 1,
+            c = a + segs + 1, d = c + 1;
+        idx.push(a, b, c, b, d, c);
+      }
+    }
+    var bowlGeo = new THREE.BufferGeometry();
+    bowlGeo.setAttribute("position",
+      new THREE.Float32BufferAttribute(pos, 3));
+    bowlGeo.setIndex(idx);
     bowlGeo.computeVertexNormals();
     var bowl = new THREE.Mesh(bowlGeo, potholeMat);
-    bowl.rotation.x = -Math.PI / 2;
-    bowl.scale.set(ph.rx, ph.rz, 1);
-    bowl.position.set(ph.x, 0.004, ph.z);
+    bowl.position.set(ph.x, 0, ph.z);
     bowl.receiveShadow = true;
     scene.add(bowl);
     var rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 6, 26),
       potholeRimMat);
     rim.rotation.x = Math.PI / 2;
     rim.scale.set(ph.rx, ph.rz, 0.35);
-    rim.position.set(ph.x, 0.006, ph.z);
-    rim.receiveShadow = true;
+    rim.position.set(ph.x, 0.002, ph.z);
     scene.add(rim);
   });
   /* postes ao longo da rua + prédios dos dois lados */
@@ -5291,6 +5381,7 @@
   var terrainPitch = 0, terrainPitchV = 0;
   var terrainRoll = 0, terrainRollV = 0;
   var terrainImpact = 0;            // última pancada do piso (0..1)
+  var terrainContactY = 0;          // barriga apoiada na lombada (raspo)
   var endToastAt = 0;
   var charVX = 0, charVZ = 0, charSpeed = 0, walkPhase = 0;
   var carX = 0, carZ = 0, carYaw = 0, carSpeed = 0, carAccelSm = 0;
@@ -5359,6 +5450,14 @@
     var c = Math.cos(carYaw), s = Math.sin(carYaw);
     return { x: carX + lx * c + lz * s, z: carZ - lx * s + lz * c };
   }
+  /* versão sem alocação p/ o caminho quente (rodas/raspo por quadro) */
+  var _cw = { x: 0, z: 0 };
+  function carWorldInto(lx, lz, out) {
+    var c = Math.cos(carYaw), s = Math.sin(carYaw);
+    out.x = carX + lx * c + lz * s;
+    out.z = carZ - lx * s + lz * c;
+    return out;
+  }
   function syncOrbitTargets() {
     var b = carWorld(0, 0.38), d = carWorld(0, 1.24);
     BASE_LOOK.set(b.x, 0.66, b.z);
@@ -5375,6 +5474,13 @@
   var charModel = null, charBones = {}, charRest = {};
   var charMeshes = [], charHeadMeshes = [], charReady = false;
   var charHeadHidden = false, charGripErr = { left: null, right: null };
+  /* calibração da postura: a pose de repouso do modelo é um passo
+     congelado (perna à frente, quadril inclinado ~11°, tronco
+     deslocado). Sem corrigir o quadril ele anda torto para sempre. */
+  var charHipsDelta = null, charHipsRestLocalQ = null;
+  var charRestHipY = 0.92, charStandHipY = 0.93;
+  var charLegLen = { thigh: 0.42, shin: 0.38 };
+  var charMoveBlend = 0, charSeatBlend = 0, charSeatFromX = -1.02;
   function charBoneKey(name) {
     return String(name || "").replace(/^mixamorig:?/, "")
       .replace(/_\d+$/, "").replace(/[^A-Za-z0-9]/g, "");
@@ -5411,7 +5517,52 @@
           };
         }
       });
+      /* mede o esqueleto em repouso e calcula a correção do quadril:
+         base anatômica real (esquerda/quadril->tronco/frente) -> base
+         reta do charRoot. Também mede pernas p/ o IK e a altura de
+         quadril em pé com os pés planos no chão. */
+      charRoot.updateMatrixWorld(true);
+      (function calibrateCharacter() {
+        function localPos(name) {
+          var b = charBone(name);
+          if (!b) return new THREE.Vector3();
+          var v = b.getWorldPosition(new THREE.Vector3());
+          return charRoot.worldToLocal(v);
+        }
+        var hipsP = localPos("Hips"), spineP = localPos("Spine2");
+        var lUp = localPos("LeftUpLeg"), rUp = localPos("RightUpLeg");
+        var lLeg = localPos("LeftLeg"), lFoot = localPos("LeftFoot");
+        var leftAxis = lUp.clone().sub(rUp).normalize();
+        var upRaw = spineP.clone().sub(hipsP).normalize();
+        var frontAxis = new THREE.Vector3()
+          .crossVectors(leftAxis, upRaw).normalize();
+        var upAxis = new THREE.Vector3()
+          .crossVectors(frontAxis, leftAxis).normalize();
+        var basis = new THREE.Matrix4()
+          .makeBasis(leftAxis, upAxis, frontAxis);
+        var basisQ = new THREE.Quaternion()
+          .setFromRotationMatrix(basis);
+        charHipsDelta = basisQ.clone().invert();
+        var hips = charBone("Hips");
+        if (hips) {
+          var rootQ = charRoot.getWorldQuaternion(new THREE.Quaternion());
+          var hipsQ = hips.getWorldQuaternion(new THREE.Quaternion());
+          charHipsRestLocalQ = rootQ.clone().invert().multiply(hipsQ);
+        }
+        charRestHipY = hipsP.y;
+        charLegLen.thigh = lUp.distanceTo(lLeg);
+        charLegLen.shin = lLeg.distanceTo(lFoot);
+        var legTotal = charLegLen.thigh + charLegLen.shin;
+        var reach = Math.sqrt(Math.max(0.1,
+          legTotal * legTotal - 0.04 * 0.04));
+        charStandHipY = 0.070 + reach + (hipsP.y - lUp.y);
+      })();
       charReady = true;
+      /* compila também o skinning do personagem (invisível no Livre) */
+      var charWasVisible = charRoot.visible;
+      charRoot.visible = true;
+      try { renderer.compile(scene, camera); } catch (e) {}
+      charRoot.visible = charWasVisible;
       refreshGameUI();
       lastRenderedX = null;
     }, undefined, function () {
@@ -5461,6 +5612,69 @@
     bone.quaternion.copy(_cbQ.multiply(_cbQ2));
     bone.updateWorldMatrix(false, true);
   }
+  var _chQ = new THREE.Quaternion(), _chQ2 = new THREE.Quaternion(),
+      _chE = new THREE.Euler(), _chV = new THREE.Vector3(),
+      _chV2 = new THREE.Vector3(), _chV3 = new THREE.Vector3(),
+      _chDir = new THREE.Vector3();
+  /* quadril reto: aplica a correção calibrada + oscilações pequenas
+     (rolagem/balanço do passo), altura e deslocamentos em metros */
+  function poseCharHips(heightY, swayX, fwdZ, roll, yaw, pitch) {
+    var hips = charBone("Hips"), rest = charRest.Hips;
+    if (!hips || !rest) return;
+    hips.position.set(
+      rest.p.x + swayX / 0.00096,
+      rest.p.y + (heightY - charRestHipY) / 0.00096,
+      rest.p.z + fwdZ / 0.00096);
+    if (!charHipsDelta || !charHipsRestLocalQ) return;
+    _chE.set(pitch || 0, yaw || 0, roll || 0, "YXZ");
+    _chQ.setFromEuler(_chE).multiply(charHipsDelta);
+    charRoot.getWorldQuaternion(_chQ2);
+    _chQ.premultiply(_chQ2).multiply(charHipsRestLocalQ);
+    hips.parent.getWorldQuaternion(_chQ2).invert();
+    hips.quaternion.copy(_chQ2.multiply(_chQ));
+    hips.updateWorldMatrix(false, true);
+  }
+  /* trajetória do pé no ciclo: série de cossenos que achata a
+     velocidade do pé de apoio (quase constante p/ trás, como passo
+     de verdade) em vez do seno puro, que patinava nas pontas */
+  function gaitFootZ(ph) {
+    return 0.869 * Math.cos(ph) + 0.0965 * Math.cos(3 * ph) +
+      0.0347 * Math.cos(5 * ph);
+  }
+  function gaitAmp() {
+    var spF = clampNum(charSpeed / 5.4, 0, 1);
+    return 0.30 + 0.20 * spF;
+  }
+  /* IK de perna: pé no alvo (espaço do charRoot), joelho p/ frente.
+     É o que mantém o pé plantado no chão durante o passo em vez de
+     flutuar/afundar conforme o ângulo da coxa. */
+  function poseLegIK(side, sign, target, toeDirY) {
+    var upLeg = charBone(side + "UpLeg"), leg = charBone(side + "Leg"),
+        foot = charBone(side + "Foot"), toe = charBone(side + "ToeBase");
+    if (!upLeg || !leg || !foot) return;
+    boneWorldPos(upLeg, _chV);
+    charRoot.worldToLocal(_chV);              // quadril local
+    _chV2.subVectors(target, _chV);
+    var l1 = charLegLen.thigh, l2 = charLegLen.shin;
+    var d = Math.min(_chV2.length(), (l1 + l2) * 0.995);
+    _chV2.normalize();
+    var a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+    var h = Math.sqrt(Math.max(0.0001, l1 * l1 - a * a));
+    _chV3.set(sign * 0.12, 0.05, 1);          // polo do joelho: frente
+    _chV3.addScaledVector(_chV2, -_chV3.dot(_chV2));
+    if (_chV3.lengthSq() < 1e-8) _chV3.set(0, 0, 1);
+    _chV3.normalize();
+    /* joelho local = quadril + eixo*a + polo*h (reusa _chV3) */
+    _chV3.multiplyScalar(h).addScaledVector(_chV2, a).add(_chV);
+    _chDir.subVectors(_chV3, _chV);
+    aimBone(upLeg, leg, _chDir);
+    _chDir.subVectors(target, _chV3);
+    aimBone(leg, foot, _chDir);
+    if (toe) {
+      _chDir.set(0, toeDirY, 1);
+      aimBone(foot, toe, _chDir);
+    }
+  }
   function applyCharHeadVisibility() {
     var head = charBone("Head");
     if (head) head.scale.setScalar(charHeadHidden ? 0.01 : 1);
@@ -5468,17 +5682,18 @@
       m.visible = !charHeadHidden;
     });
   }
-  function poseCharTorso(lean, headYaw) {
-    aimBone(charBone("Spine"), charBone("Spine1"),
-      new THREE.Vector3(0, 1, lean));
-    aimBone(charBone("Spine1"), charBone("Spine2"),
-      new THREE.Vector3(0, 1, lean));
-    aimBone(charBone("Spine2"), charBone("Neck"),
-      new THREE.Vector3(0, 1, lean * 0.6));
-    aimBone(charBone("Neck"), charBone("Head"),
-      new THREE.Vector3(Math.sin(headYaw || 0) * 0.35, 1, lean * 0.3));
-    aimBone(charBone("Head"), charBone("HeadTopEnd"),
-      new THREE.Vector3(Math.sin(headYaw || 0) * 0.45, 1, 0.18));
+  function poseCharTorso(lean, headYaw, sway) {
+    sway = sway || 0;
+    _chDir.set(sway, 1, lean);
+    aimBone(charBone("Spine"), charBone("Spine1"), _chDir);
+    _chDir.set(sway * 0.7, 1, lean);
+    aimBone(charBone("Spine1"), charBone("Spine2"), _chDir);
+    _chDir.set(-sway * 0.4, 1, lean * 0.7);
+    aimBone(charBone("Spine2"), charBone("Neck"), _chDir);
+    _chDir.set(Math.sin(headYaw || 0) * 0.35, 1, lean * 0.25);
+    aimBone(charBone("Neck"), charBone("Head"), _chDir);
+    _chDir.set(Math.sin(headYaw || 0) * 0.45, 1, 0.10);
+    aimBone(charBone("Head"), charBone("HeadTopEnd"), _chDir);
   }
   function poseCharFingers(sideName, curl, gripDirWorld, radialWorld) {
     /* dedos acompanham a pegada: cada falange gira em volta do aro */
@@ -5490,12 +5705,12 @@
         if (!bone || !child) continue;
         if (gripDirWorld && radialWorld) {
           var th = 0.25 + seg * 0.72;
-          var dir = gripDirWorld.clone().multiplyScalar(-Math.cos(th))
+          _chDir.copy(gripDirWorld).multiplyScalar(-Math.cos(th))
             .addScaledVector(radialWorld, -Math.sin(th));
-          aimBoneWorldDir(bone, child, dir);
+          aimBoneWorldDir(bone, child, _chDir);
         } else {
-          aimBone(bone, child, new THREE.Vector3(0, -0.72,
-            0.25 + curl * 0.55));
+          _chDir.set(0, -0.72, 0.25 + curl * 0.55);
+          aimBone(bone, child, _chDir);
         }
       }
     }
@@ -5504,11 +5719,12 @@
       var tc = charBone(sideName + "HandThumb" + (t + 1));
       if (!tb || !tc) continue;
       if (gripDirWorld && radialWorld) {
-        var tdir = gripDirWorld.clone().multiplyScalar(0.72)
+        _chDir.copy(gripDirWorld).multiplyScalar(0.72)
           .addScaledVector(radialWorld, -0.28);
-        aimBoneWorldDir(tb, tc, tdir);
+        aimBoneWorldDir(tb, tc, _chDir);
       } else {
-        aimBone(tb, tc, new THREE.Vector3(0, -0.8, 0.35));
+        _chDir.set(0, -0.8, 0.35);
+        aimBone(tb, tc, _chDir);
       }
     }
   }
@@ -5538,43 +5754,78 @@
     });
   })();
 
+  /* andar/correr procedural suave: ciclo de passo com pé plantado
+     (apoio no chão movendo p/ trás, balanço levantando e voltando),
+     quadril com balanço vertical/lateral, pelve e tronco contra-
+     girando, braços em oposição às pernas. Tudo contínuo na
+     velocidade — parado, andando e correndo são a mesma curva, sem
+     o corte seco que deixava a animação dura. */
+  var _footTarget = new THREE.Vector3();
   function poseCharacter(dt, now) {
     if (!charReady) return;
     resetCharPose();
-    var spF = clampNum(charSpeed / 5.2, 0, 1);
-    var amp = 0.25 + spF * 0.75;
-    var s = Math.sin(walkPhase), c = Math.cos(walkPhase);
-    var moving = charSpeed > 0.15;
+    var spF = clampNum(charSpeed / 5.4, 0, 1);
+    var blendT = clampNum(charSpeed / 1.1, 0, 1);
+    charMoveBlend += (blendT - charMoveBlend) *
+      (1 - Math.exp(-Math.max(dt, 0.001) * 6.5));
+    if (charMoveBlend < 0.001 && blendT === 0) charMoveBlend = 0;
+    var blend = charMoveBlend;
+    var p = walkPhase;
+    var s = Math.sin(p), c = Math.cos(p);
     var idle = Math.sin(now * 0.0016);
-    var hips = charBone("Hips");
-    if (hips) {
-      /* posição local do quadril é em mm (raiz 0,01 × escala 0,096) */
-      hips.position.y += -55 + (moving
-        ? (Math.abs(c) * 42 * amp - spF * 22) : idle * 6);
-      hips.position.x += moving ? s * 14 * amp : 0;
-    }
-    poseCharTorso(spF * 0.22 + (moving ? 0.05 : idle * 0.015),
-      moving ? 0 : Math.sin(now * 0.00045) * 0.7);
-    [["Left", 1, s], ["Right", -1, -s]].forEach(function (cfg) {
-      var side = cfg[0], sign = cfg[1], swing = cfg[2];
-      var legSwing = moving ? swing * 0.78 * amp : 0;
-      aimBone(charBone(side + "UpLeg"), charBone(side + "Leg"),
-        new THREE.Vector3(sign * 0.07, -1, legSwing));
-      var kneeBack = moving
-        ? Math.max(0, Math.sin(walkPhase + (side === "Left" ? 0.7 : Math.PI + 0.7))) * 0.95 * amp
-        : 0.03;
-      aimBone(charBone(side + "Leg"), charBone(side + "Foot"),
-        new THREE.Vector3(sign * 0.05, -1, legSwing * 0.55 - kneeBack));
-      aimBone(charBone(side + "Foot"), charBone(side + "ToeBase"),
-        new THREE.Vector3(0, -0.22, 1));
-      var armSwing = moving ? -swing * 0.62 * amp : idle * 0.04 * sign;
+    var bobAmp = (0.022 + 0.026 * spF) * blend;
+    var hipY = charStandHipY - 0.016 - 0.030 * spF * blend +
+      bobAmp * (0.5 - 0.5 * Math.cos(2 * p)) +
+      (1 - blend) * idle * 0.004;
+    poseCharHips(hipY,
+      0.034 * s * blend,
+      0.018 * blend + 0.008 * Math.sin(2 * p) * blend,
+      0.055 * s * blend,
+      -0.11 * c * blend,
+      0.03 + 0.10 * spF * blend);
+    var lean = 0.025 + (0.05 + 0.17 * Math.pow(spF, 1.2)) * blend +
+      (1 - blend) * idle * 0.012;
+    poseCharTorso(lean,
+      (1 - blend) * Math.sin(now * 0.00045) * 0.7,
+      -0.035 * s * blend);
+    var amp = gaitAmp();
+    var liftH = (0.09 + 0.16 * spF) * blend;
+    var rootGround = roadHeightAt(charX, charZ);
+    [["Left", 1, p], ["Right", -1, p + Math.PI]].forEach(function (cfg) {
+      var side = cfg[0], sign = cfg[1], ph = cfg[2];
+      var sp = Math.sin(ph), cp = Math.cos(ph);
+      /* pé: apoio (sp>0) plantado deslizando p/ trás na velocidade do
+         corpo; balanço (sp<0) levanta suave e volta p/ frente */
+      var swing = Math.max(0, -sp);
+      var footZ = 0.03 + amp * gaitFootZ(ph) * blend;
+      var footY = 0.070 + liftH * Math.pow(swing, 1.5) +
+        0.045 * Math.max(0, -cp) * Math.max(0, -cp) *
+          Math.max(0, sp) * blend;
+      var footX = sign * (0.115 - 0.015 * spF * blend);
+      /* pé acompanha o piso real sob ele (lombada/buraco a pé) */
+      var wy = Math.sin(charYaw), wz = Math.cos(charYaw);
+      var fxw = charX + footX * wz + footZ * wy;
+      var fzw = charZ - footX * wy + footZ * wz;
+      footY += roadHeightAt(fxw, fzw) - rootGround;
+      _footTarget.set(footX, footY, footZ);
+      poseLegIK(side, sign, _footTarget,
+        -0.16 + 0.22 * cp * blend);
+      /* ombro nivelado + braço em oposição à perna do mesmo lado */
+      var armSwing = -gaitFootZ(ph) * (0.42 + 0.38 * spF) * blend;
+      _chDir.set(sign * 1, -0.16, armSwing * 0.35);
+      aimBone(charBone(side + "Shoulder"), charBone(side + "Arm"),
+        _chDir);
+      _chDir.set(sign * 0.20, -1, armSwing +
+        (1 - blend) * idle * 0.03 * sign);
       aimBone(charBone(side + "Arm"), charBone(side + "ForeArm"),
-        new THREE.Vector3(sign * 0.20, -1, armSwing));
+        _chDir);
+      _chDir.set(sign * 0.09, -0.80 + 0.22 * spF * blend,
+        0.34 + 0.42 * spF * blend + armSwing * 0.4);
       aimBone(charBone(side + "ForeArm"), charBone(side + "Hand"),
-        new THREE.Vector3(sign * 0.08, -0.78,
-          armSwing * 0.35 + 0.30 + spF * 0.35));
-      aimBone(charBone(side + "Hand"), charBone(side + "HandMiddle1"),
-        new THREE.Vector3(sign * 0.04, -0.72, 0.42));
+        _chDir);
+      _chDir.set(sign * 0.04, -0.72, 0.42);
+      aimBone(charBone(side + "Hand"),
+        charBone(side + "HandMiddle1"), _chDir);
       poseCharFingers(side, 0.35 + spF * 0.3, null, null);
     });
     applyCharHeadVisibility();
@@ -5721,9 +5972,12 @@
       return false;
     }
     driving = true;
+    charSeatBlend = 0;
+    charSeatFromX = nearDoorSide === "doorR" ? 1.02 : -1.02;
     rpm = 900;
     if (typeof setSelector === "function") setSelector("D");
     ensureEngineSound();
+    if (typeof ensureScrapeSound === "function") ensureScrapeSound();
     carSpeed = 0;
     steerAngle = 0;
     if (openings.doorL.target > 0) toggleOpening("doorL");
@@ -5754,6 +6008,8 @@
       return true;
     }
     driving = false;
+    charSeatBlend = 0;
+    charMoveBlend = 0;
     if (typeof setSelector === "function") setSelector("N");
     stopEngineSound();
     carSpeed = 0;
@@ -5791,7 +6047,10 @@
     if (charSpeed > 0.12) {
       var targetYaw = Math.atan2(charVX, charVZ);
       charYaw = angLerp(charYaw, targetYaw, 1 - Math.exp(-dt * 11));
-      walkPhase += dt * (4.2 + charSpeed * 1.55);
+      /* fase amarrada ao comprimento do passo: o pé de apoio anda
+         p/ trás na mesma velocidade do corpo, sem patinar */
+      walkPhase += dt * Math.min(13,
+        Math.PI * charSpeed / (2 * gaitAmp()));
     }
     var nx = charX + charVX * dt, nz = charZ + charVZ * dt;
     var cc = collideCar(nx, nz, 0.3);
@@ -5880,55 +6139,65 @@
     updateCockpit(dt, gas);
     carAccelSm += (accel - carAccelSm) * (1 - Math.exp(-dt * 5));
     var wb = Math.max(1.8, axleZR - axleZF);
-    if (Math.abs(carSpeed) > 0.01) {
-      carYaw += carSpeed / wb * Math.tan(steerAngle) * dt;
-    }
-    var fx = -Math.sin(carYaw), fz = -Math.cos(carYaw);
-    var nx = carX + fx * carSpeed * dt;
-    var nz = carZ + fz * carSpeed * dt;
-    /* limites da rua: pista no meio, bolsão largo nas pontas p/ voltar */
-    var xLim = (nz < STREET.endZ + 12 || nz > STREET.startZ - 2) ? 8.4 : 6.1;
+    /* movimento em subpassos curtos (máx. ~4 cm por passo): em
+       velocidade alta um quadro só atravessava a lombada inteira sem
+       a roda "ver" a rampa — era o carro entrando/pulando a lombada.
+       Cada subpasso move, colide e lê o contato das rodas. */
+    var steps = Math.max(1, Math.min(28, Math.ceil(
+      Math.max(dt / (1 / 120), Math.abs(carSpeed) * dt / 0.04))));
+    var h = dt / steps;
     var hit = false;
-    if (nx < -xLim || nx > xLim ||
-        nz < STREET.zMin + 2.6 || nz > STREET.zMax - 2.6) hit = true;
-    nx = clampNum(nx, -xLim, xLim);
-    nz = clampNum(nz, STREET.zMin + 2.6, STREET.zMax - 2.6);
-    var c = Math.cos(carYaw), s = Math.sin(carYaw);
-    var probes = [
-      { x: nx + axleZF * s, z: nz + axleZF * c },
-      { x: nx + axleZR * s, z: nz + axleZR * c }];
-    for (var i = 0; i < obstacles.length && !hit; i++) {
-      var o = obstacles[i];
-      if (Math.abs(o.z - nz) > 4) continue;
-      for (var j = 0; j < 2; j++) {
-        var dx = probes[j].x - o.x, dz = probes[j].z - o.z;
-        var rr = o.r + 0.95;
-        if (dx * dx + dz * dz < rr * rr) { hit = true; break; }
+    for (var stepI = 0; stepI < steps; stepI++) {
+      if (Math.abs(carSpeed) > 0.01) {
+        carYaw += carSpeed / wb * Math.tan(steerAngle) * h;
       }
-    }
-    if (hit) {
-      if (Math.abs(carSpeed) > 2.2) {
-        var nowMs = performance.now();
-        if (nz <= STREET.zMin + 3.2 && nowMs - endToastAt > 6000) {
-          endToastAt = nowMs;
-          showToast("Fim da rua: use o bolsão p/ fazer o retorno.", 2800);
-        } else {
-          showToast("Bateu! Freie e dê ré (R no canto).", 1800);
+      var fx = -Math.sin(carYaw), fz = -Math.cos(carYaw);
+      var nx = carX + fx * carSpeed * h;
+      var nz = carZ + fz * carSpeed * h;
+      /* limites da rua: pista no meio, bolsão largo nas pontas */
+      var xLim = (nz < STREET.endZ + 12 || nz > STREET.startZ - 2)
+        ? 8.4 : 6.1;
+      hit = false;
+      if (nx < -xLim || nx > xLim ||
+          nz < STREET.zMin + 2.6 || nz > STREET.zMax - 2.6) hit = true;
+      nx = clampNum(nx, -xLim, xLim);
+      nz = clampNum(nz, STREET.zMin + 2.6, STREET.zMax - 2.6);
+      var c = Math.cos(carYaw), sn = Math.sin(carYaw);
+      for (var i = 0; i < obstacles.length && !hit; i++) {
+        var o = obstacles[i];
+        if (Math.abs(o.z - nz) > 4) continue;
+        for (var j = 0; j < 2; j++) {
+          var az = j === 0 ? axleZF : axleZR;
+          var dx = nx + az * sn - o.x, dz = nz + az * c - o.z;
+          var rr = o.r + 0.95;
+          if (dx * dx + dz * dz < rr * rr) { hit = true; break; }
         }
       }
-      carSpeed = 0;
-    } else {
-      carX = nx; carZ = nz;
+      if (hit) {
+        if (Math.abs(carSpeed) > 2.2) {
+          var nowMs = performance.now();
+          if (nz <= STREET.zMin + 3.2 && nowMs - endToastAt > 6000) {
+            endToastAt = nowMs;
+            showToast("Fim da rua: use o bolsão p/ fazer o retorno.", 2800);
+          } else {
+            showToast("Bateu! Freie e dê ré (R no canto).", 1800);
+          }
+        }
+        carSpeed = 0;
+      } else {
+        carX = nx; carZ = nz;
+      }
+      carRoot.position.set(carX, 0, carZ);
+      carRoot.rotation.y = carYaw;
+      wheelSpin -= carSpeed * h / 0.34;
+      stepTerrain(h);
+      if (hit) break;
     }
-    carRoot.position.set(carX, 0, carZ);
-    carRoot.rotation.y = carYaw;
-    wheelSpin -= carSpeed * dt / 0.34;
     for (var w = 0; w < wheelPivots.length; w++) {
       var wp = wheelPivots[w];
       if (wp.spin) wp.spin.rotation.x = wheelSpin;
       wp.pivot.rotation.y = wp.front ? steerAngle : 0;
     }
-    stepTerrain(dt);
     drivePitch += (clampNum(carAccelSm * 0.0042, -0.032, 0.036) -
       drivePitch) * (1 - Math.exp(-dt * 4.5));
     driveRoll += (clampNum(-steerAngle * carSpeed * 0.0038, -0.04, 0.04) -
@@ -5965,33 +6234,43 @@
   var sparkLife = new Float32Array(SPARK_MAX);
   var sparkMaxLife = new Float32Array(SPARK_MAX);
   var sparkHead = 0, sparksAlive = 0;
+  for (var spi = 0; spi < SPARK_MAX; spi++) sparkPos[spi * 3 + 1] = -10;
   var sparkGeo = new THREE.BufferGeometry();
-  sparkGeo.setAttribute("position",
-    new THREE.BufferAttribute(sparkPos, 3));
-  sparkGeo.setAttribute("color",
-    new THREE.BufferAttribute(sparkCol, 3));
+  var sparkPosAttr = new THREE.BufferAttribute(sparkPos, 3);
+  var sparkColAttr = new THREE.BufferAttribute(sparkCol, 3);
+  sparkPosAttr.setUsage(THREE.DynamicDrawUsage);
+  sparkColAttr.setUsage(THREE.DynamicDrawUsage);
+  sparkGeo.setAttribute("position", sparkPosAttr);
+  sparkGeo.setAttribute("color", sparkColAttr);
   var sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
     size: 0.038, vertexColors: true, transparent: true,
     blending: THREE.AdditiveBlending, depthWrite: false,
     sizeAttenuation: true }));
   sparks.frustumCulled = false;
-  sparks.visible = false;
+  /* PRÉ-AQUECIDO desde o nascimento: faíscas e a luz pontual ficam
+     VISÍVEIS (intensidade 0, partículas estacionadas sob o chão).
+     Era isto que travava só na primeira lombada: a luz nascia
+     invisível e, ao acender no primeiro raspo, a contagem de luzes
+     da cena mudava e o Three recompilava os shaders de praticamente
+     todos os materiais no meio da pancada. Com ela sempre presente,
+     os programas já nascem compilados com ela e nada recompila. */
+  sparks.visible = true;
   scene.add(sparks);
   var sparkLight = new THREE.PointLight(0xff8c2e, 0, 4.5, 2);
-  sparkLight.visible = false;
+  sparkLight.visible = true;
   scene.add(sparkLight);
-  var BELLY_Z = [-1.1, -0.55, 0, 0.55, 1.1];
+  var BELLY_Z = [-1.1, -0.825, -0.55, -0.275, 0, 0.275, 0.55, 0.825, 1.1];
   var BELLY_X = [-0.45, 0, 0.45];
   function scrapeProbe() {
     var wb = Math.max(1.8, axleZR - axleZF);
-    var bestPen = 0, bx = 0, by = 0, bz = 0;
+    var bestPen = -1, bx = 0, by = 0, bz = 0;
     for (var i = 0; i < BELLY_Z.length; i++) {
       var lz = BELLY_Z[i];
       var airAt = airAxles.front.y + (lz - axleZF) *
         (airAxles.rear.y - airAxles.front.y) / wb;
-      var clearance = 0.17 + airAt + terrainY + suspY;
+      var clearance = 0.17 + airAt + terrainY + terrainContactY + suspY;
       for (var j = 0; j < BELLY_X.length; j++) {
-        var p = carWorld(BELLY_X[j], lz);
+        var p = carWorldInto(BELLY_X[j], lz, _cw);
         var road = roadHeightAt(p.x, p.z);
         var pen = road - clearance;
         if (pen > bestPen) {
@@ -5999,9 +6278,9 @@
         }
       }
     }
-    scrapePen = bestPen;
+    scrapePen = Math.max(0, bestPen);
     scrapeX = bx; scrapeY = by; scrapeZ = bz;
-    return bestPen;
+    return bestPen;   // assinado: negativo = folga real da barriga
   }
   function spawnSpark(intensity) {
     var i = sparkHead;
@@ -6022,7 +6301,10 @@
   }
   var scrapeNodes = null, scrapeAudioT = 0;
   function ensureScrapeSound() {
-    if (scrapeNodes || volumeVal <= 0.01) return;
+    /* criado ao entrar no carro (gesto do usuário) e mantido vivo com
+       ganho 0: montar buffer+osciladores no primeiro raspo era outro
+       engasgo da primeira lombada. Volume só manda no ganho. */
+    if (scrapeNodes) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -6059,14 +6341,21 @@
         osc1: osc1, osc2: osc2 };
     } catch (err) { scrapeNodes = null; }
   }
+  var scrapeGainLast = -1;
   function updateScrapeSound(intensity, dt) {
     if (intensity > 0.02) ensureScrapeSound();
     if (!scrapeNodes) return;
     scrapeAudioT += dt;
     var t = scrapeNodes.ctx.currentTime;
     var target = volumeVal * 0.17 * intensity;
-    scrapeNodes.gain.gain.setTargetAtTime(target, t,
-      intensity > 0.02 ? 0.02 : 0.07);
+    /* automação de áudio no máximo a cada ~30 ms (ou mudança grande):
+       setTargetAtTime por subpasso enfileira eventos à toa */
+    if (Math.abs(target - scrapeGainLast) > 0.02 ||
+        scrapeAudioT > 0.03) {
+      scrapeGainLast = target;
+      scrapeNodes.gain.gain.setTargetAtTime(target, t,
+        intensity > 0.02 ? 0.02 : 0.07);
+    }
     if (intensity > 0.02 && scrapeAudioT > 0.05) {
       scrapeAudioT = 0;
       var sp = Math.abs(carSpeed);
@@ -6077,25 +6366,29 @@
       scrapeNodes.osc2.frequency.setTargetAtTime(
         480 + sp * 27 + Math.random() * 70, t, 0.03);
     }
-    if (intensity <= 0.02) {
-      scrapeSilentT += dt;
-      if (scrapeSilentT > 0.45) {
-        try {
-          scrapeNodes.noise.stop();
-          scrapeNodes.osc1.stop(); scrapeNodes.osc2.stop();
-          scrapeNodes.gain.disconnect();
-        } catch (err) {}
-        scrapeNodes = null;
-        scrapeSilentT = 0;
-      }
-    } else scrapeSilentT = 0;
+    /* grafo fica vivo em silêncio (ganho 0): destruir e recriar a
+       cada raspo custava alocação e nós novos no meio da lombada */
+    scrapeSilentT = intensity <= 0.02 ? scrapeSilentT + dt : 0;
   }
   function stepScrape(dt) {
     var pen = scrapeProbe();
     var speed = Math.abs(carSpeed);
+    /* contato de verdade: a lombada EMPURRA a carroceria p/ cima em
+       vez de atravessar a barriga — o raspo é a barriga deslizando
+       apoiada na crista, com faísca e arrasto */
+    if (pen > 0) {
+      terrainContactY += pen + 0.003;
+      if (terrainYV < 0) terrainYV = 0;
+    } else if (terrainContactY > 0 && pen < -0.012) {
+      /* só assenta quando a barriga está livre de verdade; decair
+         ainda sobre a crista afundava a carroceria na lombada */
+      terrainContactY *= Math.exp(-dt * 7);
+      if (terrainContactY < 0.0005) terrainContactY = 0;
+    }
     var raw = 0;
-    if (pen > 0.004 && speed > 0.8) {
-      raw = clampNum(pen / 0.07, 0, 1) *
+    var contactDepth = Math.max(pen, terrainContactY * 0.85);
+    if (contactDepth > 0.004 && speed > 0.8) {
+      raw = clampNum(contactDepth / 0.07, 0, 1) *
         clampNum(speed / 9, 0.18, 1);
     }
     var tau = raw > scrapeLevel ? 0.03 : 0.10;
@@ -6115,15 +6408,13 @@
       }
       sparkLight.position.set(scrapeX, scrapeY + 0.16, scrapeZ);
       sparkLight.intensity = 7 * raw * (0.75 + Math.random() * 0.5);
-      sparkLight.visible = true;
     } else {
-      sparkLight.visible = false;
-      sparkLight.intensity = 0;
+      sparkLight.intensity = 0;   // nunca visible=false (recompila)
     }
     updateScrapeSound(raw, dt);
   }
   function updateSparks(dt) {
-    if (!sparks.visible && scrapeLevel <= 0) return;
+    if (sparksAlive <= 0 && scrapeLevel <= 0) return;
     var alive = 0;
     for (var i = 0; i < SPARK_MAX; i++) {
       if (sparkLife[i] <= 0) {
@@ -6156,42 +6447,72 @@
       sparkCol[i * 3 + 2] = 0.28 * f * f * f;
     }
     sparksAlive = alive;
-    sparks.visible = alive > 0;
-    sparkGeo.attributes.position.needsUpdate = true;
-    sparkGeo.attributes.color.needsUpdate = true;
+    sparkPosAttr.needsUpdate = true;
+    sparkColAttr.needsUpdate = true;
   }
 
+  /* altura de contato de uma roda: o pneu é um círculo de raio R —
+     amostramos o piso sob toda a banda de rodagem (frente, centro e
+     trás do pneu, mais as bordas laterais p/ buraco) e o centro da
+     roda fica alto o bastante p/ o círculo nunca invadir o perfil.
+     É isto que faz a roda SUBIR a rampa da lombada em vez de entrar
+     nela: a crista encosta na frente do pneu e já levanta a roda
+     antes de chegar ao centro. Sem suavização atrasada no contato:
+     suavizar era o pneu afundando na subida e flutuando na descida.
+     Quem amortece é a carroceria, na mola — como suspensão de
+     verdade, a roda acompanha o piso e o curso absorve. */
+  var CONTACT_OFFS = [-0.30, -0.24, -0.18, -0.12, -0.06, 0,
+                      0.06, 0.12, 0.18, 0.24, 0.30];
+  var CONTACT_LATS = [-0.07, 0, 0.07];
+  function wheelContactHeight(wp) {
+    var R = wp.radius * 1.08;
+    var steer = wp.front ? steerAngle : 0;
+    var hx = -Math.sin(steer), hz = -Math.cos(steer);  // frente da roda
+    var lx = Math.cos(steer), lz = -Math.sin(steer);   // lateral
+    var cx = wp.pivot.position.x, cz = wp.baseZ;
+    var best = -Infinity;
+    for (var i = 0; i < CONTACT_OFFS.length; i++) {
+      var off = CONTACT_OFFS[i];
+      var sag = R - Math.sqrt(Math.max(0.0001, R * R - off * off));
+      for (var j = 0; j < CONTACT_LATS.length; j++) {
+        var lat = CONTACT_LATS[j];
+        var p = carWorldInto(cx + hx * off + lx * lat,
+          cz + hz * off + lz * lat, _cw);
+        var support = roadHeightAt(p.x, p.z) - sag;
+        if (support > best) best = support;
+      }
+    }
+    /* margem de 2,5 mm cobre o perfil entre amostras: penetração
+       medida no harness cai de ~2 mm p/ zero, invisível no pneu */
+    return best + 0.0025;
+  }
   function stepTerrain(dt) {
     if (dt <= 0) return;
-    var heights = [], i, wp, p;
+    var avg = 0, frontAvg = 0, rearAvg = 0, leftAvg = 0, rightAvg = 0;
+    var nF = 0, nR = 0, nL = 0, nRt = 0, maxVel = 0, i, wp;
     for (i = 0; i < wheelPivots.length; i++) {
       wp = wheelPivots[i];
-      p = carWorld(wp.baseX, wp.front ? axleZF : axleZR);
-      var target = roadHeightAt(p.x, p.z);
+      var target = wheelContactHeight(wp);
       if (wp.groundY == null) wp.groundY = target;
       var prev = wp.groundY;
-      wp.groundY += (target - wp.groundY) *
-        (1 - Math.exp(-dt * 26));
-      wp.groundVel = dt > 0 ? (wp.groundY - prev) / dt : 0;
-      heights.push(wp);
+      wp.groundY = target;             // contato exato, sem atraso
+      wp.groundVel = (wp.groundY - prev) / dt;
+      avg += wp.groundY;
+      if (wp.front) { frontAvg += wp.groundY; nF++; }
+      else { rearAvg += wp.groundY; nR++; }
+      if (wp.side < 0) { leftAvg += wp.groundY; nL++; }
+      else { rightAvg += wp.groundY; nRt++; }
+      maxVel = Math.max(maxVel, Math.abs(wp.groundVel));
     }
-    var avg = 0, frontAvg = 0, rearAvg = 0, leftAvg = 0, rightAvg = 0;
-    var nF = 0, nR = 0, nL = 0, nRt = 0, maxVel = 0;
-    heights.forEach(function (w) {
-      avg += w.groundY;
-      if (w.front) { frontAvg += w.groundY; nF++; }
-      else { rearAvg += w.groundY; nR++; }
-      if (w.side < 0) { leftAvg += w.groundY; nL++; }
-      else { rightAvg += w.groundY; nRt++; }
-      maxVel = Math.max(maxVel, Math.abs(w.groundVel || 0));
-    });
-    if (!heights.length) return;
-    avg /= heights.length;
+    if (!wheelPivots.length) return;
+    avg /= wheelPivots.length;
     if (nF) frontAvg /= nF;
     if (nR) rearAvg /= nR;
     if (nL) leftAvg /= nL;
     if (nRt) rightAvg /= nRt;
     var wb2 = Math.max(1.8, axleZR - axleZF);
+    /* frente sobe primeiro: pitch nasce da diferença real dos eixos;
+       sinal conferido no harness (frente alta = nariz p/ cima) */
     var pitchT = Math.atan2(frontAvg - rearAvg, wb2);
     var rollT = Math.atan2(rightAvg - leftAvg, 1.56);
     /* curso disponível pelo ar: 0 socada, 1 alta */
@@ -6233,12 +6554,14 @@
 
   var camPosSm = new THREE.Vector3(6, 3, 7);
   var camLookSm = new THREE.Vector3(0, 1, 0);
+  var _camPos = new THREE.Vector3(), _camLook = new THREE.Vector3();
   function gamePlaceCamera() {
     var fx = Math.sin(camYaw), fz = Math.cos(camYaw);
-    var pos = new THREE.Vector3(), look = new THREE.Vector3();
+    var pos = _camPos, look = _camLook;
     if (driving && camMode === "fp") {
-      var seat = carWorld(steeringCenter.x, -0.18);
-      pos.set(seat.x, 1.20 + suspensionHeight + terrainY, seat.z);
+      var seat = carWorldInto(steeringCenter.x, -0.18, _cw);
+      pos.set(seat.x, 1.20 + suspensionHeight + terrainY +
+        terrainContactY, seat.z);
       var lookYaw = carYaw + Math.PI + steerAngle * 0.35 +
         (camYaw - (carYaw + Math.PI)) * 0.0;
       /* olhar segue o arrasto em volta da direção do carro */
@@ -6790,29 +7113,37 @@
   driverArms.visible = false;
   carBody.add(driverArms);
   var STEER_RATIO = 2.8;            // esterço das rodas -> giro do volante
+  /* temporários do IK: nenhum Vector3 novo por quadro dirigindo */
+  var _gripRight = new THREE.Vector3(), _gripUp = new THREE.Vector3();
+  var _gripFrame = { grip: new THREE.Vector3(),
+    radial: new THREE.Vector3(), tangent: new THREE.Vector3() };
+  var _ikGripW = new THREE.Vector3(), _ikAxisW = new THREE.Vector3(),
+      _ikRadialW = new THREE.Vector3(), _ikTarget = new THREE.Vector3(),
+      _ikSh = new THREE.Vector3(), _ikEl = new THREE.Vector3(),
+      _ikWr = new THREE.Vector3(), _ikAxis = new THREE.Vector3(),
+      _ikPole = new THREE.Vector3(), _ikPoleDir = new THREE.Vector3(),
+      _ikElbowPos = new THREE.Vector3(), _ikDir = new THREE.Vector3();
+  var _ikQ = new THREE.Quaternion();
   function wheelGripFrame(sideSign) {
-    var right = new THREE.Vector3().crossVectors(
-      new THREE.Vector3(0, 1, 0), steeringAxis).normalize();
-    var upW = new THREE.Vector3().crossVectors(steeringAxis, right)
-      .normalize();
+    _gripRight.set(0, 1, 0).cross(steeringAxis).normalize();
+    _gripUp.crossVectors(steeringAxis, _gripRight).normalize();
     var a = (sideSign < 0 ? Math.PI : 0) + steerAngle * STEER_RATIO;
-    var radial = right.clone().multiplyScalar(Math.cos(a))
-      .addScaledVector(upW, Math.sin(a)).normalize();
-    var tangent = right.clone().multiplyScalar(-Math.sin(a))
-      .addScaledVector(upW, Math.cos(a)).normalize();
-    var grip = steeringCenter.clone()
-      .addScaledVector(radial, steeringRadius * 0.98);
-    return { grip: grip, radial: radial, tangent: tangent };
+    _gripFrame.radial.copy(_gripRight).multiplyScalar(Math.cos(a))
+      .addScaledVector(_gripUp, Math.sin(a)).normalize();
+    _gripFrame.tangent.copy(_gripRight).multiplyScalar(-Math.sin(a))
+      .addScaledVector(_gripUp, Math.cos(a)).normalize();
+    _gripFrame.grip.copy(steeringCenter)
+      .addScaledVector(_gripFrame.radial, steeringRadius * 0.98);
+    return _gripFrame;
   }
   function wheelGrip(sideSign) { return wheelGripFrame(sideSign).grip; }
-  function carToWorldPoint(v) {
+  function carToWorldPointInto(v, out) {
     scene.updateMatrixWorld(true);
-    return carBody.localToWorld(v.clone());
+    return carBody.localToWorld(out.copy(v));
   }
-  function carToWorldDir(v) {
-    var q = new THREE.Quaternion();
-    carBody.getWorldQuaternion(q);
-    return v.clone().applyQuaternion(q).normalize();
+  function carToWorldDirInto(v, out) {
+    carBody.getWorldQuaternion(_ikQ);
+    return out.copy(v).applyQuaternion(_ikQ).normalize();
   }
   function solveArmIK(sideName, sideSign) {
     var shoulder = charBone(sideName + "Arm");
@@ -6820,72 +7151,86 @@
     var wrist = charBone(sideName + "Hand");
     if (!shoulder || !elbow || !wrist) return;
     var frame = wheelGripFrame(sideSign);
-    var gripWorld = carToWorldPoint(frame.grip);
-    var axisWorld = carToWorldDir(steeringAxis);
-    var radialWorld = carToWorldDir(frame.radial);
+    carToWorldPointInto(frame.grip, _ikGripW);
+    carToWorldDirInto(steeringAxis, _ikAxisW);
+    carToWorldDirInto(frame.radial, _ikRadialW);
     /* pulso um pouco p/ o motorista do aro; a palma/dedos fecham
        sobre o aro, sem atravessar nem descolar ao girar */
-    var target = gripWorld.clone()
-      .addScaledVector(axisWorld, 0.065)
-      .addScaledVector(radialWorld, -0.006);
-    var shPos = boneWorldPos(shoulder, new THREE.Vector3());
-    var elPos = boneWorldPos(elbow, new THREE.Vector3());
-    var wrPos = boneWorldPos(wrist, new THREE.Vector3());
-    var l1 = shPos.distanceTo(elPos), l2 = elPos.distanceTo(wrPos);
-    var toTarget = target.clone().sub(shPos);
-    var d = Math.min(toTarget.length(), (l1 + l2) * 0.985);
-    var axis = toTarget.normalize();
-    target.copy(shPos).addScaledVector(axis, d);
-    var pole = carToWorldPoint(frame.grip.clone().add(
-      new THREE.Vector3(sideSign * 0.10, -0.34, 0.20)));
+    _ikTarget.copy(_ikGripW)
+      .addScaledVector(_ikAxisW, 0.065)
+      .addScaledVector(_ikRadialW, -0.006);
+    boneWorldPos(shoulder, _ikSh);
+    boneWorldPos(elbow, _ikEl);
+    boneWorldPos(wrist, _ikWr);
+    var l1 = _ikSh.distanceTo(_ikEl), l2 = _ikEl.distanceTo(_ikWr);
+    _ikAxis.subVectors(_ikTarget, _ikSh);
+    var d = Math.min(_ikAxis.length(), (l1 + l2) * 0.985);
+    _ikAxis.normalize();
+    _ikTarget.copy(_ikSh).addScaledVector(_ikAxis, d);
+    _ikPole.copy(frame.grip);
+    _ikPole.x += sideSign * 0.10; _ikPole.y -= 0.34; _ikPole.z += 0.20;
+    carToWorldPointInto(_ikPole, _ikPole);
     var a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
     var h = Math.sqrt(Math.max(0.0001, l1 * l1 - a * a));
-    var poleVec = pole.clone().sub(shPos);
-    var poleDir = poleVec.clone()
-      .addScaledVector(axis, -poleVec.dot(axis));
-    if (poleDir.lengthSq() < 1e-8) poleDir.set(0, -1, 0);
-    poleDir.normalize();
-    var elbowPos = shPos.clone().addScaledVector(axis, a)
-      .addScaledVector(poleDir, h);
-    aimBoneWorldDir(shoulder, elbow,
-      elbowPos.clone().sub(shPos));
-    var elNow = boneWorldPos(elbow, new THREE.Vector3());
-    aimBoneWorldDir(elbow, wrist, target.clone().sub(elNow));
-    var wrNow = boneWorldPos(wrist, new THREE.Vector3());
-    charGripErr[sideName.toLowerCase()] = wrNow.distanceTo(target);
+    _ikPoleDir.subVectors(_ikPole, _ikSh);
+    _ikPoleDir.addScaledVector(_ikAxis, -_ikPoleDir.dot(_ikAxis));
+    if (_ikPoleDir.lengthSq() < 1e-8) _ikPoleDir.set(0, -1, 0);
+    _ikPoleDir.normalize();
+    _ikElbowPos.copy(_ikSh).addScaledVector(_ikAxis, a)
+      .addScaledVector(_ikPoleDir, h);
+    _ikDir.subVectors(_ikElbowPos, _ikSh);
+    aimBoneWorldDir(shoulder, elbow, _ikDir);
+    boneWorldPos(elbow, _ikEl);
+    _ikDir.subVectors(_ikTarget, _ikEl);
+    aimBoneWorldDir(elbow, wrist, _ikDir);
+    boneWorldPos(wrist, _ikWr);
+    charGripErr[sideName.toLowerCase()] = _ikWr.distanceTo(_ikTarget);
     /* mão sobre o aro: dedos p/ frente e enrolando p/ dentro */
-    var handDir = axisWorld.clone().multiplyScalar(-0.88)
-      .addScaledVector(radialWorld, -0.30).normalize();
-    aimBoneWorldDir(wrist, charBone(sideName + "HandMiddle1"), handDir);
-    poseCharFingers(sideName, 1, axisWorld, radialWorld);
+    _ikDir.copy(_ikAxisW).multiplyScalar(-0.88)
+      .addScaledVector(_ikRadialW, -0.30).normalize();
+    aimBoneWorldDir(wrist, charBone(sideName + "HandMiddle1"), _ikDir);
+    poseCharFingers(sideName, 1, _ikAxisW, _ikRadialW);
   }
-  function poseSeatedCharacter() {
+  function poseSeatedCharacter(dt) {
     if (!charReady) return;
+    /* transição porta -> banco em ~0,5 s: desliza p/ dentro, quadril
+       desce, pernas vão aos pedais — sem teleporte de pose */
+    charSeatBlend += (1 - charSeatBlend) *
+      (1 - Math.exp(-Math.max(dt || 0.016, 0.001) * 5.5));
+    if (charSeatBlend > 0.999) charSeatBlend = 1;
+    var b = charSeatBlend;
+    var e = b * b * (3 - 2 * b);          // smoothstep
+    charRoot.position.set(
+      charSeatFromX + (steeringCenter.x - charSeatFromX) * e,
+      0, -0.05 + (-0.24 + 0.05) * e);
     resetCharPose();
-    var hips = charBone("Hips");
-    if (hips) hips.position.y -= 312;  // quadril no banco (~0,62 m)
-    poseCharTorso(-0.10, 0);
+    var hipY = (charStandHipY - 0.016) * (1 - e) + 0.62 * e;
+    poseCharHips(hipY, 0, -0.02 * e, 0, 0,
+      0.03 * (1 - e) - 0.09 * e);
+    poseCharTorso(0.03 * (1 - e) - 0.05 * e, 0, 0);
     [["Left", 1], ["Right", -1]].forEach(function (cfg) {
       var side = cfg[0], sign = cfg[1];
-      aimBone(charBone(side + "UpLeg"), charBone(side + "Leg"),
-        new THREE.Vector3(sign * 0.17, -0.30, 1));
-      aimBone(charBone(side + "Leg"), charBone(side + "Foot"),
-        new THREE.Vector3(sign * 0.10, -1, 0.10));
-      aimBone(charBone(side + "Foot"), charBone(side + "ToeBase"),
-        new THREE.Vector3(0, -0.28, 1));
+      _chDir.set(sign * 1, -0.16, 0);
+      aimBone(charBone(side + "Shoulder"), charBone(side + "Arm"),
+        _chDir);
+      _footTarget.set(
+        sign * (0.115 + 0.025 * e),
+        0.070 + 0.030 * e,
+        0.03 + 0.31 * e);
+      poseLegIK(side, sign, _footTarget, -0.16 - 0.25 * e);
     });
     scene.updateMatrixWorld(true);
     solveArmIK("Left", -1);    // esquerda anatômica = lado -X do carro
     solveArmIK("Right", 1);
     applyCharHeadVisibility();
   }
-  function poseDriverArms() { poseSeatedCharacter(); }
+  function poseDriverArms(dt) { poseSeatedCharacter(dt); }
   function updateCockpit(dt, throttle) {
     if (steeringPivot) {
       steeringPivot.quaternion.setFromAxisAngle(steeringAxis,
         steerAngle * STEER_RATIO);
     }
-    poseDriverArms();
+    poseDriverArms(dt);
     updateEngineSound(throttle || 0);
   }
 
@@ -7282,13 +7627,28 @@
         center: m.center.toArray() }; }); },
     get mirrorShakeAmp() { return mirrorShakeAmp; },
     get scrape() { return { level: scrapeLevel, pen: scrapePen,
-      sparksAlive: sparksAlive,
+      sparksAlive: sparksAlive, contactY: terrainContactY,
+      audioReady: !!scrapeNodes, lightVisible: sparkLight.visible,
+      sparksVisible: sparks.visible,
       contact: [scrapeX, scrapeY, scrapeZ] }; },
     get centerMirrorMatType() { return centerMirrorMat.type; },
     get character() {
+      var pose = null;
+      if (charReady) {
+        charRoot.updateMatrixWorld(true);
+        pose = {};
+        ["Hips", "Spine2", "Head", "LeftArm", "RightArm",
+         "LeftFoot", "RightFoot"].forEach(function (n) {
+          var b = charBone(n);
+          if (!b) return;
+          var v = b.getWorldPosition(new THREE.Vector3());
+          pose[n] = charRoot.worldToLocal(v).toArray();
+        });
+      }
       return { ready: charReady, bones: Object.keys(charBones).length,
         meshes: charMeshes.length, headHidden: charHeadHidden,
         parent: charRoot.parent === carBody ? "carBody" : "scene",
+        moveBlend: charMoveBlend, seatBlend: charSeatBlend, pose: pose,
         gripErr: { left: charGripErr.left, right: charGripErr.right } };
     },
     get centerMirrorInfo() {
@@ -7301,7 +7661,8 @@
         rt: [centerMirrorW, centerMirrorH],
         hasTexture: !!centerMirrorMat.uniforms.tDiffuse.value } : null;
     },
-    get terrain() { return { y: terrainY, pitchDeg: terrainPitch * 180 / Math.PI,
+    get terrain() { return { y: terrainY, contactY: terrainContactY,
+      pitchDeg: terrainPitch * 180 / Math.PI,
       rollDeg: terrainRoll * 180 / Math.PI, impact: terrainImpact,
       wheelGround: wheelPivots.map(function (w) { return w.groundY || 0; }) }; },
     roadHeightAt: roadHeightAt,
@@ -7356,7 +7717,7 @@
     if (suspY !== 0 || suspPitch !== 0 || suspV !== 0 ||
         suspPitchV !== 0) return false;
     if (terrainY !== 0 || terrainYV !== 0 || terrainPitch !== 0 ||
-        terrainRoll !== 0) return false;
+        terrainRoll !== 0 || terrainContactY !== 0) return false;
     if (!airSettled() || !openingsSettled()) return false;
     /* lona só dorme plana de verdade (energia zero): com qualquer
        deformação restante a cena continua acordada até ela assentar,
@@ -7579,6 +7940,7 @@
       var suspYeff = suspY < 0 ? suspY * downScale : suspY;
       var suspPitchEff = suspPitch > 0 ? suspPitch * downScale : suspPitch;
       carBody.position.y = suspensionHeight + suspYeff + terrainY +
+        terrainContactY +
         bodyVib * 0.005 * Math.sin(nowSec * 91) * downScale +
         scrapeLevel * 0.0022 * Math.sin(nowSec * 173);
       carBody.rotation.x = airPitch + suspPitchEff + airVel * 0.012 +
