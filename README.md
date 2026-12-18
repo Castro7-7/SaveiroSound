@@ -14,7 +14,7 @@ Jogue em https://castro7-7.github.io/SaveiroSound/
 - Lona marítima que treme com as batidas
 - LED na caixa de som (liga/desliga e cor no Editar), brilhando com o grave
 - Controles de moleza, secura da pancada, amplificação do grave, desfoque e qualidade gráfica
-- Jogo: boneco de palito andando/correndo em volta e sentado no banco do motorista, 1ª/3ª pessoa e modo Livre, tela deitada (Deitar) e UI que some no olho
+- Jogo: boneco de palito proporcional andando/correndo em volta e sentado no banco do motorista, 1ª/3ª pessoa, modo Livre e visão de drone FPV (botão Drone: dois sticks, inclinação, inércia e arrasto do ar), tela deitada (Deitar) e UI que some no olho
 - Mãos do boneco encaixadas no aro do volante original, acompanhando o esterço; dentro do carro ele faz parte da carroceria, só os braços se mexem
 - Interior do próprio modelo 3D: painel, bancos, console e volante originais do GLB, com o volante girando junto do esterço e as mãos nele
 - Retrovisores laterais e central do modelo com reflexo real da cena — no central dá pra ver o paredão tremendo na caçamba, e o espelho treme junto com o grave
