@@ -572,15 +572,14 @@
 
   #hint {
     position: fixed;
-    left: 50%; transform: translateX(-50%);
-    top: calc(58px + env(safe-area-inset-top, 0px));
-    width: max-content; max-width: calc(100vw - 20px);
-    text-align: center;
+    left: 10px; transform: none;
+    top: calc(196px + env(safe-area-inset-top, 0px));
+    width: max-content; max-width: min(250px, calc(100vw - 90px));
+    text-align: left; white-space: normal; line-height: 1.35;
     font-size: 11.5px; font-weight: 700; color: rgba(238,232,255,.92);
     background: rgba(13,8,32,.48);
     padding: 5px 11px; border-radius: 999px;
     pointer-events: none; z-index: 5;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   /* ---------- suspensão a ar + aberturas ---------- */
   #airBtn svg { width: 19px; height: 19px; fill: currentColor; flex: none; }
@@ -699,9 +698,9 @@
   .load-track { background:rgba(255,255,255,.1); }
   #loadBar { background:linear-gradient(90deg,#7c3aed,#e879f9); }
 
-  /* barra do jogo (topo, centro) */
-  #gameBar { position:fixed; top:calc(10px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
-    z-index:21; display:flex; gap:6px; }
+  /* barra do jogo: borda esquerda, nunca no meio da tela */
+  #gameBar { position:fixed; top:calc(58px + env(safe-area-inset-top,0px)); left:10px;
+    z-index:21; display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
   .game-btn { min-height:42px; border:none; border-radius:21px; padding:0 13px; font:inherit; font-size:13.5px;
     font-weight:900; cursor:pointer; display:flex; align-items:center; gap:6px; white-space:nowrap;
     background:rgba(14,14,20,.9); color:#e9e4ff;
@@ -759,13 +758,13 @@
   .round-game-btn:active, .round-game-btn.held { background:linear-gradient(180deg,#7c3aed,#4c1d95); color:#fff; transform:scale(.94); }
   #runBtn { right:16px; width:72px; height:72px; border-radius:50%; font-size:13px;
     bottom:calc(var(--dock-h,124px) + 16px); }
-  #actionBtn { position:fixed; z-index:16; left:50%; transform:translateX(-50%);
-    bottom:calc(var(--dock-h,124px) + 14px); min-height:50px; padding:0 22px; border:none; border-radius:25px;
+  #actionBtn { position:fixed; z-index:16; right:12px;
+    bottom:calc(var(--dock-h,124px) + 14px); min-height:46px; padding:0 18px; border:none; border-radius:23px;
     font:inherit; font-size:15px; font-weight:900; cursor:pointer; display:none; align-items:center; gap:8px;
     background:linear-gradient(180deg,#8b5cf6,#5b21b6); color:#fff;
     box-shadow:0 14px 32px rgba(76,29,149,.6), inset 0 1px 0 rgba(255,255,255,.3); }
   #actionBtn.show { display:flex; }
-  #actionBtn:active { transform:translateX(-50%) scale(.95); }
+  #actionBtn:active { transform:scale(.95); }
   .steer-btn { width:66px; height:66px; border-radius:50%; font-size:26px;
     bottom:calc(var(--dock-h,124px) + 18px); }
   #steerL { left:16px; } #steerR { left:94px; }
@@ -773,35 +772,37 @@
     bottom:calc(var(--dock-h,124px) + 14px); }
   .pedal small { font-size:10px; font-weight:800; opacity:.75; }
   #pedalBrake { right:100px; } #pedalGas { right:16px; height:116px; }
-  #speedo { position:fixed; z-index:15; left:50%; transform:translateX(-50%);
-    bottom:calc(var(--dock-h,124px) + 14px); display:none; align-items:baseline; gap:5px;
+  #speedo { position:fixed; z-index:15; right:12px;
+    top:calc(154px + env(safe-area-inset-top,0px)); display:none; align-items:baseline; gap:5px;
     background:rgba(10,10,15,.85); color:#fff; border-radius:16px; padding:7px 16px;
     box-shadow:inset 0 0 0 1px rgba(167,139,250,.45), 0 10px 24px rgba(0,0,0,.5);
     font-variant-numeric:tabular-nums; }
   body.driving #speedo { display:flex; }
   #speedo b { font-size:26px; font-weight:900; line-height:1; }
   #speedo span { font-size:11px; font-weight:800; color:#a78bfa; }
-  body.driving #actionBtn { bottom:calc(var(--dock-h,124px) + 76px); }
-  #gearCluster { position:fixed; z-index:15; left:50%; transform:translateX(-50%);
-    bottom:calc(var(--dock-h,124px) + 132px); display:none; align-items:center; gap:6px; }
-  body.driving #gearCluster { display:flex; }
-  body.ui-hidden #gearCluster { display:none !important; }
-  .gear-btn { width:46px; height:46px; border-radius:50%; font-size:20px; position:static; }
-  #gearVal { min-width:52px; text-align:center; font-size:24px; font-weight:900; color:#fff;
-    background:rgba(10,10,15,.88); border-radius:14px; padding:6px 0;
-    box-shadow:inset 0 0 0 1px rgba(167,139,250,.5); font-variant-numeric:tabular-nums; }
-  #gearVal small { display:block; font-size:9px; font-weight:800; color:#a78bfa; letter-spacing:.08em; }
+  body.driving #actionBtn { bottom:calc(var(--dock-h,124px) + 128px); }
+  /* seletor do câmbio automático: discreto no canto direito */
+  #selector { position:fixed; z-index:15; right:12px;
+    top:calc(206px + env(safe-area-inset-top,0px)); display:none; gap:4px; }
+  body.driving #selector { display:flex; }
+  body.ui-hidden #selector, body.ui-hidden #speedo { display:none !important; }
+  .sel-btn { width:36px; height:36px; border:none; border-radius:12px; cursor:pointer;
+    font:inherit; font-size:14px; font-weight:900; color:#c9c2e8;
+    background:rgba(10,10,15,.82);
+    box-shadow:inset 0 0 0 1px rgba(167,139,250,.4), 0 6px 16px rgba(0,0,0,.45); }
+  .sel-btn.on { background:linear-gradient(180deg,#7c3aed,#4c1d95); color:#fff; }
+  .sel-btn:active { transform:scale(.93); }
 
   /* celular deitado: UI compacta nas bordas, jogo livre no meio */
   @media (orientation:landscape) and (max-height:520px) {
-    #gameBar { top:calc(6px + env(safe-area-inset-top,0px)); }
+    #gameBar { top:calc(46px + env(safe-area-inset-top,0px)); left:8px; gap:4px; }
     .game-btn, .tool-btn { min-height:36px; font-size:12.5px; padding:0 10px; }
     #topLeft { top:calc(6px + env(safe-area-inset-top,0px)); left:8px; }
     #gearBtn { top:calc(6px + env(safe-area-inset-top,0px)); right:8px; width:38px; height:38px; }
     #viewBtn { top:calc(50px + env(safe-area-inset-top,0px)); right:8px; width:38px; height:38px; }
     #hideUiBtn { top:calc(94px + env(safe-area-inset-top,0px)); right:8px; width:34px; height:34px; }
-    #hint { top:calc(48px + env(safe-area-inset-top,0px)); }
-    #bottomStack { left:50%; right:auto; transform:translateX(-50%); width:min(440px,46vw);
+    #hint { top:calc(176px + env(safe-area-inset-top,0px)); left:8px; max-width:190px; }
+    #bottomStack { left:50%; right:auto; transform:translateX(-50%); width:min(380px,38vw);
       max-width:none; margin:0; gap:5px; padding:4px 6px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
     .big-btn { min-height:42px; font-size:13.5px; border-radius:13px; }
     #musicBtn { min-height:36px; font-size:13.5px; border-radius:12px; }
@@ -817,19 +818,20 @@
     #steerL { left:14px; } #steerR { left:84px; }
     .pedal { bottom:12px; width:66px; height:82px; }
     #pedalBrake { right:90px; } #pedalGas { right:14px; height:98px; }
-    #actionBtn { bottom:calc(var(--dock-h,96px) + 8px); min-height:44px; font-size:14px; }
-    body.driving #actionBtn { bottom:calc(var(--dock-h,96px) + 8px); }
-    #speedo { bottom:calc(var(--dock-h,96px) + 62px); padding:5px 13px; }
-    #gearCluster { bottom:calc(var(--dock-h,96px) + 112px); }
-    .gear-btn { width:40px; height:40px; }
-    #gearVal { font-size:20px; min-width:46px; }
-    #speedo b { font-size:21px; }
+    #actionBtn { right:10px; bottom:calc(var(--dock-h,96px) + 118px); min-height:40px; font-size:13px; padding:0 14px; }
+    body.driving #actionBtn { bottom:calc(var(--dock-h,96px) + 118px); }
+    #speedo { top:calc(138px + env(safe-area-inset-top,0px)); right:8px; padding:4px 11px; }
+    #selector { top:calc(182px + env(safe-area-inset-top,0px)); right:8px; }
+    .sel-btn { width:32px; height:32px; font-size:13px; }
+    #speedo b { font-size:20px; }
+    #player .player-bottom { display:none; }
+    #trackName { font-size:12.5px; }
   }
   @media (max-width:560px) and (orientation:portrait) {
-    #gameBar { top:calc(58px + env(safe-area-inset-top,0px)); }
-    #hint { top:calc(106px + env(safe-area-inset-top,0px)) !important;
+    #gameBar { top:calc(58px + env(safe-area-inset-top,0px)); left:10px; }
+    #hint { top:calc(202px + env(safe-area-inset-top,0px)) !important;
       left:10px; transform:none; text-align:left;
-      max-width:calc(100vw - 76px); }
+      max-width:min(230px, calc(100vw - 90px)); }
     .game-btn { min-height:38px; font-size:12.5px; padding:0 10px; }
   }
 </style>
@@ -1142,12 +1144,12 @@
   <button id="pedalBrake" class="round-game-btn pedal" aria-label="Frear">FREIO<small>parar</small></button>
   <button id="pedalGas" class="round-game-btn pedal" aria-label="Acelerar">ACELERAR<small>▲</small></button>
 </div>
-<div id="gearCluster" role="group" aria-label="Câmbio manual de 5 marchas">
-  <button id="gearDown" class="round-game-btn gear-btn" aria-label="Descer marcha">−</button>
-  <div id="gearVal" aria-label="Marcha atual"><span id="gearNum">N</span><small>MARCHA</small></div>
-  <button id="gearUp" class="round-game-btn gear-btn" aria-label="Subir marcha">+</button>
+<div id="selector" role="group" aria-label="Câmbio automático: D, N ou R">
+  <button class="sel-btn" data-sel="D" aria-label="Drive (andar)">D</button>
+  <button class="sel-btn" data-sel="N" aria-label="Neutro">N</button>
+  <button class="sel-btn" data-sel="R" aria-label="Ré">R</button>
 </div>
-<div id="speedo" aria-hidden="true"><b id="speedVal">0</b><span>km/h</span></div>
+<div id="speedo" aria-hidden="true"><b id="speedVal">0</b><span>km/h</span><span id="gearVal">N</span></div>
 <button id="actionBtn" aria-label="Entrar na Saveiro"><span id="actionLabel">Entrar na Saveiro</span></button>
 
 <div id="hint">Toque na tampa e nas portas p/ abrir</div>
@@ -1441,7 +1443,7 @@
   var bgTex = new THREE.CanvasTexture(bgCanvas);
   bgTex.colorSpace = THREE.SRGBColorSpace;
   scene.background = bgTex;
-  scene.fog = new THREE.Fog(0x07070f, 26, 85);
+  scene.fog = new THREE.Fog(0x07070f, 30, 175);
 
   var hemi = new THREE.HemisphereLight(0x8d9be8, 0x14101f, 0.5);
   scene.add(hemi);
@@ -1522,6 +1524,167 @@
   carRoot.add(carWheels);
   carRoot.add(rearGlow);             // brilhos acompanham o carro
   carRoot.add(sideGlow);
+  /* peças do próprio GLB separadas p/ funcionar (nada inventado por
+     cima): o volante é nó próprio (INT STEERING WHEEL) e os vidros dos
+     retrovisores laterais/central estão fundidos na malha Atlas das
+     portas/interior — identificados por posição, normal e região do
+     UV do atlas, os triângulos do vidro são separados p/ uma malha
+     própria com material de espelho (reflexo real via cube camera). */
+  var steeringPivot = null;
+  var steeringCenter = new THREE.Vector3(-0.32, 0.93, -0.59);
+  var steeringAxis = new THREE.Vector3(0, 0.45, 0.89).normalize();
+  var steeringRadius = 0.185;
+  var mirrorMeshes = [];             // {mesh, kind, area, center}
+  var mirrorMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
+    metalness: 1, roughness: 0.03, envMapIntensity: 1.7,
+    side: THREE.DoubleSide });
+  function splitMirrorGlass(model) {
+    scene.updateMatrixWorld(true);
+    var invBody = new THREE.Matrix4().copy(carBody.matrixWorld).invert();
+    var targets = [];
+    model.traverse(function (o) {
+      if (!o.isMesh || !o.geometry || !o.geometry.index) return;
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      if (!mats.some(function (m) { return m && m.name === "Atlas"; })) return;
+      if (!o.geometry.attributes.uv || !o.geometry.attributes.position) return;
+      targets.push(o);
+    });
+    targets.forEach(function (mesh) {
+      var geo = mesh.geometry;
+      var pos = geo.attributes.position, uv = geo.attributes.uv;
+      var idx = geo.index.array;
+      var toCar = new THREE.Matrix4().multiplyMatrices(invBody,
+        mesh.matrixWorld);
+      var v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+      var e1 = new THREE.Vector3(), e2 = new THREE.Vector3(),
+          nrm = new THREE.Vector3(), ctr = new THREE.Vector3();
+      var mirrorIdx = [], restIdx = [];
+      var kind = null, areaSum = 0;
+      var ctrSum = new THREE.Vector3();
+      for (var t = 0; t < idx.length; t += 3) {
+        var a = idx[t], b = idx[t + 1], c = idx[t + 2];
+        v[0].fromBufferAttribute(pos, a).applyMatrix4(toCar);
+        v[1].fromBufferAttribute(pos, b).applyMatrix4(toCar);
+        v[2].fromBufferAttribute(pos, c).applyMatrix4(toCar);
+        ctr.copy(v[0]).add(v[1]).add(v[2]).multiplyScalar(1 / 3);
+        e1.subVectors(v[1], v[0]); e2.subVectors(v[2], v[0]);
+        nrm.crossVectors(e1, e2);
+        var area = nrm.length() / 2;
+        if (area > 0) nrm.multiplyScalar(1 / (2 * area));
+        var u = (uv.getX(a) + uv.getX(b) + uv.getX(c)) / 3;
+        var w = (uv.getY(a) + uv.getY(b) + uv.getY(c)) / 3;
+        var isCenter = Math.abs(u - 0.934) < 0.035 &&
+          Math.abs(w - 0.81) < 0.035 &&
+          ctr.x > -0.12 && ctr.x < 0.14 &&
+          ctr.y > 1.21 && ctr.y < 1.30 &&
+          ctr.z > -0.66 && ctr.z < -0.61 && nrm.z > 0.9;
+        var isSide = u > 0.02 && u < 0.10 && w > 0.91 && w < 0.98 &&
+          Math.abs(ctr.x) > 0.76 && Math.abs(ctr.x) < 0.95 &&
+          ctr.y > 0.93 && ctr.y < 1.08 &&
+          ctr.z > -0.84 && ctr.z < -0.68 &&
+          nrm.z > 0.75 && nrm.x * ctr.x < 0;
+        if (isCenter || isSide) {
+          mirrorIdx.push(a, b, c);
+          kind = isCenter ? "center" : (ctr.x < 0 ? "left" : "right");
+          areaSum += area;
+          ctrSum.addScaledVector(ctr, area);
+        } else {
+          restIdx.push(a, b, c);
+        }
+      }
+      if (!mirrorIdx.length || !mesh.parent) return;
+      var mirrorGeo = geo.clone();
+      mirrorGeo.setIndex(mirrorIdx);
+      geo.setIndex(restIdx);
+      var glass = new THREE.Mesh(mirrorGeo, mirrorMat);
+      glass.name = "mirrorGlass-" + kind;
+      glass.position.copy(mesh.position);
+      glass.quaternion.copy(mesh.quaternion);
+      glass.scale.copy(mesh.scale);
+      glass.castShadow = false;
+      glass.receiveShadow = false;
+      mesh.parent.add(glass);
+      mirrorMeshes.push({ mesh: glass, kind: kind, area: areaSum,
+        center: areaSum ? ctrSum.multiplyScalar(1 / areaSum)
+          : new THREE.Vector3() });
+    });
+  }
+  function separateSteeringWheel(model) {
+    var node = model.getObjectByName("INT_STEERING_WHEEL");
+    if (!node) return;
+    scene.updateMatrixWorld(true);
+    var box = new THREE.Box3().setFromObject(node);
+    var center = box.getCenter(new THREE.Vector3());
+    var size = box.getSize(new THREE.Vector3());
+    steeringCenter.set(center.x, center.y - carBody.position.y, center.z);
+    steeringRadius = Math.max(size.x, size.y) / 2;
+    /* eixo da coluna = direção de menor variância dos vértices do
+       volante (normal do plano do aro), apontando p/ o motorista */
+    var invBody = new THREE.Matrix4().copy(carBody.matrixWorld).invert();
+    var pts = [], v = new THREE.Vector3();
+    node.traverse(function (o) {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      var toCar = new THREE.Matrix4().multiplyMatrices(invBody,
+        o.matrixWorld);
+      var pos = o.geometry.attributes.position;
+      var step = Math.max(1, Math.floor(pos.count / 900));
+      for (var i = 0; i < pos.count; i += step) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(toCar);
+        pts.push(v.clone());
+      }
+    });
+    if (pts.length > 12) {
+      var mean = new THREE.Vector3();
+      pts.forEach(function (q) { mean.add(q); });
+      mean.multiplyScalar(1 / pts.length);
+      var cov = [[0,0,0],[0,0,0],[0,0,0]];
+      pts.forEach(function (q) {
+        var d = [q.x - mean.x, q.y - mean.y, q.z - mean.z];
+        for (var r = 0; r < 3; r++)
+          for (var c2 = 0; c2 < 3; c2++) cov[r][c2] += d[r] * d[c2];
+      });
+      /* Jacobi p/ autovetores da matriz 3x3 simétrica */
+      var a = cov.map(function (row) { return row.slice(); });
+      var vec = [[1,0,0],[0,1,0],[0,0,1]];
+      for (var sweep = 0; sweep < 24; sweep++) {
+        var off = Math.abs(a[0][1]) + Math.abs(a[0][2]) + Math.abs(a[1][2]);
+        if (off < 1e-12) break;
+        [[0,1],[0,2],[1,2]].forEach(function (pq) {
+          var pp = pq[0], qq = pq[1];
+          if (Math.abs(a[pp][qq]) < 1e-14) return;
+          var theta = 0.5 * Math.atan2(2 * a[pp][qq],
+            a[qq][qq] - a[pp][pp]);
+          var cs = Math.cos(theta), sn = Math.sin(theta);
+          for (var k = 0; k < 3; k++) {
+            var akp = a[k][pp], akq = a[k][qq];
+            a[k][pp] = cs * akp - sn * akq;
+            a[k][qq] = sn * akp + cs * akq;
+          }
+          for (var k2 = 0; k2 < 3; k2++) {
+            var apk = a[pp][k2], aqk = a[qq][k2];
+            a[pp][k2] = cs * apk - sn * aqk;
+            a[qq][k2] = sn * apk + cs * aqk;
+          }
+          for (var k3 = 0; k3 < 3; k3++) {
+            var vkp = vec[k3][pp], vkq = vec[k3][qq];
+            vec[k3][pp] = cs * vkp - sn * vkq;
+            vec[k3][qq] = sn * vkp + cs * vkq;
+          }
+        });
+      }
+      var minI = 0;
+      if (a[1][1] < a[minI][minI]) minI = 1;
+      if (a[2][2] < a[minI][minI]) minI = 2;
+      steeringAxis.set(vec[0][minI], vec[1][minI], vec[2][minI])
+        .normalize();
+      if (steeringAxis.z < 0) steeringAxis.multiplyScalar(-1);
+    }
+    steeringPivot = new THREE.Group();
+    steeringPivot.name = "steeringPivot";
+    steeringPivot.position.copy(steeringCenter);
+    carBody.add(steeringPivot);
+    steeringPivot.attach(node);
+  }
   /* suspensão a ar INDEPENDENTE por eixo: cada eixo tem alvo, altura
      real e velocidade próprios, perseguindo o alvo com mola amortecida
      e assentando com leve balanço. A carroceria inclina de verdade:
@@ -1574,8 +1737,10 @@
     camberRear = camberFor(airAxles.rear.y + (dipY || 0),
       CAMBER_REAR_MAX);
     var key = camberFront.toFixed(4) + "/" + camberRear.toFixed(4);
-    if (key === lastCamberKey) return;
-    lastCamberKey = key;
+    var groundKey = wheelPivots.map(function (w) {
+      return (w.groundY || 0).toFixed(3);
+    }).join("/");
+    if (key + "|" + groundKey === lastCamberKey) return;
     for (var i = 0; i < wheelPivots.length; i++) {
       var w = wheelPivots[i];
       var ang = w.front ? camberFront : camberRear;
@@ -1583,10 +1748,11 @@
         (ang / (w.front ? CAMBER_FRONT_MAX : CAMBER_REAR_MAX));
       w.pivot.rotation.z = w.side * ang;   // topo p/ dentro dos dois lados
       w.pivot.position.x = w.baseX - w.side * tuck;
-      w.pivot.position.y = w.baseY +
+      w.pivot.position.y = w.baseY + (w.groundY || 0) +
         w.halfW * Math.sin(ang) -
         w.radius * 1.08 * (1 - Math.cos(ang));
     }
+    lastCamberKey = key + "|" + groundKey;
   }
   /* aberturas: ângulo de cada porta e da tampa, parâmetros únicos e
      limpos p/ os controles futuros (0 = fechado). A tampa já nasce
@@ -2213,7 +2379,7 @@
           if ("clearcoat" in m) { m.clearcoat = 1; m.clearcoatRoughness = 0.07; }
         } else if (m.name === "windows") {
           m.color.set(0x0b1119);
-          m.opacity = 0.55;
+          m.opacity = 0.46;
           m.roughness = 0.08;
           m.metalness = 0.6;
           m.envMapIntensity = 1.4;
@@ -2231,6 +2397,21 @@
         if (noShadow[m.name]) o.castShadow = false;
       });
     });
+
+    /* interior do próprio modelo (painel, bancos, console, teto,
+       portas, pedais, para-sóis): sem caixa/painel inventado por cima.
+       Só separamos o que precisa se mexer/refletir: volante no pivô da
+       coluna e vidros dos retrovisores p/ o material de espelho. O
+       interior não projeta sombra (senão a cabine vira uma caverna). */
+    var interiorNode = model.getObjectByName("INTERIOR");
+    if (interiorNode) {
+      interiorNode.traverse(function (o) {
+        if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; }
+      });
+    }
+    splitMirrorGlass(model);
+    separateSteeringWheel(model);
+    if (typeof ensureMirrorTarget === "function") ensureMirrorTarget();
 
     /* rodas separadas da carroceria: cada uma num pivô no centro do
        eixo, um pouco maiores (paredão) e plantadas no chão */
@@ -2317,7 +2498,6 @@
       pivot.add(dProxy);
     });
     applyOpenings();
-    if (typeof buildInteriorExtras === "function") buildInteriorExtras();
 
     /* distância entre eixos real do modelo: é ela que transforma a
        diferença frente/traseira em inclinação da carroceria */
@@ -2354,7 +2534,47 @@
     if (loadCard) loadCard.classList.add("error");
   });
 
-  /* ---------- encontro noturno: asfalto, postes, prédios ao fundo ---------- */
+  /* ---------- rua reta de teste: buracos e lombadas de verdade ----------
+     Rua comprida no eixo Z (frente da Saveiro = -Z): asfalto com faixas,
+     calçadas, postes, prédios dos dois lados, lombadas atravessando a
+     pista e buracos espalhados pelas faixas. A altura do piso em cada
+     ponto (roadHeightAt) alimenta a física da suspensão: cada roda lê
+     o piso sob ela, a carroceria balança em mola amortecida e a altura
+     do ar + cambagem mudam a pancada (socada bate seco, alta passa
+     macia). No fim da rua há um bolsão de retorno dos dois lados. */
+  var STREET = { x: 7, zMin: -248, zMax: 30, endZ: -238, startZ: 20 };
+  var SPEED_BUMPS = [-34, -92, -158, -208];
+  var POTHOLES = [
+    { x: -2.6, z: -52, rx: 0.62, rz: 0.8, d: 0.085 },
+    { x: 2.4, z: -68, rx: 0.55, rz: 0.72, d: 0.075 },
+    { x: -0.4, z: -116, rx: 0.7, rz: 0.9, d: 0.095 },
+    { x: 3.1, z: -138, rx: 0.58, rz: 0.75, d: 0.08 },
+    { x: -3.2, z: -178, rx: 0.66, rz: 0.85, d: 0.09 },
+    { x: 0.8, z: -228, rx: 0.6, rz: 0.78, d: 0.08 }
+  ];
+  var streetObstacles = [];
+  function roadHeightAt(x, z) {
+    var h = 0, i, dz, t;
+    if (Math.abs(x) < 6.6) {
+      for (i = 0; i < SPEED_BUMPS.length; i++) {
+        dz = (z - SPEED_BUMPS[i]) / 0.52;
+        if (dz > -1.6 && dz < 1.6) {
+          t = Math.max(0, 1 - dz * dz);
+          h += 0.115 * t * t * (3 - 2 * t);
+        }
+      }
+    }
+    for (i = 0; i < POTHOLES.length; i++) {
+      var ph = POTHOLES[i];
+      var ex = (x - ph.x) / ph.rx, ez = (z - ph.z) / ph.rz;
+      var e2 = ex * ex + ez * ez;
+      if (e2 < 1) {
+        t = 1 - e2;
+        h -= ph.d * t * t * (3 - 2 * t);
+      }
+    }
+    return h;
+  }
   var asphaltTex = canvasTex(512, 512, function (g, w, h) {
     g.fillStyle = "#1d1d26"; g.fillRect(0, 0, w, h);
     for (var i = 0; i < 9000; i++) {
@@ -2364,9 +2584,9 @@
       g.fillRect(Math.random() * w, Math.random() * h, 1.8, 1.8);
     }
     g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 3;
-    g.strokeRect(0, 0, w, h);          // junta de dilatação do piso
+    g.strokeRect(0, 0, w, h);
     g.strokeStyle = "rgba(255,255,255,.05)"; g.lineWidth = 1;
-    for (var c = 0; c < 7; c++) {      // rachaduras finas
+    for (var c = 0; c < 7; c++) {
       g.beginPath();
       var cx = Math.random() * w, cy = Math.random() * h;
       g.moveTo(cx, cy);
@@ -2378,56 +2598,123 @@
     }
   });
   asphaltTex.wrapS = asphaltTex.wrapT = THREE.RepeatWrapping;
-  asphaltTex.repeat.set(15, 15);
-  var asphalt = new THREE.Mesh(new THREE.CircleGeometry(58, 56),
-    new THREE.MeshStandardMaterial({ map: asphaltTex, color: 0x6e6e7e,
-      roughness: 0.94, metalness: 0.0, envMapIntensity: 0.12 }));
-  asphalt.rotation.x = -Math.PI / 2;
-  asphalt.position.y = 0;
-  asphalt.receiveShadow = true;
-  scene.add(asphalt);
-  /* faixas pintadas: vaga da Saveiro + fileiras de vagas nas bordas,
-     tudo numa malha só (barato) */
-  (function paintLines() {
+  asphaltTex.repeat.set(3, 60);
+  var asphaltMat = new THREE.MeshStandardMaterial({ map: asphaltTex,
+    color: 0x77778a, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.12 });
+  var roadLen = STREET.zMax - STREET.zMin;
+  var road = new THREE.Mesh(new THREE.PlaneGeometry(14, roadLen), asphaltMat);
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, 0, (STREET.zMax + STREET.zMin) / 2);
+  road.receiveShadow = true;
+  scene.add(road);
+  /* bolsões de retorno nas pontas */
+  [STREET.startZ + 4, STREET.endZ].forEach(function (cz) {
+    var pad = new THREE.Mesh(new THREE.CircleGeometry(10.5, 40), asphaltMat);
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set(0, -0.004, cz);
+    pad.receiveShadow = true;
+    scene.add(pad);
+  });
+  /* chão fora da rua */
+  var outerGround = new THREE.Mesh(new THREE.PlaneGeometry(420, 560),
+    new THREE.MeshStandardMaterial({ color: 0x0c0d14, roughness: 1,
+      envMapIntensity: 0.05 }));
+  outerGround.rotation.x = -Math.PI / 2;
+  outerGround.position.set(0, -0.03, -110);
+  outerGround.receiveShadow = true;
+  scene.add(outerGround);
+  /* faixas: bordas contínuas + centro tracejado, numa malha só */
+  (function paintStreetLines() {
     var pos = [];
     function quad(cx, cz, w, l) {
       var x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - l / 2, z1 = cz + l / 2;
       pos.push(x0, 0.006, z0, x1, 0.006, z0, x1, 0.006, z1,
                x0, 0.006, z0, x1, 0.006, z1, x0, 0.006, z1);
     }
-    quad(-1.35, 0.4, 0.1, 6.4); quad(1.35, 0.4, 0.1, 6.4);
-    quad(0, 3.6, 2.8, 0.1);
-    for (var side = -1; side <= 1; side += 2) {
-      for (var z = -24; z <= 24; z += 2.7) quad(side * 23.4, z, 5.2, 0.1);
-      quad(side * 20.8, 0, 0.12, 51);
-      for (var x = -24; x <= 24; x += 2.7) quad(x, side * 23.4, 0.1, 5.2);
-      quad(0, side * 20.8, 51, 0.12);
-    }
+    quad(-6.55, -109, 0.14, roadLen);
+    quad(6.55, -109, 0.14, roadLen);
+    quad(-3.3, -109, 0.1, roadLen);
+    quad(3.3, -109, 0.1, roadLen);
+    for (var z = 26; z > STREET.zMin + 4; z -= 6) quad(0, z, 0.16, 3);
+    /* faixa de largada onde a Saveiro abre */
+    for (var i = 0; i < 8; i++) quad(-6.1 + i * 1.75, 5.6, 0.9, 0.7);
     var geo = new THREE.BufferGeometry();
-    geo.setAttribute("position",
-      new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     var lines = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-      color: 0xdfe3f2, transparent: true, opacity: 0.3,
-      depthWrite: false }));
+      color: 0xdfe3f2, transparent: true, opacity: 0.34, depthWrite: false }));
     lines.renderOrder = 1;
     scene.add(lines);
-    /* meio-fio do estacionamento com fita neon roxa discreta */
-    var curbMat = new THREE.MeshStandardMaterial({ color: 0x2a2a34,
-      roughness: 0.9, envMapIntensity: 0.1 });
-    var neonMat = new THREE.MeshBasicMaterial({ color: 0x6d28d9 });
-    [[0, -26.9, 54.4, 0.35], [0, 26.9, 54.4, 0.35],
-     [-26.9, 0, 0.35, 54.4], [26.9, 0, 0.35, 54.4]].forEach(function (c) {
-      var curb = new THREE.Mesh(new THREE.BoxGeometry(c[2], 0.2, c[3]), curbMat);
-      curb.position.set(c[0], 0.1, c[1]);
-      curb.receiveShadow = true;
-      scene.add(curb);
-      var neon = new THREE.Mesh(
-        new THREE.BoxGeometry(c[2] === 0.35 ? 0.08 : c[2], 0.035,
-          c[3] === 0.35 ? 0.08 : c[3]), neonMat);
-      neon.position.set(c[0], 0.215, c[1]);
-      scene.add(neon);
-    });
   })();
+  /* calçadas + meio-fio com fita neon discreta */
+  var curbMat = new THREE.MeshStandardMaterial({ color: 0x2c2c38,
+    roughness: 0.9, envMapIntensity: 0.1 });
+  var neonMat = new THREE.MeshBasicMaterial({ color: 0x6d28d9 });
+  [-1, 1].forEach(function (side) {
+    var walk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, roadLen),
+      curbMat);
+    walk.position.set(side * 8.3, 0.07, -109);
+    walk.receiveShadow = true;
+    scene.add(walk);
+    var neon = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.03, roadLen),
+      neonMat);
+    neon.position.set(side * 7.05, 0.145, -109);
+    scene.add(neon);
+  });
+  /* lombadas listradas atravessando a pista */
+  var bumpTex = canvasTex(256, 64, function (g, w, h) {
+    for (var i = 0; i < 8; i++) {
+      g.fillStyle = i % 2 ? "#15151c" : "#e8b91c";
+      g.fillRect(0, i * h / 8, w, h / 8);
+    }
+    g.fillStyle = "rgba(0,0,0,.25)";
+    for (var j = 0; j < 500; j++) {
+      g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    }
+  });
+  bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
+  bumpTex.repeat.set(1, 10);
+  var bumpMat = new THREE.MeshStandardMaterial({ map: bumpTex,
+    roughness: 0.85, envMapIntensity: 0.15 });
+  SPEED_BUMPS.forEach(function (bz) {
+    var bumpGeo = new THREE.CylinderGeometry(0.52, 0.52, 13.2, 24, 1,
+      false, 0, Math.PI);
+    bumpGeo.rotateZ(Math.PI / 2);      // eixo atravessando a pista (X)
+    var bump = new THREE.Mesh(bumpGeo, bumpMat);
+    bump.scale.set(1, 0.22, 1);        // altura ~0,115, profundidade ~1,04
+    bump.position.set(0, 0.0, bz);
+    bump.receiveShadow = true;
+    bump.castShadow = false;
+    scene.add(bump);
+  });
+  /* buracos: tigela escura afundada com borda quebrada */
+  var potholeMat = new THREE.MeshStandardMaterial({ color: 0x08080c,
+    roughness: 1, envMapIntensity: 0.02 });
+  var potholeRimMat = new THREE.MeshStandardMaterial({ color: 0x3a3a46,
+    roughness: 0.95, envMapIntensity: 0.08 });
+  POTHOLES.forEach(function (ph) {
+    var bowlGeo = new THREE.CircleGeometry(1, 26);
+    var pa = bowlGeo.attributes.position;
+    for (var i = 0; i < pa.count; i++) {
+      var px = pa.getX(i), py = pa.getY(i);
+      var r2 = px * px + py * py;
+      pa.setZ(i, -ph.d * Math.max(0, 1 - r2) + 0.004);
+    }
+    bowlGeo.computeVertexNormals();
+    var bowl = new THREE.Mesh(bowlGeo, potholeMat);
+    bowl.rotation.x = -Math.PI / 2;
+    bowl.scale.set(ph.rx, ph.rz, 1);
+    bowl.position.set(ph.x, 0.004, ph.z);
+    bowl.receiveShadow = true;
+    scene.add(bowl);
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.045, 6, 26),
+      potholeRimMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.scale.set(ph.rx, ph.rz, 0.35);
+    rim.position.set(ph.x, 0.006, ph.z);
+    rim.receiveShadow = true;
+    scene.add(rim);
+  });
+  /* postes ao longo da rua + prédios dos dois lados */
   var glowTex = canvasTex(128, 128, function (g) {
     var grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
     grad.addColorStop(0, "rgba(255,240,210,1)");
@@ -2435,22 +2722,30 @@
     grad.addColorStop(1, "rgba(255,214,150,0)");
     g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
   });
-  [[-9, -9], [9, -9], [-9, 9], [9, 9], [-18, 0], [18, 0], [0, -18], [0, 18]].forEach(function (p) {
-    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 4.6, 8),
-      trimMat);
-    pole.castShadow = true;
-    pole.position.set(p[0], 2.3, p[1]);
-    scene.add(pole);
-    var bulbM = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10),
-      new THREE.MeshBasicMaterial({ color: 0xffe9bf }));
-    bulbM.position.set(p[0], 4.65, p[1]);
-    scene.add(bulbM);
-    var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex,
-      transparent: true, opacity: 0.85, depthWrite: false }));
-    glow.scale.setScalar(2.6);
-    glow.position.copy(bulbM.position);
-    scene.add(glow);
-  });
+  var bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe9bf });
+  var glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true,
+    opacity: 0.8, depthWrite: false });
+  for (var lz = 18; lz >= -242; lz -= 26) {
+    [-1, 1].forEach(function (side) {
+      var px = side * 8.6;
+      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 4.8, 8),
+        trimMat);
+      pole.position.set(px, 2.4, lz + (side > 0 ? 13 : 0));
+      scene.add(pole);
+      var arm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.06), trimMat);
+      arm.position.set(px - side * 0.7, 4.78, pole.position.z);
+      scene.add(arm);
+      var bulbM = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10),
+        bulbMat);
+      bulbM.position.set(px - side * 1.35, 4.72, pole.position.z);
+      scene.add(bulbM);
+      var glow = new THREE.Sprite(glowMat);
+      glow.scale.setScalar(2.7);
+      glow.position.copy(bulbM.position);
+      scene.add(glow);
+      streetObstacles.push({ x: px, z: pole.position.z, r: 0.24 });
+    });
+  }
   var buildingMat = new THREE.MeshStandardMaterial({
     color: 0x0d0d16, roughness: 0.9, envMapIntensity: 0.08 });
   var windowTex = canvasTex(128, 256, function (g, w, h) {
@@ -2467,15 +2762,42 @@
     g.globalAlpha = 1;
   });
   var buildingFaceMat = new THREE.MeshBasicMaterial({ map: windowTex });
-  [[-24, -40, 9, 17], [-8, -44, 10, 22], [9, -42, 8, 15], [25, -38, 10, 19],
-   [-42, -12, 8, 13], [43, 4, 9, 16], [-38, 18, 9, 14], [20, 42, 10, 18],
-   [-14, 44, 9, 15]].forEach(function (b) {
-    var mats = [buildingMat, buildingMat, buildingMat, buildingMat,
-      buildingFaceMat, buildingMat];
-    var bm = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 7), mats);
-    bm.position.set(b[0], b[3] / 2 - 0.1, b[1]);
-    scene.add(bm);
+  var seed = 7;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var bz2 = 24; bz2 >= -252; bz2 -= 19) {
+    [-1, 1].forEach(function (side) {
+      var bw = 11 + rnd() * 6, bh = 9 + rnd() * 15;
+      var mats = [buildingMat, buildingMat, buildingMat, buildingMat,
+        buildingFaceMat, buildingMat];
+      var bm = new THREE.Mesh(new THREE.BoxGeometry(9, bh, bw), mats);
+      bm.position.set(side * (15.5 + rnd() * 3), bh / 2 - 0.1,
+        bz2 - rnd() * 5);
+      scene.add(bm);
+    });
+  }
+  /* placas de retorno nas pontas */
+  var signTex = canvasTex(256, 128, function (g, w, h) {
+    g.fillStyle = "#101018"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#7c3aed"; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = "#f2f2f6"; g.font = "900 44px system-ui";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("RETORNO", w / 2, h / 2 - 8);
+    g.font = "900 34px system-ui"; g.fillStyle = "#a78bfa";
+    g.fillText("↩  ↪", w / 2, h / 2 + 34);
   });
+  [[-8.8, -232, 0.5], [8.8, -232, -0.5], [-8.8, 14, 2.6], [8.8, 14, -2.6]]
+    .forEach(function (sp) {
+      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 8),
+        trimMat);
+      post.position.set(sp[0], 1.2, sp[1]);
+      scene.add(post);
+      var sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85),
+        new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
+      sign.position.set(sp[0], 2.55, sp[1]);
+      sign.rotation.y = sp[2];
+      scene.add(sign);
+      streetObstacles.push({ x: sp[0], z: sp[1], r: 0.22 });
+    });
 
   var sub = new THREE.Group();          // molde do sub (clássico)
   scene.add(sub);
@@ -4764,9 +5086,15 @@
   var camMode = "tp";               // "tp" 3ª pessoa | "fp" 1ª pessoa
   var driving = false;
   var uiHidden = false;
-  var BOUND = 25.4;                 // limite do estacionamento (meio-fio)
-  var obstacles = [];               // {x,z,r} postes e cones
-  var charX = 2.7, charZ = 3.1, charYaw = -2.42;
+  var obstacles = streetObstacles.slice();  // postes e placas da rua
+  var charX = 2.2, charZ = 2.6, charYaw = -2.42;
+  /* terreno da rua sob a Saveiro: cada roda lê o piso (lombada sobe,
+     buraco desce) e a carroceria responde em mola amortecida */
+  var terrainY = 0, terrainYV = 0;
+  var terrainPitch = 0, terrainPitchV = 0;
+  var terrainRoll = 0, terrainRollV = 0;
+  var terrainImpact = 0;            // última pancada do piso (0..1)
+  var endToastAt = 0;
   var charVX = 0, charVZ = 0, charSpeed = 0, walkPhase = 0;
   var carX = 0, carZ = 0, carYaw = 0, carSpeed = 0, carAccelSm = 0;
   var steerAngle = 0, wheelSpin = 0;
@@ -4800,7 +5128,8 @@
     if (driving) {
       return Math.abs(carSpeed) < 0.02 && !driveBtn.gas &&
         !driveBtn.brake && !hiddenDrive.gas && !hiddenDrive.brake &&
-        !testDrive;
+        !testDrive && Math.abs(terrainYV) < 0.01 &&
+        Math.abs(terrainPitchV) < 0.01;
     }
     return charSpeed < 0.05 && Math.hypot(joyVec.x, joyVec.y) < 0.02 &&
       !keysDown.KeyW && !keysDown.KeyA && !keysDown.KeyS && !keysDown.KeyD &&
@@ -4950,8 +5279,8 @@
       roughness: 0.7, envMapIntensity: 0.3 });
     var white = new THREE.MeshStandardMaterial({ color: 0xf0f0f5,
       roughness: 0.6 });
-    [[-4.5, -3.5], [5, -5.5], [-6, 4], [6.5, 3], [-3, 8.5], [3.5, 9.5],
-     [-11, -2], [12, 6]].forEach(function (p) {
+    [[-4.5, 8.5], [4.5, 8.5], [-5.5, -8], [5.5, -8],
+     [-5.5, -24], [5.5, -24]].forEach(function (p) {
       var g = new THREE.Group();
       var cone = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.52, 18), orange);
       cone.position.y = 0.29;
@@ -4967,10 +5296,6 @@
       g.position.set(p[0], 0, p[1]);
       scene.add(g);
       obstacles.push({ x: p[0], z: p[1], r: 0.3 });
-    });
-    [[-9, -9], [9, -9], [-9, 9], [9, 9], [-18, 0], [18, 0], [0, -18],
-     [0, 18]].forEach(function (p) {
-      obstacles.push({ x: p[0], z: p[1], r: 0.24 });
     });
   })();
 
@@ -5002,8 +5327,9 @@
   }
 
   function collideCircle(px, pz, radius) {
-    /* meio-fio + postes/cones: empurra p/ fora, sem atravessar */
-    var out = { x: clampNum(px, -BOUND, BOUND), z: clampNum(pz, -BOUND, BOUND),
+    /* limites da rua + postes/cones: empurra p/ fora, sem atravessar */
+    var out = { x: clampNum(px, -9.6, 9.6),
+                z: clampNum(pz, STREET.zMin + 1, STREET.zMax - 1),
                 hit: false };
     if (out.x !== px || out.z !== pz) out.hit = true;
     for (var i = 0; i < obstacles.length; i++) {
@@ -5048,7 +5374,7 @@
       hint.textContent = zoomFixed ? "Zoom fixo na caçamba"
         : "Arraste p/ girar · toque na tampa e nas portas p/ abrir";
     } else if (driving) {
-      hint.textContent = "Marcha no −/+ · acelere e vire · arraste p/ olhar";
+      hint.textContent = "Automático D/N/R no canto · acelere, vire, arraste p/ olhar · lombadas e buracos na rua";
     } else if (nearDoor) {
       hint.textContent = doorIsOpen(nearDoorSide)
         ? "Porta aberta: toque em Entrar na Saveiro"
@@ -5076,8 +5402,8 @@
       camMode === "fp" ? "true" : "false");
     charRoot.visible = gameMode === "play" && !driving;
     charParts.head.visible = camMode !== "fp" || driving;
-    if (typeof driverBody !== "undefined") {
-      driverBody.visible = driving && camMode === "fp";
+    if (typeof driverArms !== "undefined") {
+      driverArms.visible = driving && camMode === "fp";
     }
     updateGearUI();
     updateActionBtn();
@@ -5129,8 +5455,8 @@
       return false;
     }
     driving = true;
-    gear = 0; rpm = 900; shiftAnimT = 1;
-    updateGearUI();
+    rpm = 900;
+    if (typeof setSelector === "function") setSelector("D");
     ensureEngineSound();
     carSpeed = 0;
     steerAngle = 0;
@@ -5140,7 +5466,7 @@
     camPitch = Math.max(camPitch, 0.2);
     camSnap = true;
     refreshGameUI();
-    showToast("Você entrou. Engate a 1ª no + e acelere.", 3000);
+    showToast("Você entrou. Câmbio automático em D: é só acelerar. R no canto p/ ré.", 3200);
     return true;
   }
   var exitPending = false;
@@ -5162,7 +5488,7 @@
       return true;
     }
     driving = false;
-    gear = 0; updateGearUI();
+    if (typeof setSelector === "function") setSelector("N");
     stopEngineSound();
     carSpeed = 0;
     var p = carWorld(-1.5, -0.1);
@@ -5207,7 +5533,7 @@
     var co = collideCircle(nx, nz, 0.3);
     charX = co.x; charZ = co.z;
     if (cc.hit || co.hit) { charVX *= 0.4; charVZ *= 0.4; }
-    charRoot.position.set(charX, 0, charZ);
+    charRoot.position.set(charX, roadHeightAt(charX, charZ), charZ);
     charRoot.rotation.y = charYaw;
     poseCharacter(dt, now);
     /* perto de alguma porta? */
@@ -5244,22 +5570,28 @@
     steerAngle += (steerTarget - steerAngle) *
       (1 - Math.exp(-dt * steerRate));
     var accel = 0;
-    var effGear = shiftAnimT < 1 && !shiftEngaged ? 0 : gear;
+    stepAutomatic(dt, gas);
+    var effGear = autoShiftTimer > 0 ? 0 : gear;
     if (gas > 0 && effGear !== 0) {
       var top = GEAR_TOP[String(effGear)];
       var dirSign = effGear < 0 ? -1 : 1;
       var along = carSpeed * dirSign;
       accel += dirSign * gas * GEAR_ACCEL[String(effGear)] *
-        Math.max(0, 1 - along / top);
+        Math.max(0.16, 1 - along / (top * 1.3));
       if (carSpeed * dirSign < -0.1) accel += dirSign * gas * 9;
     }
+    /* ré: com R selecionado, o pedal de freio também empurra p/ trás
+       parado (como segurar o freio e soltar), mas acelerar é o botão */
     if (brake > 0 && Math.abs(carSpeed) > 0.05) {
       accel -= Math.sign(carSpeed) * brake * 11.5;
+    }
+    if (!gas && !brake && effGear !== 0 && Math.abs(carSpeed) < 1.1) {
+      accel += (effGear < 0 ? -1 : 1) * 0.55;      // creep do automático
     }
     if (!gas && effGear !== 0 && Math.abs(carSpeed) > 0.3) {
       accel -= Math.sign(carSpeed) * 1.1;         // freio-motor
     }
-    accel -= carSpeed * 0.1;                      // arrasto + rolamento
+    accel -= carSpeed * 0.055;                    // arrasto + rolamento
     if (!gas && Math.abs(carSpeed) < 0.12 &&
         (brake > 0 || effGear === 0)) {
       carSpeed = 0; accel = 0;
@@ -5268,13 +5600,13 @@
     carSpeed = clampNum(carSpeed + accel * dt, -6.5, 34);
     if (brake > 0 && prevSpeed !== 0 &&
         Math.sign(carSpeed) !== Math.sign(prevSpeed)) carSpeed = 0;
-    /* rotação do motor pela marcha e velocidade (neutro acelera livre) */
+    /* rotação do motor pela marcha interna e velocidade */
     var rpmTarget;
-    if (effGear === 0) {
+    if (gear === 0) {
       rpmTarget = 900 + gas * 5100;
     } else {
       var frac = clampNum(Math.abs(carSpeed) /
-        GEAR_TOP[String(effGear)], 0, 1.08);
+        GEAR_TOP[String(gear)], 0, 1.08);
       rpmTarget = 900 + frac * 5600 + gas * 250;
     }
     rpm += (rpmTarget - rpm) * (1 - Math.exp(-dt * (gas > 0 ? 7 : 4)));
@@ -5288,20 +5620,20 @@
     var fx = -Math.sin(carYaw), fz = -Math.cos(carYaw);
     var nx = carX + fx * carSpeed * dt;
     var nz = carZ + fz * carSpeed * dt;
-    /* batida no meio-fio/postes/cones: para sem atravessar */
+    /* limites da rua: pista no meio, bolsão largo nas pontas p/ voltar */
+    var xLim = (nz < STREET.endZ + 12 || nz > STREET.startZ - 2) ? 8.4 : 6.1;
     var hit = false;
-    var lim = BOUND - 1.7;
-    if (nx < -lim || nx > lim || nz < -lim || nz > lim) hit = true;
-    nx = clampNum(nx, -lim, lim);
-    nz = clampNum(nz, -lim, lim);
-    var probes = [carWorld(0, axleZF), carWorld(0, axleZR)];
-    /* sondas na posição nova */
+    if (nx < -xLim || nx > xLim ||
+        nz < STREET.zMin + 2.6 || nz > STREET.zMax - 2.6) hit = true;
+    nx = clampNum(nx, -xLim, xLim);
+    nz = clampNum(nz, STREET.zMin + 2.6, STREET.zMax - 2.6);
     var c = Math.cos(carYaw), s = Math.sin(carYaw);
-    probes = [
+    var probes = [
       { x: nx + axleZF * s, z: nz + axleZF * c },
       { x: nx + axleZR * s, z: nz + axleZR * c }];
     for (var i = 0; i < obstacles.length && !hit; i++) {
       var o = obstacles[i];
+      if (Math.abs(o.z - nz) > 4) continue;
       for (var j = 0; j < 2; j++) {
         var dx = probes[j].x - o.x, dz = probes[j].z - o.z;
         var rr = o.r + 0.95;
@@ -5309,7 +5641,15 @@
       }
     }
     if (hit) {
-      if (Math.abs(carSpeed) > 2.2) showToast("Bateu! Freie e dê ré.", 1800);
+      if (Math.abs(carSpeed) > 2.2) {
+        var nowMs = performance.now();
+        if (nz <= STREET.zMin + 3.2 && nowMs - endToastAt > 6000) {
+          endToastAt = nowMs;
+          showToast("Fim da rua: use o bolsão p/ fazer o retorno.", 2800);
+        } else {
+          showToast("Bateu! Freie e dê ré (R no canto).", 1800);
+        }
+      }
       carSpeed = 0;
     } else {
       carX = nx; carZ = nz;
@@ -5322,6 +5662,7 @@
       if (wp.spin) wp.spin.rotation.x = wheelSpin;
       wp.pivot.rotation.y = wp.front ? steerAngle : 0;
     }
+    stepTerrain(dt);
     drivePitch += (clampNum(carAccelSm * 0.0042, -0.032, 0.036) -
       drivePitch) * (1 - Math.exp(-dt * 4.5));
     driveRoll += (clampNum(-steerAngle * carSpeed * 0.0038, -0.04, 0.04) -
@@ -5330,7 +5671,81 @@
     var kmh = Math.round(Math.abs(carSpeed) * 3.6);
     var sv = document.getElementById("speedVal");
     if (sv && sv.textContent !== String(kmh)) sv.textContent = kmh;
-    return Math.abs(carSpeed) > 0.15;
+    return Math.abs(carSpeed) > 0.15 || Math.abs(terrainYV) > 0.01;
+  }
+
+  /* piso da rua -> suspensão: cada roda acompanha o terreno sob ela;
+     a carroceria persegue a média com mola amortecida. Socada no ar
+     (cambagem forte, sem curso) a mola fica dura e a pancada passa
+     seca p/ carroceria, som e lona; alta, o curso absorve e assenta
+     macio balançando. */
+  function stepTerrain(dt) {
+    if (dt <= 0) return;
+    var heights = [], i, wp, p;
+    for (i = 0; i < wheelPivots.length; i++) {
+      wp = wheelPivots[i];
+      p = carWorld(wp.baseX, wp.front ? axleZF : axleZR);
+      var target = roadHeightAt(p.x, p.z);
+      if (wp.groundY == null) wp.groundY = target;
+      var prev = wp.groundY;
+      wp.groundY += (target - wp.groundY) *
+        (1 - Math.exp(-dt * 26));
+      wp.groundVel = dt > 0 ? (wp.groundY - prev) / dt : 0;
+      heights.push(wp);
+    }
+    var avg = 0, frontAvg = 0, rearAvg = 0, leftAvg = 0, rightAvg = 0;
+    var nF = 0, nR = 0, nL = 0, nRt = 0, maxVel = 0;
+    heights.forEach(function (w) {
+      avg += w.groundY;
+      if (w.front) { frontAvg += w.groundY; nF++; }
+      else { rearAvg += w.groundY; nR++; }
+      if (w.side < 0) { leftAvg += w.groundY; nL++; }
+      else { rightAvg += w.groundY; nRt++; }
+      maxVel = Math.max(maxVel, Math.abs(w.groundVel || 0));
+    });
+    if (!heights.length) return;
+    avg /= heights.length;
+    if (nF) frontAvg /= nF;
+    if (nR) rearAvg /= nR;
+    if (nL) leftAvg /= nL;
+    if (nRt) rightAvg /= nRt;
+    var wb2 = Math.max(1.8, axleZR - axleZF);
+    var pitchT = Math.atan2(frontAvg - rearAvg, wb2);
+    var rollT = Math.atan2(rightAvg - leftAvg, 1.56);
+    /* curso disponível pelo ar: 0 socada, 1 alta */
+    var travel = clampNum(((airAxles.front.y + airAxles.rear.y) / 2 -
+      AIR_MIN) / (AIR_MAX - AIR_MIN), 0, 1);
+    var stiff = 175 - travel * 100;         // socada dura, alta macia
+    var damp = 13 - travel * 4.5;
+    var follow = 1 - travel * 0.42;         // alta isola parte do piso
+    var sub = Math.max(1, Math.ceil(dt / 0.004));
+    var h = dt / sub;
+    for (i = 0; i < sub; i++) {
+      terrainYV += (-stiff * (terrainY - avg * follow) -
+        damp * terrainYV) * h;
+      terrainY += terrainYV * h;
+      terrainPitchV += (-stiff * 0.82 * (terrainPitch - pitchT * follow) -
+        damp * terrainPitchV) * h;
+      terrainPitch += terrainPitchV * h;
+      terrainRollV += (-stiff * 0.82 * (terrainRoll - rollT * follow) -
+        damp * terrainRollV) * h;
+      terrainRoll += terrainRollV * h;
+    }
+    /* pancada do piso sacode som/lona/subs junto (sem inventar grave) */
+    var impact = clampNum((maxVel - 0.55) / 2.4, 0, 1) *
+      (1.25 - travel * 0.55);
+    terrainImpact = Math.max(impact, terrainImpact * Math.exp(-dt * 5));
+    if (impact > 0.12) {
+      shakeHit = Math.min(1, Math.max(shakeHit, impact * 0.85));
+      if (typeof lonaImpulse === "function") lonaImpulse(impact * 0.8);
+      suspV -= impact * 0.10;
+    }
+    if (Math.abs(carSpeed) < 0.02 && Math.abs(avg) < 0.001 &&
+        Math.abs(terrainY) < 0.001 && Math.abs(terrainYV) < 0.004) {
+      terrainY = 0; terrainYV = 0;
+      terrainPitch = 0; terrainPitchV = 0;
+      terrainRoll = 0; terrainRollV = 0;
+    }
   }
 
   var camPosSm = new THREE.Vector3(6, 3, 7);
@@ -5339,8 +5754,8 @@
     var fx = Math.sin(camYaw), fz = Math.cos(camYaw);
     var pos = new THREE.Vector3(), look = new THREE.Vector3();
     if (driving && camMode === "fp") {
-      var seat = carWorld(-0.38, 0.02);
-      pos.set(seat.x, 1.24 + suspensionHeight, seat.z);
+      var seat = carWorld(steeringCenter.x, 0.0);
+      pos.set(seat.x, 1.17 + suspensionHeight + terrainY, seat.z);
       var lookYaw = carYaw + Math.PI + steerAngle * 0.35 +
         (camYaw - (carYaw + Math.PI)) * 0.0;
       /* olhar segue o arrasto em volta da direção do carro */
@@ -5373,15 +5788,15 @@
     /* terceira pessoa: atrás do boneco ou da Saveiro */
     var tx = driving ? carX : charX;
     var tz = driving ? carZ : charZ;
-    var ty = driving ? 1.0 : 1.32;
+    var ty = driving ? 1.0 + terrainY : 1.32;
     var dist = driving ? driveCamDist : playCamDist;
     var horiz = Math.cos(camPitch) * dist;
     pos.set(tx - fx * horiz,
       ty + Math.sin(camPitch) * dist * 0.62 + 0.25,
       tz - fz * horiz);
     pos.y = Math.max(0.38, pos.y);
-    pos.x = clampNum(pos.x, -BOUND - 2, BOUND + 2);
-    pos.z = clampNum(pos.z, -BOUND - 2, BOUND + 2);
+    pos.x = clampNum(pos.x, -13, 13);
+    pos.z = clampNum(pos.z, STREET.zMin - 4, STREET.zMax + 4);
     if (!driving) {
       var cc = collideCar(pos.x, pos.z, 0.22);
       pos.x = cc.x; pos.z = cc.z;
@@ -5514,8 +5929,8 @@
       showGhostJoy(p.ox, p.oy, jx, jy);
     } else if (p.role === "steer") {
       hiddenDrive.steer = clampNum(-(e.clientX - p.ox) / 72, -1, 1);
-      if (e.clientY - p.oy < -64) { shiftGear(1); p.oy = e.clientY; }
-      else if (e.clientY - p.oy > 64) { shiftGear(-1); p.oy = e.clientY; }
+      if (e.clientY - p.oy < -64) { setSelector("D"); p.oy = e.clientY; }
+      else if (e.clientY - p.oy > 64) { setSelector("R"); p.oy = e.clientY; }
     } else if (p.role === "pedal") {
       updateHiddenPedal(e.clientY);
     } else {
@@ -5582,11 +5997,10 @@
     }
     enterCar();
   });
-  document.getElementById("gearUp").addEventListener("click", function () {
-    shiftGear(1);
-  });
-  document.getElementById("gearDown").addEventListener("click", function () {
-    shiftGear(-1);
+  document.querySelectorAll(".sel-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setSelector(btn.getAttribute("data-sel"));
+    });
   });
   document.getElementById("viewBtn").addEventListener("click", function () {
     if (gameMode !== "play") return;
@@ -5675,13 +6089,16 @@
         .indexOf(e.code) >= 0) e.preventDefault();
     if (e.repeat) return;
     if (e.code === "KeyE" && gameMode === "play") {
-      if (driving) shiftGear(1);
-      else if (nearDoor) {
+      if (!driving && nearDoor) {
         if (doorIsOpen(nearDoorSide)) enterCar();
         else showToast("Abra a porta primeiro (toque nela).", 2600);
       }
-    } else if (e.code === "KeyQ" && driving) {
-      shiftGear(-1);
+    } else if (driving && e.code === "Digit1") {
+      setSelector("D");
+    } else if (driving && e.code === "Digit2") {
+      setSelector("N");
+    } else if (driving && e.code === "Digit3") {
+      setSelector("R");
     } else if (e.code === "KeyX" && driving) {
       exitCar();
     } else if (e.code === "KeyC") {
@@ -5755,7 +6172,7 @@
     if (uiHidden) {
       setSheet(null);
       showToast(driving
-        ? "Tela limpa: esquerda vira (cima/baixo troca marcha), " +
+        ? "Tela limpa: esquerda vira (cima = D, baixo = R), " +
           "direita acelera (embaixo freia). Dois toques: sair."
         : "Tela limpa: toque à esquerda e arraste p/ andar, " +
           "à direita p/ olhar. Dois toques perto da porta: entrar.", 4600);
@@ -5767,33 +6184,69 @@
     setUiHidden(!uiHidden);
   });
 
-  /* ---------- câmbio manual, volante, interior e retrovisores ---------- */
-  var gear = 0;                     // -1 ré, 0 neutro, 1..5
+  /* ---------- câmbio automático, volante do modelo e retrovisores ---
+     Seletor D/N/R; em D as marchas (1..5) trocam sozinhas por
+     velocidade/rotação, com queda de giro na troca. O volante é o do
+     GLB, separado no pivô da coluna; as mãos do motorista seguram o
+     aro dele. Os vidros dos retrovisores (separados da malha Atlas)
+     refletem a cena de verdade via cube camera compartilhada, com
+     resolução pela qualidade (Desempenho padrão: 128, a cada 5
+     quadros). Nenhuma peça nova dentro da cabine. */
+  var selector = "N";               // "D" | "N" | "R"
+  var gear = 0;                     // marcha interna: -1 ré, 0 neutro, 1..5
   var rpm = 900;
-  var shiftAnimT = 1;               // 1 = mão direita no volante
-  var shiftFromGear = 0, shiftToGear = 0, shiftEngaged = true;
-  var GEAR_TOP = { "-1": 5.2, "1": 10.5, "2": 16, "3": 22, "4": 28, "5": 34 };
-  var GEAR_ACCEL = { "-1": 4.2, "1": 8.6, "2": 6.4, "3": 4.8, "4": 3.6, "5": 2.7 };
+  var autoShiftTimer = 0;           // corte de torque durante a troca
+  var autoShiftCount = 0;
+  var GEAR_TOP = { "-1": 5.2, "1": 11, "2": 17, "3": 24, "4": 30, "5": 36 };
+  var GEAR_ACCEL = { "-1": 4.2, "1": 8.6, "2": 6.6, "3": 5.2, "4": 4.3, "5": 3.6 };
+  var SHIFT_UP = [0, 7.6, 12.2, 17.8, 23.8, 999];   // m/s p/ subir
+  var SHIFT_DOWN = [0, 0, 5.2, 9.4, 14.2, 19.6];    // m/s p/ descer
   var engineNodes = null;
-  function gearLabel() { return gear === -1 ? "R" : gear === 0 ? "N" : String(gear); }
-  function updateGearUI() {
-    var el = document.getElementById("gearNum");
-    if (el) el.textContent = gearLabel();
+  function gearLabel() {
+    return selector === "D" ? "D" + Math.max(1, gear) : selector;
   }
-  function shiftGear(dir) {
-    if (!driving || shiftAnimT < 1) return false;
-    var next = gear + dir;
-    if (next > 5 || next < -1) return false;
-    if (next === -1 && Math.abs(carSpeed) > 0.8) {
-      showToast("Ré só engata parado ou quase.", 2200);
+  function updateGearUI() {
+    var el = document.getElementById("gearVal");
+    if (el) el.textContent = gearLabel();
+    var btns = document.querySelectorAll(".sel-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("on",
+        btns[i].getAttribute("data-sel") === selector);
+    }
+  }
+  function setSelector(sel) {
+    if (sel !== "D" && sel !== "N" && sel !== "R") return false;
+    if (sel === selector) { updateGearUI(); return true; }
+    if (sel !== "N" && Math.abs(carSpeed) > 0.8 &&
+        ((sel === "R" && carSpeed > 0) || (sel === "D" && carSpeed < 0))) {
+      showToast("Pare a Saveiro p/ trocar entre D e R.", 2200);
       return false;
     }
-    shiftFromGear = gear;
-    shiftToGear = next;
-    shiftAnimT = 0;
-    shiftEngaged = false;
+    selector = sel;
+    gear = sel === "D" ? 1 : sel === "R" ? -1 : 0;
+    autoShiftTimer = 0;
+    updateGearUI();
     lastGameActivity = performance.now();
     return true;
+  }
+  function stepAutomatic(dt, gas) {
+    if (autoShiftTimer > 0) autoShiftTimer -= dt;
+    if (selector !== "D") return;
+    var sp = Math.abs(carSpeed);
+    if (gear >= 1 && gear < 5 && sp > SHIFT_UP[gear] &&
+        autoShiftTimer <= 0) {
+      gear++;
+      autoShiftTimer = 0.32;
+      autoShiftCount++;
+      rpm *= 0.62;
+      updateGearUI();
+    } else if (gear > 1 && sp < SHIFT_DOWN[gear] &&
+        autoShiftTimer <= 0) {
+      gear--;
+      autoShiftTimer = 0.28;
+      autoShiftCount++;
+      updateGearUI();
+    }
   }
   function ensureEngineSound() {
     if (engineNodes || volumeVal <= 0.01) return;
@@ -5838,349 +6291,33 @@
       volumeVal * (0.012 + throttle * 0.035 + rpm / 6500 * 0.014), t, 0.09);
   }
 
-  /* interior complementar HD (o GLB é pobre por dentro): painel,
-     volante que gira, alavanca, bancos, forros, teto e retrovisores
-     com reflexo real (cube camera compartilhada, resolução pela
-     qualidade). Tudo preso à carroceria: balança na suspensão e no
-     grave junto com ela. */
-  var interior = new THREE.Group();
-  carBody.add(interior);
-  var wheelSpinGroup = null, gearLever = null, gearKnobPos = new THREE.Vector3();
-  var needleSpeed = null, needleRpm = null;
-  var driverBody = new THREE.Group();
+  /* braços/mãos do motorista no volante do modelo (só 1ª pessoa
+     dirigindo). O resto da cabine é 100% do GLB. */
+  var driverArms = new THREE.Group();
+  driverArms.visible = false;
+  carBody.add(driverArms);
   var armSegs = {}, handL = null, handR = null;
-  var mirrorRT = null, mirrorCam = null, mirrorFrame = 0, mirrorSize = 0;
-  var WHEEL_C = new THREE.Vector3(-0.38, 1.05, -0.40);
-  var WHEEL_TILT = -0.42, WHEEL_R = 0.185;
-  function gearKnobTarget(g) {
-    var col = (g === 1 || g === 2) ? -0.055
-      : (g === 5 || g === -1) ? 0.055 : 0;
-    var row = (g === 1 || g === 3 || g === 5) ? -0.062
-      : (g === 2 || g === 4 || g === -1) ? 0.062 : 0;
-    return new THREE.Vector3(-0.03 + col, 0.97, -0.02 + row);
-  }
-  (function buildInterior() {
-    var dashTex = canvasTex(512, 256, function (g, w, h) {
-      g.fillStyle = "#15151c"; g.fillRect(0, 0, w, h);
-      for (var i = 0; i < 9000; i++) {
-        g.fillStyle = "rgba(255,255,255," + Math.random() * 0.05 + ")";
-        g.fillRect(Math.random() * w, Math.random() * h, 1.4, 1.4);
-      }
-      g.strokeStyle = "rgba(139,92,246,.55)"; g.lineWidth = 2;
-      g.setLineDash([7, 5]);
-      g.beginPath(); g.moveTo(0, h - 26); g.lineTo(w, h - 26); g.stroke();
-    });
-    var fabricTex = canvasTex(256, 256, function (g, w, h) {
-      g.fillStyle = "#1b1b24"; g.fillRect(0, 0, w, h);
-      for (var y = 0; y < h; y += 3) {
-        g.fillStyle = "rgba(255,255,255," + (0.02 + Math.random() * 0.04) + ")";
-        g.fillRect(0, y, w, 1);
-      }
-      g.strokeStyle = "rgba(139,92,246,.7)"; g.lineWidth = 3;
-      g.setLineDash([8, 6]);
-      g.beginPath(); g.moveTo(18, 0); g.lineTo(18, h); g.stroke();
-      g.beginPath(); g.moveTo(w - 18, 0); g.lineTo(w - 18, h); g.stroke();
-    });
-    fabricTex.wrapS = fabricTex.wrapT = THREE.RepeatWrapping;
-    var dialTex = canvasTex(512, 256, function (g, w, h) {
-      g.fillStyle = "#0a0a10"; g.fillRect(0, 0, w, h);
-      function dial(cx, cy, r, max, label, redFrom) {
-        g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3;
-        g.beginPath(); g.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
-        if (redFrom) {
-          g.strokeStyle = "#e11d2e"; g.lineWidth = 6;
-          g.beginPath();
-          g.arc(cx, cy, r, Math.PI * (0.75 + 1.5 * redFrom / max),
-            Math.PI * 2.25);
-          g.stroke();
-        }
-        g.fillStyle = "#e8e8f2"; g.font = "700 17px system-ui";
-        g.textAlign = "center";
-        for (var v = 0; v <= max; v += max / 6) {
-          var a = Math.PI * (0.75 + 1.5 * v / max);
-          var tx = cx + Math.cos(a) * (r - 20), ty = cy + Math.sin(a) * (r - 20);
-          g.fillText(String(Math.round(v)), tx, ty + 6);
-          g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2;
-          g.beginPath();
-          g.moveTo(cx + Math.cos(a) * (r - 8), cy + Math.sin(a) * (r - 8));
-          g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-          g.stroke();
-        }
-        g.fillStyle = "#a78bfa"; g.font = "800 15px system-ui";
-        g.fillText(label, cx, cy + r * 0.52);
-      }
-      dial(128, 128, 104, 8, "x1000 rpm", 6.2);
-      dial(384, 128, 104, 180, "km/h", 0);
-    });
-    var dashMat = new THREE.MeshStandardMaterial({ map: dashTex,
-      roughness: 0.82, envMapIntensity: 0.35 });
-    var plastic = new THREE.MeshStandardMaterial({ color: 0x17171f,
-      roughness: 0.7, envMapIntensity: 0.4 });
-    var fabric = new THREE.MeshStandardMaterial({ map: fabricTex,
-      roughness: 0.95, envMapIntensity: 0.2 });
-    var leather = new THREE.MeshStandardMaterial({ color: 0x101016,
-      roughness: 0.55, envMapIntensity: 0.6 });
-    var chrome = new THREE.MeshStandardMaterial({ color: 0xc9ccd6,
-      roughness: 0.25, metalness: 1, envMapIntensity: 1.2 });
-    var violet = new THREE.MeshStandardMaterial({ color: 0x7c3aed,
-      roughness: 0.5, envMapIntensity: 0.6 });
-    function box(w, h, d, mat, x, y, z, parent, rx) {
-      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      m.position.set(x, y, z);
-      if (rx) m.rotation.x = rx;
-      m.castShadow = false; m.receiveShadow = true;
-      (parent || interior).add(m);
-      return m;
-    }
-    /* painel + console + teto */
-    box(1.3, 0.3, 0.42, dashMat, 0, 0.98, -0.62, interior, 0.1);
-    box(1.28, 0.07, 0.46, plastic, 0, 1.14, -0.6, interior, 0.16);
-    box(0.34, 0.34, 0.85, plastic, -0.03, 0.62, 0.02);
-    box(0.3, 0.05, 0.4, dashMat, -0.03, 0.8, -0.18, interior, 0.35);
-    box(0.5, 0.16, 0.03, plastic, 0.38, 0.92, -0.44, interior, 0.12); // porta-luvas
-    /* saídas de ar + multimídia */
-    [-0.58, -0.14, 0.14, 0.58].forEach(function (vx) {
-      box(0.16, 0.055, 0.03, leather, vx, 1.06, -0.42, interior, 0.1);
-    });
-    var screen = box(0.3, 0.19, 0.025, new THREE.MeshBasicMaterial({
-      color: 0x1b1030 }), 0.02, 1.02, -0.43, interior, 0.1);
-    screen.material = new THREE.MeshStandardMaterial({ color: 0x120a24,
-      emissive: 0x3b1470, emissiveIntensity: 0.9, roughness: 0.3 });
-    /* quadro de instrumentos com ponteiros de verdade */
-    var cluster = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.23),
-      new THREE.MeshBasicMaterial({ map: dialTex }));
-    cluster.position.set(-0.38, 1.08, -0.47);
-    cluster.rotation.x = 0.1;
-    interior.add(cluster);
-    function needle(x) {
-      var pivot = new THREE.Group();
-      pivot.position.set(x, 1.08, -0.462);
-      var n = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.085, 0.004),
-        new THREE.MeshBasicMaterial({ color: 0xe11d2e }));
-      n.position.y = 0.032;
-      pivot.add(n);
-      interior.add(pivot);
-      return pivot;
-    }
-    needleRpm = needle(-0.495);
-    needleSpeed = needle(-0.265);
-    /* volante: aro, raios, cubo e coluna — gira com o esterço */
-    var column = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.028, 0.034, 0.3, 12), plastic);
-    column.position.set(WHEEL_C.x, WHEEL_C.y - 0.03, WHEEL_C.z - 0.13);
-    column.rotation.x = Math.PI / 2 + WHEEL_TILT;
-    interior.add(column);
-    var wheelTiltGroup = new THREE.Group();
-    wheelTiltGroup.position.copy(WHEEL_C);
-    wheelTiltGroup.rotation.x = WHEEL_TILT;
-    interior.add(wheelTiltGroup);
-    wheelSpinGroup = new THREE.Group();
-    wheelTiltGroup.add(wheelSpinGroup);
-    var rim = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R, 0.021, 14, 44),
-      leather);
-    wheelSpinGroup.add(rim);
-    var rimStripe = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R, 0.0225,
-      10, 8, 0.5), violet);
-    rimStripe.rotation.z = Math.PI / 2 - 0.25;
-    wheelSpinGroup.add(rimStripe);
-    [-1, 1].forEach(function (sd) {
-      var spoke = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.035, 0.025),
-        plastic);
-      spoke.position.x = sd * 0.1;
-      wheelSpinGroup.add(spoke);
-    });
-    var spokeDown = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.16, 0.025),
-      plastic);
-    spokeDown.position.y = -0.1;
-    wheelSpinGroup.add(spokeDown);
-    var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.05, 24),
-      plastic);
-    hub.rotation.x = Math.PI / 2;
-    wheelSpinGroup.add(hub);
-    var hubBadge = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032,
-      0.056, 24), chrome);
-    hubBadge.rotation.x = Math.PI / 2;
-    wheelSpinGroup.add(hubBadge);
-    /* alavanca de câmbio com coifa */
-    var boot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.085, 0.12, 18),
-      leather);
-    boot.position.set(-0.03, 0.8, -0.02);
-    interior.add(boot);
-    gearLever = new THREE.Group();
-    gearLever.position.set(-0.03, 0.82, -0.02);
-    interior.add(gearLever);
-    var leverRod = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.011, 0.013, 0.17, 10), chrome);
-    leverRod.position.y = 0.075;
-    gearLever.add(leverRod);
-    var knob = new THREE.Mesh(new THREE.SphereGeometry(0.032, 18, 14), leather);
-    knob.position.y = 0.17;
-    knob.scale.y = 1.15;
-    gearLever.add(knob);
-    var knobRing = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.006, 8, 20),
-      violet);
-    knobRing.position.y = 0.145;
-    knobRing.rotation.x = Math.PI / 2;
-    gearLever.add(knobRing);
-    gearKnobPos.copy(gearKnobTarget(0));
-    /* bancos dianteiros */
-    [-0.38, 0.38].forEach(function (sx) {
-      var seat = new THREE.Group();
-      seat.position.set(sx, 0, 0.02);
-      interior.add(seat);
-      var base = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.18, 6, 16),
-        fabric);
-      base.rotation.x = Math.PI / 2;
-      base.scale.set(1.05, 1, 0.42);
-      base.position.y = 0.56;
-      seat.add(base);
-      var back = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.34, 6, 16),
-        fabric);
-      back.scale.set(1.05, 1, 0.4);
-      back.position.set(0, 0.92, 0.24);
-      back.rotation.x = 0.16;
-      seat.add(back);
-      var headrest = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.08, 6, 14),
-        fabric);
-      headrest.scale.set(1.15, 1, 0.55);
-      headrest.position.set(0, 1.32, 0.3);
-      seat.add(headrest);
-    });
-    /* pedais */
-    box(0.09, 0.13, 0.02, plastic, -0.5, 0.34, -0.52, interior, -0.5);
-    box(0.09, 0.13, 0.02, plastic, -0.36, 0.34, -0.52, interior, -0.5);
-    box(0.07, 0.16, 0.02, plastic, -0.2, 0.32, -0.52, interior, -0.5);
-
-    /* retrovisores com reflexo real (env compartilhado) */
-    ensureMirrorTarget();
-    var mirrorMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
-      metalness: 1, roughness: 0.04, envMap: mirrorRT.texture,
-      envMapIntensity: 1.35 });
-    window.__mirrorMat = mirrorMat;
-    function mirror(w, h, x, y, z, ry) {
-      var g = new THREE.Group();
-      g.position.set(x, y, z);
-      g.rotation.y = ry;
-      var housing = new THREE.Mesh(new THREE.BoxGeometry(w + 0.03, h + 0.03,
-        0.035), plastic);
-      g.add(housing);
-      var glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mirrorMat);
-      glass.position.z = 0.02;
-      glass.name = "mirrorGlass";
-      g.add(glass);
-      interior.add(g);
-      return g;
-    }
-    mirror(0.3, 0.1, 0, 1.4, -0.46, 0);                    // central
-    mirror(0.15, 0.1, -0.84, 1.13, -0.52, 0.5);            // esquerdo
-    mirror(0.15, 0.1, 0.84, 1.13, -0.52, -0.5);            // direito
-
-    /* corpo do motorista (só 1ª pessoa dirigindo): tronco, pernas e
-       braços com mãos no volante; direita sai p/ trocar marcha */
-    driverBody.visible = false;
-    interior.add(driverBody);
+  (function buildDriverArms() {
     var hoodieM = new THREE.MeshStandardMaterial({ color: 0x1a1a24,
       roughness: 0.85, envMapIntensity: 0.25 });
-    var pantsM = new THREE.MeshStandardMaterial({ color: 0x23232e,
-      roughness: 0.9 });
     var skinM = new THREE.MeshStandardMaterial({ color: 0xc68863,
       roughness: 0.65 });
-    var torsoD = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.32, 6, 16),
-      hoodieM);
-    torsoD.scale.set(1.14, 1, 0.74);
-    torsoD.position.set(-0.38, 0.98, 0.16);
-    torsoD.rotation.x = 0.1;
-    driverBody.add(torsoD);
-    [-0.49, -0.27].forEach(function (lx) {
-      var thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.26, 6, 14),
-        pantsM);
-      thigh.rotation.x = Math.PI / 2 - 0.18;
-      thigh.position.set(lx, 0.62, -0.08);
-      driverBody.add(thigh);
-      var shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.26, 6, 14),
-        pantsM);
-      shin.position.set(lx, 0.38, -0.3);
-      shin.rotation.x = 0.25;
-      driverBody.add(shin);
-      var shoe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.25),
-        new THREE.MeshStandardMaterial({ color: 0xe8e8f0, roughness: 0.55 }));
-      shoe.position.set(lx, 0.22, -0.42);
-      driverBody.add(shoe);
-    });
     function limb(r, mat) {
       var m = new THREE.Mesh(new THREE.CapsuleGeometry(r, 1, 4, 12), mat);
-      driverBody.add(m);
+      m.castShadow = false;
+      driverArms.add(m);
       return m;
     }
-    armSegs.upperL = limb(0.06, hoodieM);
-    armSegs.foreL = limb(0.05, hoodieM);
-    armSegs.upperR = limb(0.06, hoodieM);
-    armSegs.foreR = limb(0.05, hoodieM);
-    handL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), skinM);
+    armSegs.upperL = limb(0.058, hoodieM);
+    armSegs.foreL = limb(0.048, hoodieM);
+    armSegs.upperR = limb(0.058, hoodieM);
+    armSegs.foreR = limb(0.048, hoodieM);
+    handL = new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 12), skinM);
     handL.scale.set(0.9, 1.15, 0.9);
-    driverBody.add(handL);
+    driverArms.add(handL);
     handR = handL.clone();
-    driverBody.add(handR);
+    driverArms.add(handR);
   })();
-  function ensureMirrorTarget() {
-    var want = qualityMode === "high" ? 256
-      : qualityMode === "auto" ? 192 : 128;
-    if (mirrorRT && mirrorSize === want) return;
-    if (mirrorRT) mirrorRT.dispose();
-    mirrorSize = want;
-    mirrorRT = new THREE.WebGLCubeRenderTarget(want, {
-      generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-    mirrorCam = new THREE.CubeCamera(0.4, 90, mirrorRT);
-    scene.add(mirrorCam);
-    if (window.__mirrorMat) {
-      window.__mirrorMat.envMap = mirrorRT.texture;
-      window.__mirrorMat.needsUpdate = true;
-    }
-  }
-  function updateMirrors() {
-    if (!mirrorCam) return;
-    mirrorFrame++;
-    var every = qualityMode === "high" ? 2
-      : qualityMode === "auto" ? 3 : 5;
-    if (mirrorFrame % every !== 0) return;
-    ensureMirrorTarget();
-    var p = carWorld(0, 0.1);
-    mirrorCam.position.set(p.x, 1.35, p.z);
-    interior.visible = false;
-    charRoot.visible = false;
-    mirrorCam.update(renderer, scene);
-    interior.visible = true;
-    charRoot.visible = gameMode === "play" && !driving;
-    renderer.shadowMap.needsUpdate = true;
-  }
-  /* forros das portas (presos nos pivôs: abrem junto) */
-  function buildInteriorExtras() {
-    var cardMat = new THREE.MeshStandardMaterial({ color: 0x17171f,
-      roughness: 0.8, envMapIntensity: 0.3 });
-    var violetM = new THREE.MeshStandardMaterial({ color: 0x7c3aed,
-      roughness: 0.55 });
-    [[doorPivotL, -1], [doorPivotR, 1]].forEach(function (cfg) {
-      var pivot = cfg[0], side = cfg[1];
-      if (!pivot) return;
-      var card = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.52, 0.92),
-        cardMat);
-      card.position.set(-side * 0.06, 0.72, 0.52);
-      pivot.add(card);
-      var armrest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.5),
-        cardMat);
-      armrest.position.set(-side * 0.1, 0.82, 0.55);
-      pivot.add(armrest);
-      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 0.8),
-        violetM);
-      strip.position.set(-side * 0.085, 0.95, 0.52);
-      pivot.add(strip);
-      var speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09,
-        0.03, 20), cardMat);
-      speaker.rotation.z = Math.PI / 2;
-      speaker.position.set(-side * 0.085, 0.52, 0.3);
-      pivot.add(speaker);
-    });
-  }
   var _limbDir = new THREE.Vector3(), _limbMid = new THREE.Vector3(),
       _upVec = new THREE.Vector3(0, 1, 0);
   function setLimb(mesh, a, b) {
@@ -6191,78 +6328,87 @@
     mesh.scale.set(1, len, 1);
     mesh.quaternion.setFromUnitVectors(_upVec, _limbDir.normalize());
   }
+  var STEER_RATIO = 2.8;            // esterço das rodas -> giro do volante
   function wheelGrip(sideSign) {
-    var a = (sideSign < 0 ? Math.PI : 0) + steerAngle * 4.0;
-    var up = new THREE.Vector3(0, Math.cos(WHEEL_TILT), Math.sin(WHEEL_TILT));
-    return new THREE.Vector3(
-      WHEEL_C.x + Math.cos(a) * WHEEL_R,
-      WHEEL_C.y + Math.sin(a) * up.y * WHEEL_R,
-      WHEEL_C.z + Math.sin(a) * up.z * WHEEL_R + 0.025);
+    var right = new THREE.Vector3().crossVectors(_upVec, steeringAxis)
+      .normalize();
+    var upW = new THREE.Vector3().crossVectors(steeringAxis, right)
+      .normalize();
+    var a = (sideSign < 0 ? Math.PI : 0) + steerAngle * STEER_RATIO;
+    return steeringCenter.clone()
+      .addScaledVector(right, Math.cos(a) * steeringRadius * 0.94)
+      .addScaledVector(upW, Math.sin(a) * steeringRadius * 0.94)
+      .addScaledVector(steeringAxis, 0.03);
   }
-  function poseDriverArms(dt) {
-    if (!driverBody.visible) return;
-    if (shiftAnimT < 1) {
-      shiftAnimT = Math.min(1, shiftAnimT + dt / 0.55);
-      if (!shiftEngaged && shiftAnimT >= 0.5) {
-        gear = shiftToGear;
-        shiftEngaged = true;
-        updateGearUI();
-        playLatchSound(true);
-      }
-    }
-    var knobT = gearKnobTarget(shiftAnimT < 1 && shiftAnimT >= 0.5
-      ? shiftToGear : gear);
-    gearKnobPos.lerp(knobT, 1 - Math.exp(-dt * 14));
-    if (gearLever) {
-      gearLever.rotation.z = -(gearKnobPos.x + 0.03) * 2.4;
-      gearLever.rotation.x = (gearKnobPos.z + 0.02) * 2.2;
-    }
-    var shoulderL = new THREE.Vector3(-0.62, 1.2, 0.1);
-    var shoulderR = new THREE.Vector3(-0.14, 1.2, 0.1);
+  function poseDriverArms() {
+    if (!driverArms.visible) return;
+    var cx = steeringCenter.x;
+    var shoulderL = new THREE.Vector3(cx - 0.24, 1.09, -0.06);
+    var shoulderR = new THREE.Vector3(cx + 0.24, 1.09, -0.06);
     var gripL = wheelGrip(-1), gripR = wheelGrip(1);
-    var handPosR = gripR.clone();
-    if (shiftAnimT < 1) {
-      var t = shiftAnimT;
-      var knob = gearKnobPos.clone(); knob.y += 0.02;
-      if (t < 0.38) {
-        var k1 = t / 0.38;
-        handPosR.lerpVectors(gripR, knob, k1 * k1 * (3 - 2 * k1));
-        handPosR.y += Math.sin(k1 * Math.PI) * 0.07;
-      } else if (t < 0.62) {
-        handPosR.copy(knob);
-      } else {
-        var k2 = (t - 0.62) / 0.38;
-        handPosR.lerpVectors(knob, gripR, k2 * k2 * (3 - 2 * k2));
-        handPosR.y += Math.sin(k2 * Math.PI) * 0.07;
-      }
-    }
     function arm(upper, fore, shoulder, hand, outSign) {
       var elbow = shoulder.clone().add(hand).multiplyScalar(0.5);
-      elbow.x += outSign * 0.13;
-      elbow.y -= 0.17;
-      elbow.z += 0.06;
+      elbow.x += outSign * 0.12;
+      elbow.y -= 0.16;
+      elbow.z += 0.05;
       setLimb(upper, shoulder, elbow);
       setLimb(fore, elbow, hand);
     }
     arm(armSegs.upperL, armSegs.foreL, shoulderL, gripL, -1);
-    arm(armSegs.upperR, armSegs.foreR, shoulderR, handPosR, 1);
+    arm(armSegs.upperR, armSegs.foreR, shoulderR, gripR, 1);
     handL.position.copy(gripL);
-    handR.position.copy(handPosR);
-    handL.rotation.z = steerAngle * 4.0;
-    handR.rotation.z = shiftAnimT < 1 ? 0 : steerAngle * 4.0;
+    handR.position.copy(gripR);
+    handL.rotation.z = steerAngle * STEER_RATIO;
+    handR.rotation.z = steerAngle * STEER_RATIO;
   }
   function updateCockpit(dt, throttle) {
-    if (wheelSpinGroup) wheelSpinGroup.rotation.z = steerAngle * 4.0;
-    if (needleSpeed) {
-      needleSpeed.rotation.z = 2.35 -
-        clampNum(Math.abs(carSpeed) * 3.6 / 180, 0, 1) * 4.71;
+    if (steeringPivot) {
+      steeringPivot.quaternion.setFromAxisAngle(steeringAxis,
+        steerAngle * STEER_RATIO);
     }
-    if (needleRpm) {
-      needleRpm.rotation.z = 2.35 -
-        clampNum(rpm / 8000, 0, 1) * 4.71;
-    }
-    poseDriverArms(dt);
+    poseDriverArms();
     updateEngineSound(throttle || 0);
+  }
+
+  /* reflexo real nos vidros que já existem no modelo */
+  var mirrorRT = null, mirrorCam = null, mirrorFrame = 0, mirrorSize = 0;
+  function ensureMirrorTarget() {
+    var want = qualityMode === "high" ? 256
+      : qualityMode === "auto" ? 192 : 128;
+    if (mirrorRT && mirrorSize === want) return;
+    if (mirrorRT) mirrorRT.dispose();
+    mirrorSize = want;
+    mirrorRT = new THREE.WebGLCubeRenderTarget(want, {
+      generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    mirrorCam = new THREE.CubeCamera(0.08, 220, mirrorRT);
+    scene.add(mirrorCam);
+    mirrorMat.envMap = mirrorRT.texture;
+    mirrorMat.needsUpdate = true;
+  }
+  function updateMirrors() {
+    if (!mirrorMeshes.length) return;
+    mirrorFrame++;
+    var every = qualityMode === "high" ? 2
+      : qualityMode === "auto" ? 3 : 5;
+    if (mirrorFrame % every !== 0) return;
+    ensureMirrorTarget();
+    if (!mirrorCam) return;
+    var p = carWorld(-0.16, -0.32);
+    mirrorCam.position.set(p.x,
+      1.17 + suspensionHeight + terrainY, p.z);
+    var hidden = [];
+    mirrorMeshes.forEach(function (m) {
+      if (m.mesh.visible) { m.mesh.visible = false; hidden.push(m.mesh); }
+    });
+    var armsWas = driverArms.visible;
+    driverArms.visible = false;
+    var charWas = charRoot.visible;
+    charRoot.visible = false;
+    mirrorCam.update(renderer, scene);
+    hidden.forEach(function (m) { m.visible = true; });
+    driverArms.visible = armsWas;
+    charRoot.visible = charWas;
+    renderer.shadowMap.needsUpdate = true;
   }
 
   gameReady = true;
@@ -6439,12 +6585,29 @@
     },
     get wheelSpin() { return wheelSpin; },
     get gear() { return gear; },
+    get selector() { return selector; },
+    setSelector: setSelector,
+    get autoShiftCount() { return autoShiftCount; },
     get rpm() { return rpm; },
-    shiftGear: shiftGear,
-    setGear: function (g) {
-      gear = clampNum(Math.round(g) || 0, -1, 5);
-      shiftAnimT = 1; shiftEngaged = true;
-      updateGearUI();
+    get steeringAngleDeg() { return steerAngle * STEER_RATIO * 180 / Math.PI; },
+    get steeringCenter() { return { x: steeringCenter.x,
+      y: steeringCenter.y, z: steeringCenter.z,
+      radius: steeringRadius,
+      axis: steeringAxis.toArray() }; },
+    get mirrors() { return mirrorMeshes.map(function (m) {
+      return { kind: m.kind, area: m.area,
+        center: m.center.toArray() }; }); },
+    get terrain() { return { y: terrainY, pitchDeg: terrainPitch * 180 / Math.PI,
+      rollDeg: terrainRoll * 180 / Math.PI, impact: terrainImpact,
+      wheelGround: wheelPivots.map(function (w) { return w.groundY || 0; }) }; },
+    roadHeightAt: roadHeightAt,
+    setCarPos: function (x, z, yaw, speed) {
+      carX = x; carZ = z;
+      if (yaw != null) carYaw = yaw;
+      if (speed != null) carSpeed = speed;
+      carRoot.position.set(carX, 0, carZ);
+      carRoot.rotation.y = carYaw;
+      syncOrbitTargets();
       lastRenderedX = null;
     },
     get nearDoorSide() { return nearDoorSide; },
@@ -6488,6 +6651,8 @@
     if (driveLevel > 0.001 || bassLevel > 0.001) return false;
     if (suspY !== 0 || suspPitch !== 0 || suspV !== 0 ||
         suspPitchV !== 0) return false;
+    if (terrainY !== 0 || terrainYV !== 0 || terrainPitch !== 0 ||
+        terrainRoll !== 0) return false;
     if (!airSettled() || !openingsSettled()) return false;
     /* lona só dorme plana de verdade (energia zero): com qualquer
        deformação restante a cena continua acordada até ela assentar,
@@ -6705,11 +6870,12 @@
       var downScale = 0.12 + 0.88 * headroom;
       var suspYeff = suspY < 0 ? suspY * downScale : suspY;
       var suspPitchEff = suspPitch > 0 ? suspPitch * downScale : suspPitch;
-      carBody.position.y = suspensionHeight + suspYeff +
+      carBody.position.y = suspensionHeight + suspYeff + terrainY +
         bodyVib * 0.005 * Math.sin(nowSec * 91) * downScale;
       carBody.rotation.x = airPitch + suspPitchEff + airVel * 0.012 +
-        drivePitch + bodyVib * 0.0016 * Math.sin(nowSec * 83 + 1.3);
-      carBody.rotation.z = driveRoll +
+        drivePitch + terrainPitch +
+        bodyVib * 0.0016 * Math.sin(nowSec * 83 + 1.3);
+      carBody.rotation.z = driveRoll + terrainRoll +
         bodyVib * 0.0018 * Math.sin(nowSec * 77 + 0.6);
       /* cambagem acompanha a altura de cada eixo (e o afundamento da
          pancada): frente socada entorta p/ dentro e não atravessa o

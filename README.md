@@ -1,6 +1,7 @@
 # SAVEIRO SOUND 3D
 
 Saveiro de paredão 3D interativa no navegador, feita por Daniel's.
+Jogue em https://castro7-7.github.io/SaveiroSound/
 
 ## O que tem
 
@@ -12,10 +13,15 @@ Saveiro de paredão 3D interativa no navegador, feita por Daniel's.
 - Portas e tampa traseira que abrem ao tocar
 - Lona marítima que treme com as batidas
 - Controles de moleza, secura da pancada, amplificação do grave, desfoque e qualidade gráfica
+- Jogo: boneco andando em volta, 1ª/3ª pessoa e modo Livre, tela deitada (Deitar) e UI que some no olho
+- Interior do próprio modelo 3D: painel, bancos, console e volante originais do GLB, com o volante girando junto do esterço e as mãos nele
+- Retrovisores laterais e central do modelo com reflexo real da cena
+- Câmbio automático D/N/R: as marchas trocam sozinhas, entrada só com a porta aberta
+- Rua reta de teste com lombadas e buracos: a carroceria balança na suspensão (socada bate seco, alta passa macia) e o som/lona reagem junto
 
 ## Como rodar
 
-Abra o `index.html` em qualquer navegador moderno, ou acesse pelo GitHub Pages quando estiver ativado.
+Abra o `index.html` em qualquer navegador moderno, ou acesse pelo GitHub Pages.
 
 ## Créditos e licença
 
