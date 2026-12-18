@@ -2,7 +2,7 @@
 
 Saveiro de paredão 3D interativa no navegador, feita por Daniel's.
 Jogue em https://castro7-7.github.io/SaveiroSound/
-Versão atual: **v2026.12.18b** (a versão aparece no cartão de carregamento e no painel Editar — se não for essa, o navegador está com cache antigo)
+Versão atual: **v2026.12.18c** (a versão aparece no cartão de carregamento e no painel Editar — se não for essa, o navegador está com cache antigo)
 
 ## O que tem
 
@@ -21,7 +21,10 @@ Versão atual: **v2026.12.18b** (a versão aparece no cartão de carregamento e 
 - Interior do próprio modelo 3D: painel, bancos, console e volante originais do GLB, com o volante girando junto do esterço e as mãos nele
 - Retrovisores laterais e central do modelo com reflexo real da cena — no central dá pra ver o paredão tremendo na caçamba, e o espelho treme junto com o grave
 - Câmbio automático D/N/R: as marchas trocam sozinhas, entrada só com a porta aberta
-- Rua reta de teste com lombadas e buracos: a carroceria balança na suspensão (socada bate seco, alta passa macia) e o som/lona reagem junto — socada na lombada raspa o assoalho, com faísca e barulho de ferro no asfalto
+- Bairro inteiro p/ explorar (304 × 324 m, ~2,1 km de ruas): ruas curvas e irregulares de larguras variadas, cruzamentos em ângulo, rotatória, becos sem saída, ruas alternativas, praça e ruas de terra com poeira e aderência menor — nada de quadras quadradas
+- 113 casas variadas com muros, portões, garagens e janelas acesas, árvores, postes com luz, placas (PARE, 30, lombada e nome das ruas), calçadas, faixas de pedestre e carros estacionados — tudo instanciado p/ rodar liso no celular
+- Lombadas, buracos, bueiros (com "clanc" ao passar por cima) e remendos no asfalto: cada roda lê o piso, a carroceria balança na suspensão (socada bate seco, alta passa macia), o som/lona reagem junto e socada na lombada raspa o assoalho, com faísca e barulho de ferro no asfalto
+- Colisão de verdade com casas, muros, postes, árvores e carros estacionados — dirigindo, a pé e de drone
 
 ## Como rodar
 
