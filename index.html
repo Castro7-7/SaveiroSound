@@ -5805,6 +5805,222 @@
      (cambagem forte, sem curso) a mola fica dura e a pancada passa
      seca p/ carroceria, som e lona; alta, o curso absorve e assenta
      macio balançando. */
+
+  /* ---------- raspo na lombada: faísca + ferro no asfalto ----------
+     Vão livre do assoalho: ~0,17 m na altura nominal + altura do ar
+     no ponto (socada = ~1 cm). Sondamos a barriga entre os eixos:
+     se o piso (crista da lombada, borda do buraco) passa do vão,
+     raspa — faísca laranja voando p/ trás, barulho de ferro,
+     tranco/vibração e perda de velocidade. Altura normal/alta não
+     encosta; parado não raspa. Pool fixo de partículas, sem
+     alocação por quadro. */
+  var scrapeLevel = 0;        // intensidade suavizada 0..1
+  var scrapePen = 0;          // quanto o piso invadiu o vão (m)
+  var scrapeX = 0, scrapeY = 0, scrapeZ = 0;
+  var scrapeSpawnAcc = 0, scrapeSilentT = 0;
+  var SPARK_MAX = 420;
+  var sparkPos = new Float32Array(SPARK_MAX * 3);
+  var sparkCol = new Float32Array(SPARK_MAX * 3);
+  var sparkVel = new Float32Array(SPARK_MAX * 3);
+  var sparkLife = new Float32Array(SPARK_MAX);
+  var sparkMaxLife = new Float32Array(SPARK_MAX);
+  var sparkHead = 0, sparksAlive = 0;
+  var sparkGeo = new THREE.BufferGeometry();
+  sparkGeo.setAttribute("position",
+    new THREE.BufferAttribute(sparkPos, 3));
+  sparkGeo.setAttribute("color",
+    new THREE.BufferAttribute(sparkCol, 3));
+  var sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
+    size: 0.038, vertexColors: true, transparent: true,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+    sizeAttenuation: true }));
+  sparks.frustumCulled = false;
+  sparks.visible = false;
+  scene.add(sparks);
+  var sparkLight = new THREE.PointLight(0xff8c2e, 0, 4.5, 2);
+  sparkLight.visible = false;
+  scene.add(sparkLight);
+  var BELLY_Z = [-1.1, -0.55, 0, 0.55, 1.1];
+  var BELLY_X = [-0.45, 0, 0.45];
+  function scrapeProbe() {
+    var wb = Math.max(1.8, axleZR - axleZF);
+    var bestPen = 0, bx = 0, by = 0, bz = 0;
+    for (var i = 0; i < BELLY_Z.length; i++) {
+      var lz = BELLY_Z[i];
+      var airAt = airAxles.front.y + (lz - axleZF) *
+        (airAxles.rear.y - airAxles.front.y) / wb;
+      var clearance = 0.17 + airAt + terrainY + suspY;
+      for (var j = 0; j < BELLY_X.length; j++) {
+        var p = carWorld(BELLY_X[j], lz);
+        var road = roadHeightAt(p.x, p.z);
+        var pen = road - clearance;
+        if (pen > bestPen) {
+          bestPen = pen; bx = p.x; by = road; bz = p.z;
+        }
+      }
+    }
+    scrapePen = bestPen;
+    scrapeX = bx; scrapeY = by; scrapeZ = bz;
+    return bestPen;
+  }
+  function spawnSpark(intensity) {
+    var i = sparkHead;
+    sparkHead = (sparkHead + 1) % SPARK_MAX;
+    var fx = -Math.sin(carYaw), fz = -Math.cos(carYaw);
+    var rx = -fz, rz = fx;
+    var back = Math.abs(carSpeed) * (0.25 + Math.random() * 0.55) +
+      0.6 + Math.random() * 1.6;
+    var side = (Math.random() - 0.5) * 2.4;
+    sparkPos[i * 3] = scrapeX + rx * (Math.random() - 0.5) * 0.5;
+    sparkPos[i * 3 + 1] = scrapeY + 0.015;
+    sparkPos[i * 3 + 2] = scrapeZ + rz * (Math.random() - 0.5) * 0.5;
+    sparkVel[i * 3] = -fx * Math.sign(carSpeed || 1) * back + rx * side;
+    sparkVel[i * 3 + 1] = 0.4 + Math.random() * 2.1 * (0.4 + intensity);
+    sparkVel[i * 3 + 2] = -fz * Math.sign(carSpeed || 1) * back + rz * side;
+    sparkMaxLife[i] = 0.28 + Math.random() * 0.55;
+    sparkLife[i] = sparkMaxLife[i];
+  }
+  var scrapeNodes = null, scrapeAudioT = 0;
+  function ensureScrapeSound() {
+    if (scrapeNodes || volumeVal <= 0.01) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = sfxCtx || new AC();
+      sfxCtx = ctx;
+      if (ctx.state === "suspended") ctx.resume();
+      var len = ctx.sampleRate;
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      var noise = ctx.createBufferSource();
+      noise.buffer = buf; noise.loop = true;
+      var bp = ctx.createBiquadFilter();
+      bp.type = "bandpass"; bp.frequency.value = 2900; bp.Q.value = 1.1;
+      var hp = ctx.createBiquadFilter();
+      hp.type = "highpass"; hp.frequency.value = 5200;
+      var gain = ctx.createGain(); gain.gain.value = 0;
+      var hpGain = ctx.createGain(); hpGain.gain.value = 0.45;
+      noise.connect(bp); bp.connect(gain);
+      noise.connect(hp); hp.connect(hpGain); hpGain.connect(gain);
+      /* harmônicos ásperos do ferro: duas ondas desafinadas */
+      var osc1 = ctx.createOscillator(); osc1.type = "sawtooth";
+      osc1.frequency.value = 317;
+      var osc2 = ctx.createOscillator(); osc2.type = "square";
+      osc2.frequency.value = 523;
+      var obp = ctx.createBiquadFilter();
+      obp.type = "bandpass"; obp.frequency.value = 1750; obp.Q.value = 2.4;
+      var oGain = ctx.createGain(); oGain.gain.value = 0.16;
+      osc1.connect(obp); osc2.connect(obp);
+      obp.connect(oGain); oGain.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(); osc1.start(); osc2.start();
+      scrapeNodes = { ctx: ctx, noise: noise, bp: bp, gain: gain,
+        osc1: osc1, osc2: osc2 };
+    } catch (err) { scrapeNodes = null; }
+  }
+  function updateScrapeSound(intensity, dt) {
+    if (intensity > 0.02) ensureScrapeSound();
+    if (!scrapeNodes) return;
+    scrapeAudioT += dt;
+    var t = scrapeNodes.ctx.currentTime;
+    var target = volumeVal * 0.17 * intensity;
+    scrapeNodes.gain.gain.setTargetAtTime(target, t,
+      intensity > 0.02 ? 0.02 : 0.07);
+    if (intensity > 0.02 && scrapeAudioT > 0.05) {
+      scrapeAudioT = 0;
+      var sp = Math.abs(carSpeed);
+      scrapeNodes.bp.frequency.setTargetAtTime(
+        2300 + sp * 130 + Math.random() * 700, t, 0.03);
+      scrapeNodes.osc1.frequency.setTargetAtTime(
+        290 + sp * 16 + Math.random() * 46, t, 0.03);
+      scrapeNodes.osc2.frequency.setTargetAtTime(
+        480 + sp * 27 + Math.random() * 70, t, 0.03);
+    }
+    if (intensity <= 0.02) {
+      scrapeSilentT += dt;
+      if (scrapeSilentT > 0.45) {
+        try {
+          scrapeNodes.noise.stop();
+          scrapeNodes.osc1.stop(); scrapeNodes.osc2.stop();
+          scrapeNodes.gain.disconnect();
+        } catch (err) {}
+        scrapeNodes = null;
+        scrapeSilentT = 0;
+      }
+    } else scrapeSilentT = 0;
+  }
+  function stepScrape(dt) {
+    var pen = scrapeProbe();
+    var speed = Math.abs(carSpeed);
+    var raw = 0;
+    if (pen > 0.004 && speed > 0.8) {
+      raw = clampNum(pen / 0.07, 0, 1) *
+        clampNum(speed / 9, 0.18, 1);
+    }
+    var tau = raw > scrapeLevel ? 0.03 : 0.10;
+    scrapeLevel += (raw - scrapeLevel) * (1 - Math.exp(-dt / tau));
+    if (scrapeLevel < 0.003 && raw === 0) scrapeLevel = 0;
+    if (raw > 0) {
+      /* arrasto do ferro no asfalto: perde velocidade sem travar */
+      var drag = (1.1 + 3.6 * raw) * dt;
+      carSpeed -= Math.sign(carSpeed) *
+        Math.min(Math.abs(carSpeed), drag);
+      shakeHit = Math.min(1, Math.max(shakeHit, raw * 0.35));
+      var rate = (qualityMode === "perf" ? 240 : 380) * raw;
+      scrapeSpawnAcc += rate * dt;
+      while (scrapeSpawnAcc >= 1) {
+        scrapeSpawnAcc -= 1;
+        spawnSpark(raw);
+      }
+      sparkLight.position.set(scrapeX, scrapeY + 0.16, scrapeZ);
+      sparkLight.intensity = 7 * raw * (0.75 + Math.random() * 0.5);
+      sparkLight.visible = true;
+    } else {
+      sparkLight.visible = false;
+      sparkLight.intensity = 0;
+    }
+    updateScrapeSound(raw, dt);
+  }
+  function updateSparks(dt) {
+    if (!sparks.visible && scrapeLevel <= 0) return;
+    var alive = 0;
+    for (var i = 0; i < SPARK_MAX; i++) {
+      if (sparkLife[i] <= 0) {
+        sparkCol[i * 3] = sparkCol[i * 3 + 1] = sparkCol[i * 3 + 2] = 0;
+        continue;
+      }
+      sparkLife[i] -= dt;
+      if (sparkLife[i] <= 0) {
+        sparkPos[i * 3 + 1] = -10;
+        sparkCol[i * 3] = sparkCol[i * 3 + 1] = sparkCol[i * 3 + 2] = 0;
+        continue;
+      }
+      alive++;
+      sparkVel[i * 3 + 1] -= 9.8 * dt;
+      sparkPos[i * 3] += sparkVel[i * 3] * dt;
+      sparkPos[i * 3 + 1] += sparkVel[i * 3 + 1] * dt;
+      sparkPos[i * 3 + 2] += sparkVel[i * 3 + 2] * dt;
+      var groundY = roadHeightAt(sparkPos[i * 3], sparkPos[i * 3 + 2]);
+      if (sparkPos[i * 3 + 1] < groundY + 0.008 &&
+          sparkVel[i * 3 + 1] < 0) {
+        sparkPos[i * 3 + 1] = groundY + 0.008;
+        sparkVel[i * 3 + 1] *= -0.36;      // ricochete curto
+        sparkVel[i * 3] *= 0.68;
+        sparkVel[i * 3 + 2] *= 0.68;
+        sparkLife[i] *= 0.72;
+      }
+      var f = sparkLife[i] / sparkMaxLife[i];   // 1 nova -> 0 apagando
+      sparkCol[i * 3] = 1.6 * f + 0.25;
+      sparkCol[i * 3 + 1] = 0.85 * f * f;
+      sparkCol[i * 3 + 2] = 0.28 * f * f * f;
+    }
+    sparksAlive = alive;
+    sparks.visible = alive > 0;
+    sparkGeo.attributes.position.needsUpdate = true;
+    sparkGeo.attributes.color.needsUpdate = true;
+  }
+
   function stepTerrain(dt) {
     if (dt <= 0) return;
     var heights = [], i, wp, p;
@@ -5872,6 +6088,7 @@
       terrainPitch = 0; terrainPitchV = 0;
       terrainRoll = 0; terrainRollV = 0;
     }
+    stepScrape(dt);
   }
 
   var camPosSm = new THREE.Vector3(6, 3, 7);
@@ -6823,6 +7040,9 @@
       return { kind: m.kind, area: m.area,
         center: m.center.toArray() }; }); },
     get mirrorShakeAmp() { return mirrorShakeAmp; },
+    get scrape() { return { level: scrapeLevel, pen: scrapePen,
+      sparksAlive: sparksAlive,
+      contact: [scrapeX, scrapeY, scrapeZ] }; },
     get centerMirrorMatType() { return centerMirrorMat.type; },
     get terrain() { return { y: terrainY, pitchDeg: terrainPitch * 180 / Math.PI,
       rollDeg: terrainRoll * 180 / Math.PI, impact: terrainImpact,
@@ -7036,6 +7256,7 @@
       if (typeof updateLed === "function") updateLed(dt);
       if (typeof updateMirrorShake === "function")
         updateMirrorShake(nowSec);
+      if (typeof updateSparks === "function") updateSparks(dt);
       var shakeActive = shakeAmpNow > 0.004;
       var shakeJustStopped = prevShakeActive && !shakeActive;
       prevShakeActive = shakeActive;
@@ -7101,12 +7322,14 @@
       var suspYeff = suspY < 0 ? suspY * downScale : suspY;
       var suspPitchEff = suspPitch > 0 ? suspPitch * downScale : suspPitch;
       carBody.position.y = suspensionHeight + suspYeff + terrainY +
-        bodyVib * 0.005 * Math.sin(nowSec * 91) * downScale;
+        bodyVib * 0.005 * Math.sin(nowSec * 91) * downScale +
+        scrapeLevel * 0.0022 * Math.sin(nowSec * 173);
       carBody.rotation.x = airPitch + suspPitchEff + airVel * 0.012 +
         drivePitch + terrainPitch +
         bodyVib * 0.0016 * Math.sin(nowSec * 83 + 1.3);
       carBody.rotation.z = driveRoll + terrainRoll +
-        bodyVib * 0.0018 * Math.sin(nowSec * 77 + 0.6);
+        bodyVib * 0.0018 * Math.sin(nowSec * 77 + 0.6) +
+        scrapeLevel * 0.0026 * Math.sin(nowSec * 149 + 0.9);
       /* cambagem acompanha a altura de cada eixo (e o afundamento da
          pancada): frente socada entorta p/ dentro e não atravessa o
          para-lama; subiu, volta ao normal */
@@ -7146,7 +7369,8 @@
         lagDelta > 0.0004 || tremorAmp > 0 ||
         blurEnv > 0.004 || shakeAmpNow > 0.004 ||
         Math.abs(v) > 0.001 || auto || musicPlaying || dragging ||
-        layoutDelta > 0.002 ||
+        layoutDelta > 0.002 || scrapeLevel > 0.01 ||
+        sparksAlive > 0 ||
         Math.abs(suspY) > 0.0003 || Math.abs(suspV) > 0.0008 ||
         Math.abs(suspPitch) > 0.0002 ||
         airMoving || openingsMoving || lonaMoving || gameMoving ||

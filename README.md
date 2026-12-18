@@ -18,7 +18,7 @@ Jogue em https://castro7-7.github.io/SaveiroSound/
 - Interior do próprio modelo 3D: painel, bancos, console e volante originais do GLB, com o volante girando junto do esterço e as mãos nele
 - Retrovisores laterais e central do modelo com reflexo real da cena — no central dá pra ver o paredão tremendo na caçamba, e o espelho treme junto com o grave
 - Câmbio automático D/N/R: as marchas trocam sozinhas, entrada só com a porta aberta
-- Rua reta de teste com lombadas e buracos: a carroceria balança na suspensão (socada bate seco, alta passa macia) e o som/lona reagem junto
+- Rua reta de teste com lombadas e buracos: a carroceria balança na suspensão (socada bate seco, alta passa macia) e o som/lona reagem junto — socada na lombada raspa o assoalho, com faísca e barulho de ferro no asfalto
 
 ## Como rodar
 
