@@ -5390,6 +5390,7 @@
   var camYaw = -2.42, camPitch = 0.24;
   var playCamDist = 4.4, driveCamDist = 7.8;
   var camSnap = true, nearDoor = false, nearDoorSide = "doorL", lastShadowFocus = { x: 99, z: 99 };
+  var camFrameDt = 0.016, lastCamDragAt = -10000;
   var joyVec = { x: 0, y: 0 };
   var keysDown = {};
   var runHeld = false;
@@ -5767,8 +5768,8 @@
       var tc = charBone(sideName + "HandThumb" + (t + 1));
       if (!tb || !tc) continue;
       if (gripDirWorld && radialWorld) {
-        _chDir.copy(gripDirWorld).multiplyScalar(0.72)
-          .addScaledVector(radialWorld, -0.28);
+        _chDir.copy(gripDirWorld).multiplyScalar(-0.72)
+          .addScaledVector(radialWorld, -0.38);
         aimBoneWorldDir(tb, tc, _chDir);
       } else {
         _chDir.set(0, -0.8, 0.35);
@@ -5965,7 +5966,7 @@
     charHeadHidden = camMode === "fp" && gameMode === "play";
     if (driving) {
       if (charRoot.parent !== carBody) carBody.add(charRoot);
-      charRoot.position.set(steeringCenter.x, 0, -0.12);
+      charRoot.position.set(steeringCenter.x, 0, -0.26);
       charRoot.rotation.set(0, Math.PI, 0);  // frente do modelo p/ -Z
     } else {
       if (charRoot.parent !== scene) scene.add(charRoot);
@@ -6029,6 +6030,7 @@
     }
     driving = true;
     charSeatBlend = 0;
+    if (typeof charSeatFrozen !== "undefined") charSeatFrozen = false;
     charExitBlend = -1;
     var fromLocal = carLocal(charX, charZ);
     charSeatFromX = clampNum(fromLocal.x, -1.15, 1.15);
@@ -6069,7 +6071,7 @@
     /* desce animado: banco -> porta aberta -> chão */
     charExitBlend = 0;
     charSeatFromX = -1.08;
-    charSeatFromZ = -0.12;
+    charSeatFromZ = -0.26;
     if (typeof setSelector === "function") setSelector("N");
     carSpeed = 0;
     return true;
@@ -6078,11 +6080,12 @@
     charExitBlend = -1;
     driving = false;
     charSeatBlend = 0;
+    if (typeof charSeatFrozen !== "undefined") charSeatFrozen = false;
     charMoveBlend = 0;
     charPoseSpeed = 0;
     stopEngineSound();
     carSpeed = 0;
-    var p = carWorld(-1.35, -0.12);
+    var p = carWorld(-1.35, -0.26);
     var c = collideCircle(p.x, p.z, 0.32);
     charX = c.x; charZ = c.z;
     charVX = 0; charVZ = 0;
@@ -6625,6 +6628,8 @@
   var camPosSm = new THREE.Vector3(6, 3, 7);
   var camLookSm = new THREE.Vector3(0, 1, 0);
   var _camPos = new THREE.Vector3(), _camLook = new THREE.Vector3();
+  var _camPrevPos = new THREE.Vector3(), _camPrevLook = new THREE.Vector3();
+  var _camPrevValid = false;
   function gamePlaceCamera() {
     var fx = Math.sin(camYaw), fz = Math.cos(camYaw);
     var wantNear = (gameMode === "play" && camMode === "fp") ? 0.04 : 0.1;
@@ -6638,8 +6643,8 @@
          olho um pouco à frente e acima, fora do tronco/coxas —
          antes a câmera nascia dentro do corpo e a massa branca
          tampava metade da tela */
-      var seat = carWorldInto(steeringCenter.x, -0.21, _cw);
-      pos.set(seat.x, 1.20 + suspensionHeight + terrainY +
+      var seat = carWorldInto(steeringCenter.x, -0.36, _cw);
+      pos.set(seat.x, 1.22 + suspensionHeight + terrainY +
         terrainContactY, seat.z);
       var lookYaw = carYaw + Math.PI + steerAngle * 0.35 +
         (camYaw - (carYaw + Math.PI)) * 0.0;
@@ -6659,6 +6664,7 @@
       camera.position.copy(pos);
       camera.lookAt(look);
       camPosSm.copy(pos); camLookSm.copy(look);
+      _camPrevValid = false;
       return;
     }
     if (!driving && camMode === "fp") {
@@ -6673,39 +6679,73 @@
       camera.position.copy(pos);
       camera.lookAt(look);
       camPosSm.copy(pos); camLookSm.copy(look);
+      _camPrevValid = false;
       return;
     }
-    /* terceira pessoa: atrás do boneco ou da Saveiro */
+    /* terceira pessoa: atrás do boneco ou da Saveiro.
+       Dirigindo, a câmera VOLTA sozinha p/ trás do carro: antes o
+       camYaw ficava fixo no mundo depois de arrastar p/ olhar, e a
+       44 km/h o carro saía do quadro de lado. O arrasto do jogador
+       manda enquanto ele está olhando (e por ~0,9 s depois); soltou
+       e o carro está andando, ela realinha suave atrás dele — de ré
+       também, sem virar de cabeça p/ baixo. */
+    if (driving && Math.abs(carSpeed) > 0.8 &&
+        performance.now() - lastCamDragAt > 900) {
+      var alignRate = 3.5 + Math.min(5.0, Math.abs(carSpeed) * 0.30);
+      camYaw = angLerp(camYaw, carYaw + Math.PI,
+        1 - Math.exp(-camFrameDt * alignRate));
+      camPitch += (0.26 - camPitch) *
+        (1 - Math.exp(-camFrameDt * 1.6));
+      fx = Math.sin(camYaw); fz = Math.cos(camYaw);
+    }
     var tx = driving ? carX : charX;
     var tz = driving ? carZ : charZ;
     var ty = driving ? 1.0 + terrainY : 1.32;
-    var dist = driving ? driveCamDist : playCamDist;
+    /* afasta um fio com a velocidade: carro inteiro + rua à frente */
+    var dist = driving
+      ? driveCamDist + Math.min(1.7, Math.abs(carSpeed) * 0.055)
+      : playCamDist;
     var horiz = Math.cos(camPitch) * dist;
     pos.set(tx - fx * horiz,
       ty + Math.sin(camPitch) * dist * 0.62 + 0.25,
       tz - fz * horiz);
     pos.y = Math.max(0.38, pos.y);
-    pos.x = clampNum(pos.x, -13, 13);
-    pos.z = clampNum(pos.z, STREET.zMin - 4, STREET.zMax + 4);
+    pos.x = clampNum(pos.x, -16, 16);
+    pos.z = clampNum(pos.z, STREET.zMin - 10, STREET.zMax + 10);
     if (!driving) {
       var cc = collideCar(pos.x, pos.z, 0.22);
       pos.x = cc.x; pos.z = cc.z;
     }
-    look.set(tx + fx * 0.6, ty + 0.08, tz + fz * 0.6);
-    if (camSnap) {
+    look.set(tx + fx * (driving ? 1.25 : 0.6), ty + 0.08,
+      tz + fz * (driving ? 1.25 : 0.6));
+    if (camSnap || !_camPrevValid ||
+        pos.distanceTo(_camPrevPos) > 3.5) {
       camPosSm.copy(pos); camLookSm.copy(look);
       camSnap = false;
     } else {
-      var k = 1 - Math.exp(-0.016 * 8);
+      /* feedforward: a câmera suavizada anda JUNTO com o alvo
+         (translação exata do quadro) e só suaviza o desvio. Sem
+         isso o lerp puro atrasava v/8 metros — em velocidade o
+         carro fugia do enquadramento e parecia tremer na tela. */
+      camPosSm.x += pos.x - _camPrevPos.x;
+      camPosSm.y += pos.y - _camPrevPos.y;
+      camPosSm.z += pos.z - _camPrevPos.z;
+      camLookSm.x += look.x - _camPrevLook.x;
+      camLookSm.y += look.y - _camPrevLook.y;
+      camLookSm.z += look.z - _camPrevLook.z;
+      var k = 1 - Math.exp(-camFrameDt * (driving ? 10 : 8));
       camPosSm.lerp(pos, k);
       camLookSm.lerp(look, k);
       camPosSm.y = Math.max(0.35, camPosSm.y);
     }
+    _camPrevPos.copy(pos); _camPrevLook.copy(look);
+    _camPrevValid = true;
     camera.position.copy(camPosSm);
     camera.lookAt(camLookSm);
   }
 
   function stepGame(dt, now) {
+    camFrameDt = clampNum(dt || 0.016, 0.001, 0.08);
     var moving = false;
     if (charSpeed > 0.05 || Math.abs(carSpeed) > 0.02 ||
         Math.hypot(joyVec.x, joyVec.y) > 0.02 || driveBtn.gas ||
@@ -6795,6 +6835,7 @@
     lastRenderedX = null;
     var ids = Object.keys(gamePointers);
     if (ids.length >= 2 && p.role === "cam") {
+      lastCamDragAt = performance.now();
       var pts = ids.map(function (id) { return gamePointers[id]; })
         .filter(function (q) { return q.role === "cam"; });
       if (pts.length >= 2) {
@@ -6824,6 +6865,7 @@
     } else if (p.role === "pedal") {
       updateHiddenPedal(e.clientY);
     } else {
+      lastCamDragAt = performance.now();
       camYaw -= dx * 0.0052;
       /* vertical = olhar, igual em todos os modos: arrastar p/ cima
          (dy < 0) olha p/ cima — na 1ª pessoa a vista levanta; na 3ª
@@ -7227,6 +7269,12 @@
   }
   var _seatHand = { Left: new THREE.Vector3(),
                     Right: new THREE.Vector3() };
+  /* sentado de verdade = parte da carroceria: a pose do corpo é
+     calculada UMA vez ao assentar e congelada; daí em diante só os
+     braços recalculam quando o esterço muda. Recalcular a pose
+     inteira a cada quadro (reset + IK em coordenadas de mundo com
+     a carroceria vibrando) fazia o boneco tremer dentro do carro. */
+  var charSeatFrozen = false, charSeatFrozenSteer = 999;
   var _ikFront = new THREE.Vector3();
   function solveArmIK(sideName, sideSign, reach, fromWorld) {
     var shoulder = charBone(sideName + "Arm");
@@ -7240,8 +7288,8 @@
     /* pulso um pouco p/ o motorista do aro; a palma/dedos fecham
        sobre o aro, sem atravessar nem descolar ao girar */
     _ikTarget.copy(_ikGripW)
-      .addScaledVector(_ikAxisW, 0.055)
-      .addScaledVector(_ikRadialW, -0.004);
+      .addScaledVector(_ikAxisW, 0.082)
+      .addScaledVector(_ikRadialW, 0.018);
     if (reach != null && reach < 1 && fromWorld) {
       _ikTarget.lerpVectors(fromWorld, _ikTarget, reach);
     }
@@ -7254,7 +7302,7 @@
     _ikAxis.normalize();
     _ikTarget.copy(_ikSh).addScaledVector(_ikAxis, d);
     _ikPole.copy(frame.grip);
-    _ikPole.x += sideSign * 0.18; _ikPole.y -= 0.46; _ikPole.z += 0.30;
+    _ikPole.x += sideSign * 0.02; _ikPole.y -= 0.46; _ikPole.z += 0.30;
     carToWorldPointInto(_ikPole, _ikPole);
     var a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
     var h = Math.sqrt(Math.max(0.0001, l1 * l1 - a * a));
@@ -7281,6 +7329,13 @@
     aimBoneBasisWorld(wrist, _ikDir, _ikAxisW);
     poseCharFingers(sideName, 1, _ikAxisW, _ikRadialW);
   }
+  function solveSeatedArms(reach) {
+    scene.updateMatrixWorld(true);
+    boneWorldPos(charBone("LeftHand"), _seatHand.Left);
+    boneWorldPos(charBone("RightHand"), _seatHand.Right);
+    solveArmIK("Left", -1, reach, _seatHand.Left);
+    solveArmIK("Right", 1, reach, _seatHand.Right);
+  }
   function poseSeatedCharacter(dt) {
     if (!charReady) return;
     /* entrar: porta -> banco em ~0,7 s; sair: o caminho inverso,
@@ -7298,15 +7353,33 @@
       if (charSeatBlend > 0.999) charSeatBlend = 1;
     }
     var b = charSeatBlend;
+    if (b >= 1 && charExitBlend < 0 && charSeatFrozen) {
+      /* corpo congelado em relação à cabine (acompanha suspensão,
+         lombada e grave junto com a carroceria, sem vibração
+         própria): só os braços se mexem, e só se o esterço mudou */
+      if (Math.abs(steerAngle - charSeatFrozenSteer) > 0.0004) {
+        solveSeatedArms(1);
+        charSeatFrozenSteer = steerAngle;
+      }
+      applyCharHeadVisibility();
+      return;
+    }
     var e = b * b * (3 - 2 * b);          // smoothstep
+    /* banco medido no GLB (local da carroceria): almofada topo
+       y~0,58 em z -0,55..-0,30, encosto subindo de z~-0,10, pedais
+       y 0,39..0,47 em z -1,12..-1,00, assoalho y~0,24. Sentado com
+       a raiz em z=-0,26 o quadril fica sobre a almofada e as
+       pernas (0,80 m) alcançam os pedais com joelho dobrado —
+       em z=-0,12 o pé esquerdo caía a y=0,20, abaixo do assoalho,
+       vazando o chinelo por baixo da soleira. */
     charRoot.position.set(
       charSeatFromX + (steeringCenter.x - charSeatFromX) * e,
-      0, charSeatFromZ + (-0.12 - charSeatFromZ) * e);
+      0, charSeatFromZ + (-0.26 - charSeatFromZ) * e);
     resetCharPose();
-    var hipY = (charStandHipY - 0.008) * (1 - e) + 0.63 * e;
+    var hipY = (charStandHipY - 0.008) * (1 - e) + 0.645 * e;
     poseCharHips(hipY, 0, -0.01 * e, 0, 0,
-      0.015 * (1 - e) - 0.07 * e);
-    poseCharTorso(0.015 * (1 - e) + 0.040 * e, 0, 0, 0);
+      0.015 * (1 - e) - 0.10 * e);
+    poseCharTorso(0.015 * (1 - e) + 0.020 * e, 0, 0, 0);
     [["Left", 1], ["Right", -1]].forEach(function (cfg) {
       var side = cfg[0], sign = cfg[1];
       _chDir.set(sign * 1, -0.10, 0);
@@ -7321,24 +7394,28 @@
       aimBoneBasis(charBone(side + "ForeArm"), _chDir, _chDir2);
       _chDir.set(sign * 0.02, -1, 0.26);
       aimBoneBasis(charBone(side + "Hand"), _chDir, _chDir2);
-      /* pés: esquerdo no descanso, direito no pedal; joelhos
-         dobrados naturais, coxas apoiadas no assento */
-      var ankleY = side === "Right" ? 0.34 : 0.20;
-      var ankleZ = side === "Right" ? 0.70 : 0.58;
+      /* pés dentro da cabine: esquerdo no descanso e direito no
+         pedal (tornozelo y 0,36/0,43, z do carro -0,92/-0,94),
+         joelhos dobrados naturais, coxas sobre a almofada e
+         nenhum pé abaixo do assoalho (y~0,24) */
+      var ankleY = side === "Right" ? 0.43 : 0.36;
+      var ankleZ = side === "Right" ? 0.68 : 0.66;
       _footTarget.set(
-        sign * (0.105 + 0.030 * e),
+        sign * (0.105 + 0.035 * e),
         0.098 + (ankleY - 0.098) * e,
         0.01 + ankleZ * e);
-      poseLegIK(side, sign, _footTarget, -0.72 + 0.17 * e);
+      poseLegIK(side, sign, _footTarget, -0.72 + 0.57 * e);
     });
-    scene.updateMatrixWorld(true);
-    boneWorldPos(charBone("LeftHand"), _seatHand.Left);
-    boneWorldPos(charBone("RightHand"), _seatHand.Right);
     var reach = clampNum((e - 0.30) / 0.70, 0, 1);
     reach = reach * reach * (3 - 2 * reach);
-    solveArmIK("Left", -1, reach, _seatHand.Left);
-    solveArmIK("Right", 1, reach, _seatHand.Right);
+    solveSeatedArms(reach);
     applyCharHeadVisibility();
+    if (b >= 1 && charExitBlend < 0) {
+      charSeatFrozen = true;
+      charSeatFrozenSteer = steerAngle;
+    } else {
+      charSeatFrozen = false;
+    }
   }
   function poseDriverArms(dt) { poseSeatedCharacter(dt); }
   function updateCockpit(dt, throttle) {
