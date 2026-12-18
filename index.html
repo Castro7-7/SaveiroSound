@@ -1566,14 +1566,15 @@
   var mirrorMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
     metalness: 1, roughness: 0.03, envMapIntensity: 1.7,
     side: THREE.DoubleSide });
-  /* o central tem material/captura próprios: a cube camera dentro da
-     cabine só enxergava o interior escuro atrás (bancos/forro/som
-     tampam a rua), então ele parecia sem reflexo; a captura dele
-     esconde o carro e reflete a rua atrás, como espelho de verdade */
-  var centerMirrorMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
-    metalness: 1, roughness: 0.0, envMapIntensity: 2.3,
+  /* o central tem material/captura próprios. Material básico (sem
+     luz direta): com MeshStandardMaterial roughness 0 + intensidade
+     2,3, o brilho especular das luzes da cena estourava o vidro
+     plano inteiro em branco — era o retângulo branco na foto do
+     celular. Básico mostra só o reflexo capturado, sem estouro. */
+  var centerMirrorMat = new THREE.MeshBasicMaterial({ color: 0xd7e2ee,
     side: THREE.DoubleSide, polygonOffset: true,
     polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  var carModel = null;   // GLB (p/ esconder só ele na captura central)
   function splitMirrorGlass(model) {
     scene.updateMatrixWorld(true);
     var invBody = new THREE.Matrix4().copy(carBody.matrixWorld).invert();
@@ -1643,7 +1644,10 @@
       mesh.parent.add(glass);
       mirrorMeshes.push({ mesh: glass, kind: kind, area: areaSum,
         center: areaSum ? ctrSum.multiplyScalar(1 / areaSum)
-          : new THREE.Vector3() });
+          : new THREE.Vector3(),
+        basePos: glass.position.clone(),
+        baseQuat: glass.quaternion.clone(),
+        phase: kind === "center" ? 0 : kind === "left" ? 2.1 : 4.2 });
     });
   }
   function separateSteeringWheel(model) {
@@ -2455,6 +2459,7 @@
     model.scale.setScalar(100);        // o modelo vem em centésimos de metro
     model.rotation.y = Math.PI;        // frente p/ -Z, traseira p/ +Z
     carBody.add(model);
+    carModel = model;
     carBody.position.y = suspensionHeight;
     scene.updateMatrixWorld(true);
     var box = new THREE.Box3().setFromObject(model);
@@ -4349,11 +4354,10 @@
     }
     if (!dragging) return;
     camAzT -= (e.clientX - lastPX) * 0.0055;
-    /* vertical segue o dedo: arrastar p/ cima sobe a câmera (polar
-       diminui), p/ baixo desce — antes era o contrário e parecia
-       invertido no celular */
+    /* mesmo sentido do jogo: arrastar p/ cima olha p/ cima (a câmera
+       desce, polar aumenta); p/ baixo olha p/ baixo (câmera sobe) */
     camPolT = Math.max(0.32, Math.min(1.46,
-      camPolT + (e.clientY - lastPY) * 0.0042));
+      camPolT - (e.clientY - lastPY) * 0.0042));
     lastPX = e.clientX; lastPY = e.clientY;
   });
   function handleTap(clientX, clientY) {
@@ -6057,12 +6061,12 @@
       updateHiddenPedal(e.clientY);
     } else {
       camYaw -= dx * 0.0052;
-      /* vertical segue o dedo em todos os modos: na 1ª pessoa
-         arrastar p/ cima levanta a vista com o dedo (pitch cai, a
-         cena acompanha o arrasto); na 3ª, arrastar p/ cima sobe a
-         câmera. Antes a 1ª pessoa ia contra o dedo (invertida). */
-      camPitch = clampNum(camPitch +
-        (camMode === "fp" ? dy : -dy) * 0.0042, -0.55, 1.15);
+      /* vertical = olhar, igual em todos os modos: arrastar p/ cima
+         (dy < 0) olha p/ cima — na 1ª pessoa a vista levanta; na 3ª
+         a câmera desce atrás do boneco/carro e a vista levanta junto.
+         Antes a 3ª fazia o contrário (câmera subia, vista descia) e
+         parecia invertida. */
+      camPitch = clampNum(camPitch + dy * 0.0042, -0.55, 1.15);
     }
   }
   function gamePointerUp(e) {
@@ -6435,11 +6439,11 @@
       driverArms.add(m);
       return m;
     }
-    armSegs.upperL = limb(0.050, hoodieM);
-    armSegs.foreL = limb(0.048, hoodieM);
-    armSegs.upperR = limb(0.050, hoodieM);
-    armSegs.foreR = limb(0.048, hoodieM);
-    handL = new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 12), skinM);
+    armSegs.upperL = limb(0.042, hoodieM);
+    armSegs.foreL = limb(0.040, hoodieM);
+    armSegs.upperR = limb(0.042, hoodieM);
+    armSegs.foreR = limb(0.040, hoodieM);
+    handL = new THREE.Mesh(new THREE.SphereGeometry(0.046, 16, 12), skinM);
     handL.scale.set(0.9, 1.15, 0.9);
     driverArms.add(handL);
     handR = handL.clone();
@@ -6470,16 +6474,16 @@
   function poseDriverArms() {
     if (!driverArms.visible) return;
     var cx = steeringCenter.x;
-    /* ombros bem mais baixos e um pouco atrás do olho (z +0,07):
-       antes em y 1,09 colados na câmera, tampavam a vista dos
-       lados; agora os braços entram por baixo, mãos no volante */
-    var shoulderL = new THREE.Vector3(cx - 0.27, 0.92, 0.07);
-    var shoulderR = new THREE.Vector3(cx + 0.27, 0.92, 0.07);
+    /* ombros baixos, estreitos e atrás do olho (y 0,86, z +0,10):
+       os braços entram por baixo no quadro sem tampar os lados,
+       mãos continuam no aro do volante original */
+    var shoulderL = new THREE.Vector3(cx - 0.24, 0.86, 0.10);
+    var shoulderR = new THREE.Vector3(cx + 0.24, 0.86, 0.10);
     var gripL = wheelGrip(-1), gripR = wheelGrip(1);
     function arm(upper, fore, shoulder, hand, outSign) {
       var elbow = shoulder.clone().add(hand).multiplyScalar(0.5);
-      elbow.x += outSign * 0.10;
-      elbow.y -= 0.20;
+      elbow.x += outSign * 0.07;
+      elbow.y -= 0.16;
       elbow.z += 0.04;
       setLimb(upper, shoulder, elbow);
       setLimb(fore, elbow, hand);
@@ -6546,27 +6550,90 @@
     hidden.forEach(function (m) { m.visible = true; });
     driverArms.visible = armsWas;
     charRoot.visible = charWas;
-    /* central: captura própria na posição do espelho, com o carro
-       escondido — senão bancos/forro/som tampam a rua atrás e ele
-       reflete só o interior escuro. Metade da frequência dos
-       laterais p/ não pesar no Desempenho. */
+    /* central: captura própria p/ enxergar o paredão tremendo lá
+       atrás. Esconde SÓ o GLB (cabine/vidro traseiro tampavam a
+       caçamba) e mantém caixa, subs, lona e rodas na captura — é o
+       que o retrovisor de uma Saveiro com som mostra, com a rua
+       atrás. O ponto de captura fica deslocado p/ esquerda/baixo
+       (como espelho regulado p/ o motorista): o raio refletido do
+       olho do motorista no vidro aponta p/ trás-direita-cima, e
+       desse ponto os subs caem nessa direção do cubo. Com grave
+       tocando, atualiza no mesmo ritmo dos laterais p/ a tremida
+       dos cones aparecer no espelho; parado, metade da frequência. */
     var center = null;
     mirrorMeshes.forEach(function (m) {
       if (m.kind === "center") center = m;
     });
-    if (center && centerMirrorCam && mirrorFrame % (every * 2) === 0) {
-      /* centro real do vidro (a origem da malha é a do nó pai) */
-      var cc = carWorld(center.center.x, center.center.z);
+    var bassActive = driveLevel > 0.03 || shakeHit > 0.03 ||
+      tremorAmp > 0.03;
+    if (center && centerMirrorCam &&
+        (bassActive || mirrorFrame % (every * 2) === 0)) {
+      var cc = carWorld(-0.42, 0.35);
       centerMirrorCam.position.set(cc.x,
-        center.center.y + suspensionHeight + terrainY, cc.z);
-      var carWas = carRoot.visible;
-      carRoot.visible = false;
+        0.82 + suspensionHeight + terrainY, cc.z);
+      var hiddenC = [];
+      [carModel, steeringPivot, driverArms].forEach(function (o) {
+        if (o && o.visible) { o.visible = false; hiddenC.push(o); }
+      });
+      mirrorMeshes.forEach(function (m) {
+        if (m.mesh.visible) { m.mesh.visible = false; hiddenC.push(m.mesh); }
+      });
       charRoot.visible = false;
       centerMirrorCam.update(renderer, scene);
-      carRoot.visible = carWas;
+      hiddenC.forEach(function (o) { o.visible = true; });
       charRoot.visible = charWas;
     }
     renderer.shadowMap.needsUpdate = true;
+  }
+  /* retrovisor treme com o grave, como carro com som forte: tremida
+     pequena e rápida proporcional à pancada/grave contínuo (o mesmo
+     envelope que sacode os subs), laterais de leve, parado sem
+     música. Desloca/gira o vidro poucos mm/milirradianos em volta
+     da posição original, sem descolar do suporte. */
+  var mirrorShakeWas = false, mirrorShakeAmp = 0;
+  var _mq = new THREE.Quaternion(), _mqInv = new THREE.Quaternion(),
+      _mqShake = new THREE.Quaternion(), _mqLocal = new THREE.Quaternion(),
+      _me = new THREE.Euler(), _ms = new THREE.Vector3(),
+      _moff = new THREE.Vector3();
+  function updateMirrorShake(nowSec) {
+    if (!mirrorMeshes.length) return;
+    mirrorShakeAmp = Math.min(1, shakeHit * 0.95 +
+      tremorAmp * Math.min(1, driveLevel) * 0.75) * blurShake;
+    if (mirrorShakeAmp < 0.004) {
+      if (mirrorShakeWas) {
+        mirrorMeshes.forEach(function (m) {
+          m.mesh.position.copy(m.basePos);
+          m.mesh.quaternion.copy(m.baseQuat);
+        });
+        mirrorShakeWas = false;
+      }
+      mirrorShakeAmp = 0;
+      return;
+    }
+    mirrorShakeWas = true;
+    var c = Math.cos(carYaw), sn = Math.sin(carYaw);
+    mirrorMeshes.forEach(function (m) {
+      var parent = m.mesh.parent;
+      if (!parent || !m.basePos) return;
+      var k = (m.kind === "center" ? 1 : 0.45) * mirrorShakeAmp;
+      var ox = Math.sin(nowSec * 197 + m.phase) * 0.0016 * k;
+      var oy = Math.sin(nowSec * 223 + m.phase * 1.7) * 0.0012 * k;
+      var oz = Math.sin(nowSec * 181 + m.phase * 2.3) * 0.0008 * k;
+      /* deslocamento no eixo do carro -> mundo -> espaço do pai */
+      _moff.set(ox * c + oz * sn, oy, -ox * sn + oz * c);
+      parent.getWorldQuaternion(_mq);
+      parent.getWorldScale(_ms);
+      _mqInv.copy(_mq).invert();
+      _moff.applyQuaternion(_mqInv);
+      _moff.x /= (_ms.x || 1); _moff.y /= (_ms.y || 1);
+      _moff.z /= (_ms.z || 1);
+      m.mesh.position.copy(m.basePos).add(_moff);
+      _mqShake.setFromEuler(_me.set(
+        Math.sin(nowSec * 223 + m.phase) * 0.006 * k,
+        Math.sin(nowSec * 181 + m.phase * 1.3) * 0.005 * k, 0));
+      _mqLocal.copy(_mqInv).multiply(_mqShake).multiply(_mq);
+      m.mesh.quaternion.copy(_mqLocal).multiply(m.baseQuat);
+    });
   }
 
   gameReady = true;
@@ -6755,6 +6822,8 @@
     get mirrors() { return mirrorMeshes.map(function (m) {
       return { kind: m.kind, area: m.area,
         center: m.center.toArray() }; }); },
+    get mirrorShakeAmp() { return mirrorShakeAmp; },
+    get centerMirrorMatType() { return centerMirrorMat.type; },
     get terrain() { return { y: terrainY, pitchDeg: terrainPitch * 180 / Math.PI,
       rollDeg: terrainRoll * 180 / Math.PI, impact: terrainImpact,
       wheelGround: wheelPivots.map(function (w) { return w.groundY || 0; }) }; },
@@ -6965,6 +7034,8 @@
       shakeAmpNow = blurShake *
         Math.min(1, shakeHit * 0.95 + sustainedShake);
       if (typeof updateLed === "function") updateLed(dt);
+      if (typeof updateMirrorShake === "function")
+        updateMirrorShake(nowSec);
       var shakeActive = shakeAmpNow > 0.004;
       var shakeJustStopped = prevShakeActive && !shakeActive;
       prevShakeActive = shakeActive;

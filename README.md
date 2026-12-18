@@ -16,7 +16,7 @@ Jogue em https://castro7-7.github.io/SaveiroSound/
 - Controles de moleza, secura da pancada, amplificação do grave, desfoque e qualidade gráfica
 - Jogo: boneco andando em volta, 1ª/3ª pessoa e modo Livre, tela deitada (Deitar) e UI que some no olho
 - Interior do próprio modelo 3D: painel, bancos, console e volante originais do GLB, com o volante girando junto do esterço e as mãos nele
-- Retrovisores laterais e central do modelo com reflexo real da cena
+- Retrovisores laterais e central do modelo com reflexo real da cena — no central dá pra ver o paredão tremendo na caçamba, e o espelho treme junto com o grave
 - Câmbio automático D/N/R: as marchas trocam sozinhas, entrada só com a porta aberta
 - Rua reta de teste com lombadas e buracos: a carroceria balança na suspensão (socada bate seco, alta passa macia) e o som/lona reagem junto
 
