@@ -14,7 +14,8 @@ Jogue em https://castro7-7.github.io/SaveiroSound/
 - Lona marítima que treme com as batidas
 - LED na caixa de som (liga/desliga e cor no Editar), brilhando com o grave
 - Controles de moleza, secura da pancada, amplificação do grave, desfoque e qualidade gráfica
-- Jogo: boneco andando em volta, 1ª/3ª pessoa e modo Livre, tela deitada (Deitar) e UI que some no olho
+- Jogo: personagem 3D “Homem” andando/correndo em volta e sentado no banco do motorista, 1ª/3ª pessoa e modo Livre, tela deitada (Deitar) e UI que some no olho
+- Mãos do personagem encaixadas no aro do volante original por IK, acompanhando o esterço
 - Interior do próprio modelo 3D: painel, bancos, console e volante originais do GLB, com o volante girando junto do esterço e as mãos nele
 - Retrovisores laterais e central do modelo com reflexo real da cena — no central dá pra ver o paredão tremendo na caçamba, e o espelho treme junto com o grave
 - Câmbio automático D/N/R: as marchas trocam sozinhas, entrada só com a porta aberta
@@ -29,3 +30,6 @@ Abra o `index.html` em qualquer navegador moderno, ou acesse pelo GitHub Pages.
 Modelo 3D da Saveiro Robust 2022 por **Ddiaz Design**, licenciado sob
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 Uso não comercial, com crédito ao autor e compartilhamento pela mesma licença.
+
+Personagem 3D “Homem” por **King007**, licenciado sob
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com crédito ao autor.
