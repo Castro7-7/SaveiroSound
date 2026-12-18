@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="icon" href="data:,">
 <title>Saveiro Paredão 3D</title>
 <style>
@@ -881,7 +884,7 @@
   <div class="load-title">Saveiro 1.6 Robust</div>
   <div id="loadText">Carregando a Saveiro 3D…</div>
   <div class="load-track"><div id="loadBar"></div></div>
-  <div class="load-credit">Saveiro 3D: Ddiaz Design · CC BY-NC-SA 4.0</div>
+  <div class="load-credit">Saveiro 3D: Ddiaz Design · CC BY-NC-SA 4.0 · versão v2026.12.18b</div>
 </div>
 <div id="err"></div>
 
@@ -1117,6 +1120,9 @@
      a pancada se vê pela lona levantando, ondulando e vibrando com
      o grave — batida fraca mal mexe, silêncio ela assenta plana.</p>
   <p>Modelo 3D da Saveiro: Ddiaz Design, licença CC BY-NC-SA 4.0.</p>
+  <p id="appVersion">Versão v2026.12.18b · retrovisor, drone e controle Xbox</p>
+  <p id="padStatus">Controle Xbox: conecte por Bluetooth/USB e aperte um botão.</p>
+  <p id="mirrorStatus">Retrovisor: aguardando o modelo carregar…</p>
 </section>
 
 <section id="airPanel" class="sheet" aria-label="Suspensão a ar e aberturas da Saveiro">
@@ -1627,7 +1633,7 @@
      cada lado. A imagem é espelhada na horizontal (repeat.x = -1),
      como num espelho de verdade. */
   function makeMirrorMat() {
-    var m = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.28, 1.28, 1.34),
+    var m = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.55, 1.55, 1.62),
       side: THREE.DoubleSide, toneMapped: false,
       polygonOffset: true, polygonOffsetFactor: -4,
       polygonOffsetUnits: -4 });
@@ -1695,6 +1701,9 @@
       if (!mirrorIdx.length || !mesh.parent) return;
       var mirrorGeo = geo.clone();
       mirrorGeo.setIndex(mirrorIdx);
+      /* sem grupos herdados: contagem antiga de grupo num índice
+         novo é receita p/ o vidro desenhar nada em algumas GPUs */
+      if (mirrorGeo.clearGroups) mirrorGeo.clearGroups();
       geo.setIndex(restIdx);
       /* UV próprio do vidro: normalizado 0..1 pelo retângulo real
          do vidro no espaço do carro, p/ a textura da câmera
@@ -1731,7 +1740,7 @@
       glass.renderOrder = 6;
       glass.frustumCulled = false;
       mesh.parent.add(glass);
-      /* vidro um fio p/ fora da carcaça (6 mm na normal do carro):
+      /* vidro um fio p/ fora da carcaça (10 mm na normal do carro):
          nunca fica atrás do plástico do retrovisor nem briga em
          profundidade com ele no celular */
       scene.updateMatrixWorld(true);
@@ -1742,7 +1751,7 @@
         ? nrmSum.clone().normalize() : new THREE.Vector3(0, 0, 1);
       var _offLocal = _nrm.clone()
         .applyQuaternion(_pq.clone().invert())
-        .multiplyScalar(0.006);
+        .multiplyScalar(0.010);
       _offLocal.x /= (_ps.x || 1); _offLocal.y /= (_ps.y || 1);
       _offLocal.z /= (_ps.z || 1);
       glass.position.add(_offLocal);
@@ -1754,6 +1763,38 @@
         basePos: glass.position.clone(),
         baseQuat: glass.quaternion.clone(),
         uvBounds: [minX, maxX, minY, maxY],
+        phase: kind === "center" ? 0 : kind === "left" ? 2.1 : 4.2 });
+    });
+    /* garantia: se algum vidro não for identificado na malha
+       (modelo/otimização diferente), entra um plano simples no
+       lugar do vidro dentro da carcaça — reflexo visível vale
+       mais que vidro "original" sem imagem nenhuma */
+    [["center", 0.01, 1.255, -0.618, 0.245, 0.072, 0],
+     ["left", -0.855, 1.005, -0.755, 0.135, 0.085, 0.28],
+     ["right", 0.875, 1.005, -0.755, 0.135, 0.085, -0.28]
+    ].forEach(function (cfg) {
+      var kind = cfg[0], found = false;
+      mirrorMeshes.forEach(function (m) {
+        if (m.kind === kind) found = true;
+      });
+      if (found) return;
+      var plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(cfg[4], cfg[5]), mirrorMats[kind]);
+      plane.name = "mirrorGlass-fallback-" + kind;
+      plane.position.set(cfg[1], cfg[2], cfg[3]);
+      plane.rotation.y = cfg[6];
+      plane.renderOrder = 6;
+      plane.frustumCulled = false;
+      carBody.add(plane);
+      mirrorMeshes.push({ mesh: plane, kind: kind,
+        area: cfg[4] * cfg[5],
+        center: new THREE.Vector3(cfg[1], cfg[2], cfg[3]),
+        normal: new THREE.Vector3(Math.sin(cfg[6]), 0,
+          Math.cos(cfg[6])),
+        basePos: plane.position.clone(),
+        baseQuat: plane.quaternion.clone(),
+        uvBounds: [cfg[1] - cfg[4] / 2, cfg[1] + cfg[4] / 2,
+          cfg[2] - cfg[5] / 2, cfg[2] + cfg[5] / 2],
         phase: kind === "center" ? 0 : kind === "left" ? 2.1 : 4.2 });
     });
   }
@@ -2694,6 +2735,13 @@
     splitMirrorGlass(model);
     separateSteeringWheel(model);
     if (typeof ensureMirrorTarget === "function") ensureMirrorTarget();
+    /* primeira captura já na carga: o vidro nunca nasce vazio
+       esperando o primeiro quadro acordado */
+    if (typeof renderMirrorView === "function") {
+      renderMirrorView("center");
+      renderMirrorView("left");
+      renderMirrorView("right");
+    }
 
     /* rodas separadas da carroceria: cada uma num pivô no centro do
        eixo, um pouco maiores (paredão) e plantadas no chão */
@@ -5443,6 +5491,7 @@
      Modos: "play" (boneco a pé / dirigindo, 3ª ou 1ª pessoa) e
      "orbit" (livre, p/ montar o som como antes). O som, a suspensão
      a ar, portas, tampa e lona funcionam igual em todos os modos. */
+  var APP_VERSION = "v2026.12.18b";
   var gameReady = false;
   var gameMode = "play";            // "play" | "orbit" | "drone"
   var camMode = "tp";               // "tp" 3ª pessoa | "fp" 1ª pessoa
@@ -5485,6 +5534,192 @@
   var droneYaw = Math.PI, dronePitch = 0, droneRoll = 0;
   var dronePitchVel = 0, droneRollVel = 0, droneYawVel = 0;
   var droneInput = { lx: 0, ly: 0, rx: 0, ry: 0 };
+  /* ---------- controle Xbox / Gamepad API ----------
+     Mapeamento padrão (mapping "standard"): analógicos 0..3,
+     A/B/X/Y 0..3, LB/RB 4/5, LT/RT 6/7, Back/Start 8/9,
+     L3/R3 10/11, D-pad 12..15. Zona morta com reescala.
+     A pé: esquerdo anda, direito olha, LB/L3 corre, A entra/abre.
+     Dirigindo: esquerdo vira, RT acelera, LT freia, direito olha,
+     LB/RB e D-pad trocam D/N/R, A sai. Drone: os dois analógicos
+     como FPV (esquerdo sobe/desce+guina, direito inclina), A/X
+     pousa. Y câmera, X drone, B oculta a UI, Back Livre/Jogar,
+     Start deitar, R3 recentra a câmera. Toque/teclado intactos. */
+  var padInput = { moveX: 0, moveY: 0, lookX: 0, lookY: 0,
+    run: false, steer: 0, gas: 0, brake: 0,
+    droneLX: 0, droneLY: 0, droneRX: 0, droneRY: 0,
+    connected: false, id: "" };
+  var padPrevButtons = [];
+  function padDead(v, dz) {
+    var a = Math.abs(v || 0);
+    if (a < dz) return 0;
+    return Math.sign(v) * Math.min(1, (a - dz) / (1 - dz));
+  }
+  function mapGamepadAxes(axes, buttons) {
+    axes = axes || []; buttons = buttons || [];
+    function ax(i) { return padDead(axes[i] || 0, 0.14); }
+    function btn(i) {
+      var b = buttons[i];
+      if (!b) return 0;
+      return typeof b === "number" ? b : (b.value || 0);
+    }
+    var lx = ax(0), ly = ax(1), rx = ax(2), ry = ax(3);
+    return {
+      moveX: lx, moveY: -ly,          // esquerdo p/ cima = frente
+      lookX: rx, lookY: ry,           // direito p/ cima = olhar p/ cima
+      steer: lx,                      // esquerdo p/ direita = virar p/ direita
+      gas: Math.max(0, Math.min(1, btn(7))),    // RT
+      brake: Math.max(0, Math.min(1, btn(6))),  // LT
+      run: btn(4) > 0.5 || btn(10) > 0.5,       // LB ou L3
+      droneLX: lx, droneLY: -ly,      // esquerdo p/ cima = subir
+      droneRX: rx, droneRY: -ry       // direito p/ cima = frente
+    };
+  }
+  function padSetStatus(text) {
+    var el = document.getElementById("padStatus");
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+  function padReset() {
+    padInput.moveX = 0; padInput.moveY = 0;
+    padInput.lookX = 0; padInput.lookY = 0;
+    padInput.run = false; padInput.steer = 0;
+    padInput.gas = 0; padInput.brake = 0;
+    padInput.droneLX = 0; padInput.droneLY = 0;
+    padInput.droneRX = 0; padInput.droneRY = 0;
+    padInput.connected = false; padInput.id = "";
+    padPrevButtons = [];
+  }
+  function padAction(i) {
+    lastGameActivity = performance.now();
+    lastRenderedX = null;
+    if (i === 0) {                    // A: interagir / pousar
+      if (gameMode === "drone") setDroneMode(false);
+      else if (driving) exitCar();
+      else if (gameMode === "play" && nearDoor) {
+        if (doorIsOpen(nearDoorSide)) enterCar();
+        else {
+          toggleOpening(nearDoorSide);
+          showToast("Porta aberta. Aperte A p/ entrar.", 2200);
+          setTimeout(updateActionBtn, 650);
+        }
+      } else if (gameMode === "orbit") setGameMode("play");
+    } else if (i === 1) {             // B: ocultar/mostrar UI
+      setUiHidden(!uiHidden);
+    } else if (i === 2) {             // X: drone liga/pousa
+      setDroneMode(gameMode !== "drone");
+    } else if (i === 3) {             // Y: câmera 1ª/3ª pessoa
+      if (gameMode === "drone") setDroneMode(false);
+      if (gameMode !== "play") setGameMode("play");
+      setCamMode(camMode === "fp" ? "tp" : "fp");
+    } else if (i === 4 || i === 5) {  // LB/RB: D/N/R dirigindo
+      if (driving && gameMode === "play") {
+        var order = ["R", "N", "D"];
+        var cur = order.indexOf(selector);
+        var nxt = order[Math.max(0, Math.min(2,
+          cur + (i === 5 ? 1 : -1)))];
+        setSelector(nxt);
+      }
+    } else if (i === 8) {             // Back: Livre/Jogar
+      if (gameMode === "drone") setDroneMode(false);
+      else setGameMode(gameMode === "play" ? "orbit" : "play");
+    } else if (i === 9) {             // Start: deitar
+      toggleLandscape();
+    } else if (i === 11) {            // R3: recentra a câmera
+      if (gameMode === "drone") {
+        dronePos.set(carX + 3.2, 3.2, carZ + 4.5);
+        droneVel.set(0, 0, 0);
+        droneYaw = Math.atan2(carX - dronePos.x, carZ - dronePos.z);
+      } else if (gameMode === "play") {
+        camYaw = driving ? carYaw + Math.PI : charYaw;
+        camPitch = 0.26; camSnap = true;
+      } else {
+        camAzT = carYaw + VIEW_AZ; camPolT = VIEW_POL;
+      }
+    } else if (driving && i === 12) setSelector("D");
+    else if (driving && i === 13) setSelector("R");
+    else if (driving && (i === 14 || i === 15)) setSelector("N");
+  }
+  function pollGamepad(dt) {
+    var pads = null;
+    try {
+      pads = navigator.getGamepads ? navigator.getGamepads() : null;
+    } catch (err) { pads = null; }
+    var pad = null;
+    if (pads) {
+      for (var i = 0; i < pads.length; i++) {
+        var cand = pads[i];
+        if (!cand || !cand.connected) continue;
+        if (!pad) pad = cand;
+        if (cand.mapping === "standard" &&
+            /xbox|xinput|045e/i.test(cand.id || "")) { pad = cand; break; }
+      }
+    }
+    if (!pad) {
+      if (padInput.connected) {
+        padReset();
+        padSetStatus("Controle Xbox: desconectado.");
+        showToast("Controle desconectado.", 2200);
+      }
+      return false;
+    }
+    var mapped = mapGamepadAxes(pad.axes, pad.buttons);
+    var wasConnected = padInput.connected;
+    padInput.moveX = mapped.moveX; padInput.moveY = mapped.moveY;
+    padInput.lookX = mapped.lookX; padInput.lookY = mapped.lookY;
+    padInput.run = mapped.run; padInput.steer = mapped.steer;
+    padInput.gas = mapped.gas; padInput.brake = mapped.brake;
+    padInput.droneLX = mapped.droneLX; padInput.droneLY = mapped.droneLY;
+    padInput.droneRX = mapped.droneRX; padInput.droneRY = mapped.droneRY;
+    padInput.connected = true;
+    padInput.id = pad.id || "controle";
+    if (!wasConnected) {
+      padSetStatus("Controle conectado: " +
+        padInput.id.slice(0, 42) +
+        " · A entra/sai · Y câmera · X drone · RT acelera · LT freia");
+      showToast("Controle conectado. A entra/sai, Y câmera, X drone.", 3600);
+      lastGameActivity = performance.now();
+      lastRenderedX = null;
+    }
+    var active = Math.abs(mapped.moveX) > 0.02 ||
+      Math.abs(mapped.moveY) > 0.02 || Math.abs(mapped.lookX) > 0.02 ||
+      Math.abs(mapped.lookY) > 0.02 || mapped.gas > 0.03 ||
+      mapped.brake > 0.03 || mapped.run;
+    /* botões: só na borda de subida */
+    var btns = pad.buttons || [];
+    for (var bi = 0; bi < btns.length; bi++) {
+      var val = btns[bi] ? (btns[bi].value || 0) : 0;
+      var down = val > 0.5;
+      if (down && !padPrevButtons[bi]) { padAction(bi); active = true; }
+      padPrevButtons[bi] = down;
+    }
+    /* olhar no analógico direito (fora do drone) */
+    if (gameMode !== "drone" &&
+        (Math.abs(mapped.lookX) > 0.02 || Math.abs(mapped.lookY) > 0.02)) {
+      var lookDt = Math.max(0.001, Math.min(0.05, dt || 0.016));
+      if (gameMode === "orbit") {
+        camAzT -= mapped.lookX * lookDt * 2.4;
+        camPolT = clampNum(camPolT + mapped.lookY * lookDt * 1.8,
+          0.32, 1.46);
+      } else {
+        camYaw -= mapped.lookX * lookDt * 2.6;
+        camPitch = clampNum(camPitch + mapped.lookY * lookDt * 1.9,
+          -0.55, 1.15);
+        lastCamDragAt = performance.now();
+      }
+      active = true;
+    }
+    if (active) {
+      lastGameActivity = performance.now();
+      lastRenderedX = null;
+    }
+    return active;
+  }
+  window.addEventListener("gamepadconnected", function () {
+    lastGameActivity = performance.now();
+    lastRenderedX = null;
+  });
+  window.addEventListener("gamepaddisconnected", function () {
+    lastRenderedX = null;
+  });
   var droneHudAt = 0;
   function droneExpo(v) {
     var a = Math.abs(v);
@@ -5492,16 +5727,16 @@
     return Math.sign(v) * Math.pow((a - 0.06) / 0.94, 1.35);
   }
   function stepDrone(dt) {
-    var lx = droneExpo(clampNum(droneInput.lx +
+    var lx = droneExpo(clampNum(droneInput.lx + padInput.droneLX +
       (keysDown.KeyE ? 1 : 0) - (keysDown.KeyQ ? 1 : 0), -1, 1));
-    var ly = droneExpo(clampNum(droneInput.ly +
+    var ly = droneExpo(clampNum(droneInput.ly + padInput.droneLY +
       (keysDown.Space ? 1 : 0) -
       ((keysDown.ShiftLeft || keysDown.ShiftRight ||
         keysDown.ControlLeft) ? 1 : 0), -1, 1));
-    var rx = droneExpo(clampNum(droneInput.rx +
+    var rx = droneExpo(clampNum(droneInput.rx + padInput.droneRX +
       (keysDown.KeyD || keysDown.ArrowRight ? 1 : 0) -
       (keysDown.KeyA || keysDown.ArrowLeft ? 1 : 0), -1, 1));
-    var ry = droneExpo(clampNum(droneInput.ry +
+    var ry = droneExpo(clampNum(droneInput.ry + padInput.droneRY +
       (keysDown.KeyW || keysDown.ArrowUp ? 1 : 0) -
       (keysDown.KeyS || keysDown.ArrowDown ? 1 : 0), -1, 1));
     if (lx || ly || rx || ry) lastGameActivity = performance.now();
@@ -5516,7 +5751,11 @@
         droneRollVel * 9.5) * h;
       dronePitch += dronePitchVel * h;
       droneRoll += droneRollVel * h;
-      droneYawVel += (lx * 2.3 - droneYawVel) *
+      /* guinada: stick esquerdo p/ direita (lx>0) gira p/ a
+         direita. Com a frente em (sin yaw, cos yaw), aumentar o
+         yaw gira p/ a esquerda — por isso o sinal é negativo.
+         Era isto que deixava o drone invertido. */
+      droneYawVel += (-lx * 2.3 - droneYawVel) *
         (1 - Math.exp(-h * 6));
       droneYaw += droneYawVel * h;
       /* aceleração pela inclinação, nos eixos do drone */
@@ -5652,6 +5891,10 @@
       return droneVel.length() < 0.05 &&
         Math.abs(droneInput.lx) < 0.08 && Math.abs(droneInput.ly) < 0.08 &&
         Math.abs(droneInput.rx) < 0.08 && Math.abs(droneInput.ry) < 0.08 &&
+        Math.abs(padInput.droneLX) < 0.08 &&
+        Math.abs(padInput.droneLY) < 0.08 &&
+        Math.abs(padInput.droneRX) < 0.08 &&
+        Math.abs(padInput.droneRY) < 0.08 &&
         !keysDown.KeyW && !keysDown.KeyA && !keysDown.KeyS &&
         !keysDown.KeyD && !keysDown.Space;
     }
@@ -5759,12 +6002,12 @@
     footL: null, footR: null
   };
   ["footL", "footR"].forEach(function (k) {
-    var f = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.05, 0.265),
+    var f = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.046, 0.25),
       _matShoe);
     f.castShadow = true; f.receiveShadow = true;
     charRoot.add(f);
     charParts[k] = f;
-    var toe = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.052, 0.075),
+    var toe = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.048, 0.07),
       _matShoeRed);
     toe.position.set(0, 0.001, 0.095);
     f.add(toe);
@@ -5838,32 +6081,52 @@
   function applyCharHeadVisibility() {
     charHeadGroup.visible = !charHeadHidden;
   }
+  /* 1ª pessoa: peito/tronco fora do quadro. Com o FOV amplo o
+     peito aparecia embaixo tampando a vista; em FP só mãos e
+     antebraços entram no quadro (dentro do carro e a pé). Em 3ª
+     pessoa/Livre/drone o boneco aparece inteiro de novo. */
+  function applyCharFpVisibility() {
+    var fp = gameMode === "play" && camMode === "fp";
+    var P = charParts;
+    var hide = [P.torso, P.pelvis, P.chest, P.neck,
+      P.shoulderL, P.shoulderR, P.upperArmL, P.upperArmR,
+      P.thighL, P.thighR, P.shinL, P.shinR, P.kneeL, P.kneeR,
+      P.footL, P.footR];
+    for (var i = 0; i < hide.length; i++) {
+      if (hide[i]) hide[i].visible = !fp;
+    }
+    var show = [P.foreArmL, P.foreArmR, P.elbowL, P.elbowR,
+      P.handL, P.handR, P.fingerL, P.fingerR];
+    for (var j = 0; j < show.length; j++) {
+      if (show[j]) show[j].visible = true;
+    }
+  }
   /* desenha o boneco a partir das juntas atuais (charJoints) */
   function drawStickFigure(footPitchL, footPitchR) {
     var J = charJoints, P = charParts;
-    setSeg(P.torso, J.pelvis, J.chest, 0.118);
+    setSeg(P.torso, J.pelvis, J.chest, 0.090);
     P.pelvis.position.copy(J.pelvis);
-    P.pelvis.scale.set(0.142, 0.098, 0.102);
+    P.pelvis.scale.set(0.110, 0.088, 0.080);
     P.chest.position.copy(J.chest);
-    P.chest.scale.set(0.168, 0.118, 0.108);
-    setSeg(P.neck, J.chest, J.head, 0.043);
+    P.chest.scale.set(0.126, 0.104, 0.080);
+    setSeg(P.neck, J.chest, J.head, 0.034);
     charHeadGroup.position.copy(J.head);
-    setBall(P.shoulderL, J.shoulderL, 0.062);
-    setBall(P.shoulderR, J.shoulderR, 0.062);
-    setSeg(P.upperArmL, J.shoulderL, J.elbowL, 0.054);
-    setSeg(P.upperArmR, J.shoulderR, J.elbowR, 0.054);
-    setSeg(P.foreArmL, J.elbowL, J.handL, 0.043);
-    setSeg(P.foreArmR, J.elbowR, J.handR, 0.043);
-    setBall(P.elbowL, J.elbowL, 0.045);
-    setBall(P.elbowR, J.elbowR, 0.045);
-    P.handL.position.copy(J.handL); P.handL.scale.set(0.040, 0.056, 0.046);
-    P.handR.position.copy(J.handR); P.handR.scale.set(0.040, 0.056, 0.046);
-    setSeg(P.thighL, J.hipL, J.kneeL, 0.074);
-    setSeg(P.thighR, J.hipR, J.kneeR, 0.074);
-    setSeg(P.shinL, J.kneeL, J.ankleL, 0.051);
-    setSeg(P.shinR, J.kneeR, J.ankleR, 0.051);
-    setBall(P.kneeL, J.kneeL, 0.056);
-    setBall(P.kneeR, J.kneeR, 0.056);
+    setBall(P.shoulderL, J.shoulderL, 0.047);
+    setBall(P.shoulderR, J.shoulderR, 0.047);
+    setSeg(P.upperArmL, J.shoulderL, J.elbowL, 0.039);
+    setSeg(P.upperArmR, J.shoulderR, J.elbowR, 0.039);
+    setSeg(P.foreArmL, J.elbowL, J.handL, 0.031);
+    setSeg(P.foreArmR, J.elbowR, J.handR, 0.031);
+    setBall(P.elbowL, J.elbowL, 0.033);
+    setBall(P.elbowR, J.elbowR, 0.033);
+    P.handL.position.copy(J.handL); P.handL.scale.set(0.034, 0.050, 0.040);
+    P.handR.position.copy(J.handR); P.handR.scale.set(0.034, 0.050, 0.040);
+    setSeg(P.thighL, J.hipL, J.kneeL, 0.055);
+    setSeg(P.thighR, J.hipR, J.kneeR, 0.055);
+    setSeg(P.shinL, J.kneeL, J.ankleL, 0.038);
+    setSeg(P.shinR, J.kneeR, J.ankleR, 0.038);
+    setBall(P.kneeL, J.kneeL, 0.041);
+    setBall(P.kneeR, J.kneeR, 0.041);
     P.footL.position.set(J.ankleL.x, J.ankleL.y - 0.062,
       J.ankleL.z + 0.065);
     P.footL.rotation.set(footPitchL || 0, 0, 0);
@@ -5871,6 +6134,7 @@
       J.ankleR.z + 0.065);
     P.footR.rotation.set(footPitchR || 0, 0, 0);
     applyCharHeadVisibility();
+    applyCharFpVisibility();
   }
   var _pole = new THREE.Vector3();
   function poseCharacter(dt, now) {
@@ -5900,10 +6164,10 @@
       lean + 0.01 + (1 - blend) * Math.sin(now * 0.00045) * 0.02);
     /* ombros contra-giram em relação ao quadril */
     var shTwist = 0.055 * c * blend;
-    J.shoulderL.set(0.215, hipY + 0.50, lean - shTwist);
-    J.shoulderR.set(-0.215, hipY + 0.50, lean + shTwist);
-    J.hipL.set(0.098, hipY - 0.02, 0.045 * s * blend);
-    J.hipR.set(-0.098, hipY - 0.02, -0.045 * s * blend);
+    J.shoulderL.set(0.188, hipY + 0.50, lean - shTwist);
+    J.shoulderR.set(-0.188, hipY + 0.50, lean + shTwist);
+    J.hipL.set(0.086, hipY - 0.02, 0.045 * s * blend);
+    J.hipR.set(-0.086, hipY - 0.02, -0.045 * s * blend);
     var amp = gaitAmp();
     var liftH = (0.07 + 0.16 * spF) * blend;
     var rootGround = roadHeightAt(charX, charZ);
@@ -5917,7 +6181,7 @@
       var footZ = 0.01 + amp * gaitFootZ(ph) * blend;
       var footY = 0.092 + liftH * Math.pow(swing, 1.4) +
         0.03 * Math.max(0, -cp) * Math.max(0, sp) * blend;
-      var footX = sign * (0.102 - 0.012 * spF * blend);
+      var footX = sign * (0.090 - 0.010 * spF * blend);
       var wy = Math.sin(charYaw), wz = Math.cos(charYaw);
       var fxw = charX + footX * wz + footZ * wy;
       var fzw = charZ - footX * wy + footZ * wz;
@@ -5931,7 +6195,7 @@
          cotovelo vivo (dobra mais correndo) */
       var armSwing = -gaitFootZ(ph) * (0.26 + 0.30 * spF) * blend;
       var sh = J["shoulder" + side];
-      J["hand" + side].set(sign * 0.265,
+      J["hand" + side].set(sign * 0.232,
         hipY - 0.06 + (0.05 + 0.10 * spF) * blend,
         armSwing + 0.03);
       _pole.set(sign * 0.55, -0.55, -0.75);
@@ -5940,7 +6204,7 @@
       /* dedos relaxados p/ baixo */
       setSeg(charParts["finger" + side], J["hand" + side],
         _pole.set(J["hand" + side].x, J["hand" + side].y - 0.155,
-          J["hand" + side].z + 0.025), 0.032);
+          J["hand" + side].z + 0.025), 0.023);
     });
     drawStickFigure(footPitch.L, footPitch.R);
   }
@@ -6040,6 +6304,8 @@
       charRoot.rotation.set(0, charYaw, 0);
     }
     if (typeof driverArms !== "undefined") driverArms.visible = false;
+    if (typeof applyCharFpVisibility === "function")
+      applyCharFpVisibility();
     if (charReady && !driving && gameMode !== "drone")
       poseCharacter(0.016, performance.now());
     if (charReady && driving &&
@@ -6170,14 +6436,15 @@
   }
 
   function stepFoot(dt, now) {
-    var ix = joyVec.x, iy = joyVec.y;
+    var ix = joyVec.x + padInput.moveX, iy = joyVec.y + padInput.moveY;
     if (keysDown.KeyW || keysDown.ArrowUp) iy += 1;
     if (keysDown.KeyS || keysDown.ArrowDown) iy -= 1;
     if (keysDown.KeyD || keysDown.ArrowRight) ix += 1;
     if (keysDown.KeyA || keysDown.ArrowLeft) ix -= 1;
     var mag = Math.hypot(ix, iy);
     if (mag > 1) { ix /= mag; iy /= mag; mag = 1; }
-    var running = runHeld || keysDown.ShiftLeft || keysDown.ShiftRight;
+    var running = runHeld || padInput.run ||
+      keysDown.ShiftLeft || keysDown.ShiftRight;
     var maxSpeed = (running ? 5.4 : 2.7) * mag;
     var fx = Math.sin(camYaw), fz = Math.cos(camYaw);
     var rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
@@ -6226,11 +6493,15 @@
     } else {
       if (driveBtn.gas || keysDown.KeyW || keysDown.ArrowUp ||
           hiddenDrive.gas) gas = 1;
+      gas = Math.max(gas, padInput.gas);          // RT analógico
       if (driveBtn.brake || keysDown.KeyS || keysDown.ArrowDown ||
           keysDown.Space || hiddenDrive.brake) brake = 1;
+      brake = Math.max(brake, padInput.brake);    // LT analógico
       if (driveBtn.left || keysDown.KeyA || keysDown.ArrowLeft) steerIn += 1;
       if (driveBtn.right || keysDown.KeyD || keysDown.ArrowRight) steerIn -= 1;
-      steerIn += hiddenDrive.steer;
+      /* analógico esquerdo: p/ direita vira p/ direita
+         (steerIn positivo = esquerda neste código) */
+      steerIn += hiddenDrive.steer - padInput.steer;
       steerIn = clampNum(steerIn, -1, 1);
     }
     if (charExitBlend >= 0) { gas = 0; brake = 1; steerIn = 0; }
@@ -7454,7 +7725,7 @@
       carToCharLocal(frame.grip, _gripLocal);
       var hand = charJoints["hand" + side];
       if (reach != null && reach < 1) {
-        _standHand.set(-sign * 0.265, 0.88, 0.03);
+        _standHand.set(-sign * 0.232, 0.88, 0.03);
         hand.lerpVectors(_standHand, _gripLocal, reach);
       } else {
         hand.copy(_gripLocal);
@@ -7466,7 +7737,7 @@
         _pole, charJoints["elbow" + side]);
       /* dedos enrolando p/ a frente do aro (frente = +Z local) */
       setSeg(charParts["finger" + side], hand,
-        _pole.set(hand.x, hand.y - 0.035, hand.z + 0.075), 0.030);
+        _pole.set(hand.x, hand.y - 0.035, hand.z + 0.075), 0.022);
     });
   }
   /* juntas sentado, medidas na cabine real (espaço do charRoot):
@@ -7479,10 +7750,10 @@
     J.pelvis.set(0, 0.645, 0.04);
     J.chest.set(0, 1.08, -0.01);
     J.head.set(0, 1.32, -0.02);
-    J.shoulderL.set(0.215, 1.06, 0.0);
-    J.shoulderR.set(-0.215, 1.06, 0.0);
-    J.hipL.set(0.098, 0.625, 0.06);
-    J.hipR.set(-0.098, 0.625, 0.06);
+    J.shoulderL.set(0.188, 1.06, 0.0);
+    J.shoulderR.set(-0.188, 1.06, 0.0);
+    J.hipL.set(0.086, 0.625, 0.06);
+    J.hipR.set(-0.086, 0.625, 0.06);
     J.ankleL.set(0.145, 0.36, 0.66);   // esquerdo no descanso
     J.ankleR.set(-0.145, 0.43, 0.68);  // direito no pedal
     _pole.set(0.10, 0.35, 1);
@@ -7620,16 +7891,17 @@
     scene.updateMatrixWorld(true);
     /* câmera no espelho, olhando p/ trás (espaço da carroceria) */
     if (kind === "center") {
-      _mvPos.set(entry.center.x * 0.35, entry.center.y + 0.03,
-        entry.center.z + 0.12);
-      _mvTarget.set(0, 0.90, 3.2);
-      view.cam.fov = 52;
+      _mvPos.set(entry.center.x * 0.25, entry.center.y + 0.02,
+        entry.center.z + 0.18);
+      /* paredão grande no quadro + rua atrás */
+      _mvTarget.set(0, 0.84, 2.35);
+      view.cam.fov = 48;
     } else {
       var side = kind === "left" ? -1 : 1;
       _mvPos.set(entry.center.x - side * 0.05, entry.center.y + 0.02,
         entry.center.z + 0.06);
-      _mvTarget.set(side * 3.4, 0.80, 8.5);
-      view.cam.fov = 56;
+      _mvTarget.set(side * 2.8, 0.75, 7.0);
+      view.cam.fov = 54;
     }
     carBody.localToWorld(_mvPos);
     carBody.localToWorld(_mvTarget);
@@ -7654,25 +7926,44 @@
     var prevRT = renderer.getRenderTarget();
     var prevShadowAuto = renderer.shadowMap.autoUpdate;
     var prevExposure = renderer.toneMappingExposure;
+    var prevLights = [hemi.intensity, key.intensity, rim.intensity,
+      fill.intensity, rearGlow.intensity, sideGlow.intensity];
     renderer.shadowMap.autoUpdate = false;
-    /* cena noturna: captura um fio mais clara p/ o reflexo ser
-       legível no vidro pequeno, sem estourar */
-    renderer.toneMappingExposure = prevExposure * 1.45;
-    renderer.setRenderTarget(view.rt);
-    renderer.clear();
-    renderer.render(scene, view.cam);
-    renderer.setRenderTarget(prevRT);
-    renderer.shadowMap.autoUpdate = prevShadowAuto;
-    renderer.toneMappingExposure = prevExposure;
-    hidden.forEach(function (o) { o.visible = true; });
+    /* cena noturna: captura BEM mais clara (exposição + luzes que
+       já existem, sem mudar a contagem de luzes) p/ o reflexo ser
+       legível no vidro pequeno — escuro demais lia como "sem
+       reflexo nenhum" no celular */
+    renderer.toneMappingExposure = prevExposure * 2.1;
+    hemi.intensity *= 2.4; key.intensity *= 1.9;
+    rim.intensity *= 1.8; fill.intensity *= 2.2;
+    rearGlow.intensity *= 1.8; sideGlow.intensity *= 1.8;
+    try {
+      renderer.setRenderTarget(view.rt);
+      renderer.clear();
+      renderer.render(scene, view.cam);
+    } finally {
+      renderer.setRenderTarget(prevRT);
+      renderer.shadowMap.autoUpdate = prevShadowAuto;
+      renderer.toneMappingExposure = prevExposure;
+      hemi.intensity = prevLights[0]; key.intensity = prevLights[1];
+      rim.intensity = prevLights[2]; fill.intensity = prevLights[3];
+      rearGlow.intensity = prevLights[4];
+      sideGlow.intensity = prevLights[5];
+      hidden.forEach(function (o) { o.visible = true; });
+    }
     mirrorCaptureCount[kind]++;
+    if (kind === "center" && mirrorCaptureCount.center % 30 === 1) {
+      var ms = document.getElementById("mirrorStatus");
+      if (ms) ms.textContent = "Retrovisor: ativo · versão " +
+        APP_VERSION + " · capturas " + mirrorCaptureCount.center;
+    }
     return true;
   }
   function updateMirrors() {
     if (!mirrorMeshes.length) return;
     mirrorFrame++;
     var every = qualityMode === "high" ? 2
-      : qualityMode === "auto" ? 3 : 5;
+      : qualityMode === "auto" ? 2 : 3;
     if (mirrorFrame % every !== 0) return;
     renderMirrorView("left");
     renderMirrorView("right");
@@ -7686,9 +7977,9 @@
     centerMirrorFrame++;
     var bassActive = driveLevel > 0.03 || shakeHit > 0.03 ||
       tremorAmp > 0.03;
-    var every = (driving && camMode === "fp") || bassActive ? 1
-      : qualityMode === "high" ? 1
-      : qualityMode === "auto" ? 2 : 3;
+    var every = (gameMode === "play" && camMode === "fp") ||
+      bassActive ? 1
+      : qualityMode === "high" ? 1 : 2;
     if (centerMirrorFrame % every !== 0) return false;
     return renderMirrorView("center");
   }
@@ -7920,6 +8211,11 @@
       lastRenderedX = null;
     },
     stepDrone: stepDrone,
+    get version() { return APP_VERSION; },
+    get gamepad() { return { connected: padInput.connected,
+      id: padInput.id, input: padInput }; },
+    mapGamepadAxes: mapGamepadAxes,
+    pollGamepad: pollGamepad,
     get uiHidden() { return uiHidden; },
     setUiHidden: setUiHidden,
     get wheelSteerDeg() {
@@ -8090,6 +8386,9 @@
           }
         }
       }
+      /* controle Xbox: poll antes do sono p/ o analógico acordar
+         a cena igual toque/tecla */
+      if (gameReady) pollGamepad(dt);
       /* nada se movendo: nem física nem render — o quadro parado não
          custa CPU/GPU (qualquer toque, pulso ou aba acorda na hora) */
       if (sceneIdle()) { renderedPrev = false; return; }
