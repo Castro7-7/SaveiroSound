@@ -2,7 +2,7 @@
 
 Saveiro de paredão 3D interativa no navegador, feita por Daniel's.
 Jogue em https://castro7-7.github.io/SaveiroSound/
-Versão atual: **v2026.12.18d** (a versão aparece no cartão de carregamento e no painel Editar — se não for essa, o navegador está com cache antigo)
+Versão atual: **v2026.12.18e** (a versão aparece no cartão de carregamento e no painel Editar — se não for essa, o navegador está com cache antigo)
 
 ## O que tem
 
@@ -15,6 +15,8 @@ Versão atual: **v2026.12.18d** (a versão aparece no cartão de carregamento e 
 - Lona marítima que treme com as batidas
 - LED na caixa de som (liga/desliga e cor no Editar), brilhando com o grave
 - Controles de moleza, secura da pancada, amplificação do grave, desfoque e qualidade gráfica
+- Desempenho mirando 120 fps em tela de 120 Hz: resolução dinâmica e desfoque adaptativos pela taxa real da tela (Desempenho e Automática), física em subpassos de 1/120 s, retrovisores e sombra com cadência otimizada, medidor de FPS/quadro/desenhos no Editar p/ conferir no aparelho
+- Som de paredão: análise em três bandas (subgrave/grave/pancada) com envelopes rápido e lento, reforço controlado de subgrave com compressor anti-distorção (o slider de amplificação manda no peso), motor com fundamental senoidal
 - Jogo: boneco de palito proporcional e fino andando/correndo em volta e sentado no banco do motorista (em 1ª pessoa só mãos e antebraços no quadro), 1ª/3ª pessoa, modo Livre e visão de drone FPV (botão Drone: dois sticks no padrão FPV — esquerdo sobe/desce e guina, direito inclina —, inércia e arrasto do ar), tela deitada (Deitar) e UI que some no olho
 - Controle de Xbox (Bluetooth/USB, Gamepad API): a pé o esquerdo anda e o direito olha (LB/L3 corre, A entra/abre a porta); dirigindo o esquerdo vira, RT acelera, LT freia, direito olha, LB/RB e D-pad trocam D/N/R, A sai; no drone os dois analógicos voam como FPV e A/X pousa; Y câmera, X drone, B oculta a UI, Back Livre/Jogar, Start deitar, R3 recentra
 - Mãos do boneco encaixadas no aro do volante original, acompanhando o esterço; dentro do carro ele faz parte da carroceria, só os braços se mexem

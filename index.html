@@ -884,7 +884,7 @@
   <div class="load-title">Saveiro 1.6 Robust</div>
   <div id="loadText">Carregando a Saveiro 3D…</div>
   <div class="load-track"><div id="loadBar"></div></div>
-  <div class="load-credit">Saveiro 3D: Ddiaz Design · CC BY-NC-SA 4.0 · versão v2026.12.18d</div>
+  <div class="load-credit">Saveiro 3D: Ddiaz Design · CC BY-NC-SA 4.0 · versão v2026.12.18e</div>
 </div>
 <div id="err"></div>
 
@@ -1120,8 +1120,9 @@
      a pancada se vê pela lona levantando, ondulando e vibrando com
      o grave — batida fraca mal mexe, silêncio ela assenta plana.</p>
   <p>Modelo 3D da Saveiro: Ddiaz Design, licença CC BY-NC-SA 4.0.</p>
-  <p id="appVersion">Versão v2026.12.18d · bairro revisado: hierarquia de ruas, lotes alinhados, praça e terra nas bordas</p>
+  <p id="appVersion">Versão v2026.12.18e · otimizado p/ 120 fps + som de paredão mais realista</p>
   <p id="padStatus">Controle Xbox: conecte por Bluetooth/USB e aperte um botão.</p>
+  <p id="fpsInfo">FPS: medindo… (meta: segurar a taxa da tela, até 120)</p>
   <p id="mirrorStatus">Retrovisor: aguardando o modelo carregar…</p>
 </section>
 
@@ -1376,6 +1377,8 @@
   var lastBassTrigger = -10;
   var bassTriggers = 0;
   var prevBassLevel = 0;      // p/ medir a subida (ataque) de cada batida
+  var bassSlow = 0;           // envelope lento: separa sustentado de pico
+  var bassCrest = 0;          // pico acima do sustentado (transiente)
   var lastOnsetAt = -10;      // último ataque detectado
   var lastHitAt = -10;        // p/ acender o medidor no disparo
 
@@ -1504,6 +1507,7 @@
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.98;
+  renderer.info.autoReset = false;   // somamos espelhos+sombra+principal
   container.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
@@ -2294,7 +2298,8 @@
     ledGlowMat.opacity = 0.05 + Math.min(1, k) * 0.20;
     ledLight.color.copy(ledColor);
     ledLight.intensity = ledLevel * 3.4;
-    ledLight.visible = ledLevel > 0.01;
+    /* nunca visible=false: mudar a contagem de luzes recompila
+       os shaders de tudo no meio do quadro; intensidade 0 basta */
   }
   function setLed(on, color) {
     if (on != null) ledOn = !!on;
@@ -4278,7 +4283,15 @@
     }
   }
   var mapDrawCalls = 0;
-  mapGroup.traverse(function (o) { if (o.isMesh || o.isPoints) mapDrawCalls++; });
+  mapGroup.traverse(function (o) {
+    if (o.isMesh || o.isPoints) {
+      mapDrawCalls++;
+      /* cenário parado: matriz calculada uma vez, fora do loop —
+         a 120 fps cada updateMatrixWorld à toa custa quadro */
+      o.matrixAutoUpdate = false;
+      o.updateMatrix();
+    }
+  });
   /* auditoria de coerência do bairro, calculada na geração */
   var mapAudit = (function () {
     var houseOverlaps = 0, minRoadClear = 99, facingErr = 0;
@@ -5431,7 +5444,7 @@
   var prScale = 1, prCooldownUntil = 0;
   function qualityCap() {
     if (qualityMode === "high") return 2.25;
-    if (qualityMode === "perf") return subCount > 10 ? 0.95 : 1.1;
+    if (qualityMode === "perf") return subCount > 10 ? 1.0 : 1.15;
     return subCount > 20 ? 1.35 : subCount > 10 ? 1.6 :
       subCount > 4 ? 1.85 : 2.0;
   }
@@ -5439,11 +5452,14 @@
     var w = window.innerWidth, h = window.innerHeight;
     /* orçamento de pixels: tela grande não explode a GPU à toa */
     var budget = qualityMode === "high" ? 4600000 :
-      qualityMode === "perf" ? 1700000 : 3400000;
+      qualityMode === "perf" ? 1500000 : 3200000;
     var budgetPr = Math.sqrt(budget / Math.max(1, w * h));
     var cap = Math.max(0.75, Math.min(qualityCap(), budgetPr));
+    /* escala dinâmica vale no Desempenho e na Automática: é ela que
+       segura 120 fps em tela de 120 Hz baixando a resolução só o
+       necessário e voltando quando folga; Alta fica fixa no máximo */
     var pr = Math.min(window.devicePixelRatio || 1, cap) *
-      (qualityMode === "auto" ? prScale : 1);
+      (qualityMode === "high" ? 1 : prScale);
     if (Math.abs(pr - lastPixelRatio) > 0.01) {
       lastPixelRatio = pr;
       renderer.setPixelRatio(pr);
@@ -5452,7 +5468,8 @@
     }
   }
   function applyShadowQuality() {
-    var size = qualityMode === "perf" ? 1024 : 2048;
+    var size = qualityMode === "perf" ? 768 :
+      qualityMode === "auto" ? 1024 : 2048;
     if (key.shadow.mapSize.x !== size) {
       key.shadow.mapSize.set(size, size);
       if (key.shadow.map) {
@@ -5468,7 +5485,7 @@
     var base = qualityMode === "high"
       ? "Alta: resolução, sombra e detalhe no máximo."
       : qualityMode === "perf"
-      ? "Desempenho: resolução menor p/ rodar liso em qualquer aparelho."
+      ? "Desempenho: mira 120 fps — resolução dinâmica segura a taxa da tela."
       : "Automática: melhor qualidade que o aparelho aguenta; " +
         "só reduz se o quadro cair e volta sozinha.";
     el.textContent = base + (lastPixelRatio
@@ -6300,6 +6317,14 @@
   function applyAmp() {
     var val = parseInt(ampSlider.value, 10);
     bassAmp = val / 100;
+    /* amplificação do grave também é o peso do som: o slider manda
+       no reforço de subgrave em tempo real, com o compressor
+       segurando o teto p/ não distorcer */
+    if (bassShelf && audioCtx) {
+      var at = audioCtx.currentTime;
+      bassShelf.gain.setTargetAtTime(3.2 * bassAmp, at, 0.05);
+      subPeak.gain.setTargetAtTime(2.0 * bassAmp, at, 0.05);
+    }
     ampVal.textContent = val + "%";
   }
   ampSlider.addEventListener("input", applyAmp);
@@ -6373,6 +6398,7 @@
   var hintEl = document.getElementById("hint");
 
   var audioCtx = null, analyser = null, gainNode = null, freqData = null;
+  var bassShelf = null, subPeak = null, masterComp = null;
   var objectUrl = null;
   var hasTrack = false;
   var seeking = false;
@@ -6396,33 +6422,67 @@
       freqData = new Float32Array(analyser.frequencyBinCount);
       gainNode = audioCtx.createGain();
       gainNode.gain.value = volumeVal;
+      /* som de paredão: reforço controlado de subgrave/grave depois
+         da análise (o detector lê a música original) + compressor
+         segurando o pico p/ o peso não virar distorção nem clipar.
+         Corte subsônico tira o que o falante não reproduz e só
+         rouba headroom. */
+      var subsonic = audioCtx.createBiquadFilter();
+      subsonic.type = "highpass"; subsonic.frequency.value = 26;
+      subsonic.Q.value = 0.7;
+      bassShelf = audioCtx.createBiquadFilter();
+      bassShelf.type = "lowshelf"; bassShelf.frequency.value = 58;
+      bassShelf.gain.value = 3.2 * bassAmp;
+      subPeak = audioCtx.createBiquadFilter();
+      subPeak.type = "peaking"; subPeak.frequency.value = 42;
+      subPeak.Q.value = 1.1; subPeak.gain.value = 2.0 * bassAmp;
+      masterComp = audioCtx.createDynamicsCompressor();
+      masterComp.threshold.value = -13;
+      masterComp.knee.value = 18;
+      masterComp.ratio.value = 4;
+      masterComp.attack.value = 0.003;
+      masterComp.release.value = 0.24;
       source.connect(analyser);
-      analyser.connect(gainNode);
+      analyser.connect(subsonic);
+      subsonic.connect(bassShelf);
+      bassShelf.connect(subPeak);
+      subPeak.connect(masterComp);
+      masterComp.connect(gainNode);
       gainNode.connect(audioCtx.destination);
       if (audioCtx.state === "suspended") audioCtx.resume();
       return true;
     } catch (e) {
       audioCtx = null; analyser = null; gainNode = null;
+      bassShelf = null; subPeak = null; masterComp = null;
       return false;
     }
   }
 
-  /* energia das bandas subgrave (20–60 Hz) e grave (60–120 Hz) a partir do
-     espectro em dB; o resto da música (voz, agudo) não entra na conta */
+  /* energia em três bandas a partir do espectro em dB — subgrave
+     (20–45 Hz, o peso que treme), grave (45–85 Hz, o corpo) e
+     pancada (85–170 Hz, o ataque do kick); voz/agudo fora da conta.
+     O objeto de bandas é reutilizado: zero alocação por quadro. */
   var bassBins = null;   // faixas do FFT pré-calculadas por sampleRate
+  var bassBands = { sub: 0, grave: 0, punch: 0, subShare: 0 };
   function bandLevelFromDb(db, sampleRate, fftSize) {
     if (!bassBins || bassBins.sr !== sampleRate ||
         bassBins.fft !== fftSize || bassBins.len !== db.length) {
       var binHz = sampleRate / fftSize;
       bassBins = { sr: sampleRate, fft: fftSize, len: db.length,
         s0: Math.max(1, Math.round(20 / binHz)),
-        s1: Math.min(db.length - 1, Math.round(60 / binHz)),
-        g0: Math.max(1, Math.round(60 / binHz)),
-        g1: Math.min(db.length - 1, Math.round(120 / binHz)) };
+        s1: Math.min(db.length - 1, Math.round(45 / binHz)),
+        g0: Math.max(1, Math.round(45 / binHz)),
+        g1: Math.min(db.length - 1, Math.round(85 / binHz)),
+        p0: Math.max(1, Math.round(85 / binHz)),
+        p1: Math.min(db.length - 1, Math.round(170 / binHz)) };
     }
-    var sub = bandRange(db, bassBins.s0, bassBins.s1);
-    var grave = bandRange(db, bassBins.g0, bassBins.g1);
-    var level = (sub * 0.65 + grave * 0.35) * 8;
+    bassBands.sub = bandRange(db, bassBins.s0, bassBins.s1);
+    bassBands.grave = bandRange(db, bassBins.g0, bassBins.g1);
+    bassBands.punch = bandRange(db, bassBins.p0, bassBins.p1);
+    var tot = bassBands.sub + bassBands.grave + bassBands.punch;
+    bassBands.subShare = tot > 0.0001 ? bassBands.sub / tot : 0;
+    var level = (bassBands.sub * 0.55 + bassBands.grave * 0.32 +
+      bassBands.punch * 0.22) * 8;
     return Math.max(0, Math.min(1.15, level));
   }
   function bandRange(db, i0, i1) {
@@ -6472,7 +6532,14 @@
     var ceil = Math.max(0.45, bassPeak * 1.05);
     var norm = (bassLevel - floor) / Math.max(0.15, ceil - floor);
     norm = Math.max(0, Math.min(1, norm));
-    driveLevel = Math.pow(norm, 1.15) * bassAmp;
+    /* envelope lento + crista: grave sustentado segura o cone fundo
+       e tremendo; transiente solto entra mais pelo tranco do ataque.
+       Subgrave dominante pesa mais, como paredão de verdade. */
+    bassSlow += (norm - bassSlow) * (1 - Math.exp(-dt / 0.45));
+    bassCrest = Math.max(0, norm - bassSlow);
+    driveLevel = Math.pow(norm, 1.12) * bassAmp *
+      (0.88 + 0.28 * bassBands.subShare);
+    if (driveLevel > 1.3) driveLevel = 1.3;
 
     /* sustentado = energia normalizada alta segurando; a cauda de um kick
        isolado não conta: só vira tremor se segurar de verdade um tempo.
@@ -6501,7 +6568,7 @@
     }
   }
   function resetBassStats() {
-    bassLevel = 0; bassAvg = 0; bassPeak = 0;
+    bassLevel = 0; bassAvg = 0; bassPeak = 0; bassSlow = 0; bassCrest = 0;
     bassThreshold = 0.25; driveLevel = 0;
     bassArmed = true; bassSustained = false; bassSustainedTime = 0;
     lastBassTrigger = -10; prevBassLevel = 0; lastOnsetAt = -10;
@@ -6627,7 +6694,7 @@
      Modos: "play" (boneco a pé / dirigindo, 3ª ou 1ª pessoa) e
      "orbit" (livre, p/ montar o som como antes). O som, a suspensão
      a ar, portas, tampa e lona funcionam igual em todos os modos. */
-  var APP_VERSION = "v2026.12.18d";
+  var APP_VERSION = "v2026.12.18e";
   var gameReady = false;
   var gameMode = "play";            // "play" | "orbit" | "drone"
   var camMode = "tp";               // "tp" 3ª pessoa | "fp" 1ª pessoa
@@ -8773,13 +8840,18 @@
       if (ctx.state === "suspended") ctx.resume();
       var osc1 = ctx.createOscillator(); osc1.type = "sawtooth";
       var osc2 = ctx.createOscillator(); osc2.type = "square";
+      /* fundamental senoidal por baixo: o peso do motor que se sente,
+         sem o serrilhado áspero dominando */
+      var sub = ctx.createOscillator(); sub.type = "sine";
+      var subGain = ctx.createGain(); subGain.gain.value = 0.55;
       var filter = ctx.createBiquadFilter();
       filter.type = "lowpass"; filter.frequency.value = 420; filter.Q.value = 2;
       var gain = ctx.createGain(); gain.gain.value = 0;
       osc1.connect(filter); osc2.connect(filter);
+      sub.connect(subGain); subGain.connect(filter);
       filter.connect(gain); gain.connect(ctx.destination);
-      osc1.start(); osc2.start();
-      engineNodes = { ctx: ctx, osc1: osc1, osc2: osc2,
+      osc1.start(); osc2.start(); sub.start();
+      engineNodes = { ctx: ctx, osc1: osc1, osc2: osc2, sub: sub,
         filter: filter, gain: gain };
     } catch (err) { engineNodes = null; }
   }
@@ -8789,7 +8861,8 @@
       engineNodes.gain.gain.setTargetAtTime(0, engineNodes.ctx.currentTime, 0.08);
       var nodes = engineNodes;
       setTimeout(function () {
-        try { nodes.osc1.stop(); nodes.osc2.stop(); } catch (e) {}
+        try { nodes.osc1.stop(); nodes.osc2.stop();
+          if (nodes.sub) nodes.sub.stop(); } catch (e) {}
       }, 350);
     } catch (err) {}
     engineNodes = null;
@@ -8800,6 +8873,8 @@
     var f = 42 + rpm / 15;
     engineNodes.osc1.frequency.setTargetAtTime(f, t, 0.05);
     engineNodes.osc2.frequency.setTargetAtTime(f * 0.5 + 2, t, 0.05);
+    if (engineNodes.sub)
+      engineNodes.sub.frequency.setTargetAtTime(f * 0.5, t, 0.05);
     engineNodes.filter.frequency.setTargetAtTime(
       320 + rpm * 0.16 + throttle * 500, t, 0.08);
     engineNodes.gain.gain.setTargetAtTime(
@@ -8979,10 +9054,13 @@
   var mirrorFrame = 0, centerMirrorFrame = 0;
   var mirrorCaptureCount = { center: 0, left: 0, right: 0 };
   function ensureMirrorTarget() {
+    /* espelho é render da cena inteira: no Desempenho ele é menor
+       (o vidro é pequeno na tela, 384px já lê o paredão tremendo)
+       p/ sobrar orçamento de quadro p/ os 120 fps */
     var cw = qualityMode === "high" ? 1024
-      : qualityMode === "auto" ? 768 : 512;
+      : qualityMode === "auto" ? 640 : 384;
     var sw = qualityMode === "high" ? 512
-      : qualityMode === "auto" ? 384 : 256;
+      : qualityMode === "auto" ? 320 : 192;
     [["center", cw], ["left", sw], ["right", sw]].forEach(function (cfg) {
       var kind = cfg[0], w = cfg[1], h = Math.round(w / 2);
       var view = mirrorViews[kind];
@@ -9004,16 +9082,24 @@
     });
   }
   var _mvPos = new THREE.Vector3(), _mvTarget = new THREE.Vector3();
+  var _mirrorEntry = { center: null, left: null, right: null };
+  var _mirrorHidden = [];
   function renderMirrorView(kind) {
-    var entry = null;
-    mirrorMeshes.forEach(function (m) {
-      if (m.kind === kind) entry = m;
-    });
+    var entry = _mirrorEntry[kind];
+    if (!entry) {
+      for (var mi = 0; mi < mirrorMeshes.length; mi++) {
+        if (mirrorMeshes[mi].kind === kind) entry = mirrorMeshes[mi];
+      }
+      _mirrorEntry[kind] = entry;
+    }
     if (!entry || !carModel) return false;
     ensureMirrorTarget();
     var view = mirrorViews[kind];
     if (!view) return false;
-    scene.updateMatrixWorld(true);
+    /* só a cadeia da carroceria precisa estar atual p/ posicionar a
+       câmera; o render atualiza o resto — updateMatrixWorld da cena
+       inteira por espelho era custo puro a 120 fps */
+    carBody.updateWorldMatrix(true, false);
     /* câmera no espelho, olhando p/ trás (espaço da carroceria) */
     if (kind === "center") {
       _mvPos.set(entry.center.x * 0.25, entry.center.y + 0.02,
@@ -9041,18 +9127,32 @@
     /* esconde só o GLB (cabine/vidro traseiro/portas tampavam a
        caçamba e a rua) e o motorista; caixa, subs, lona, LED,
        rodas e rua ficam — é o que o retrovisor mostra */
-    var hidden = [];
-    [carModel, steeringPivot, driverArms, charRoot].forEach(function (o) {
-      if (o && o.visible) { o.visible = false; hidden.push(o); }
-    });
-    mirrorMeshes.forEach(function (m) {
-      if (m.mesh.visible) { m.mesh.visible = false; hidden.push(m.mesh); }
-    });
+    var hidden = _mirrorHidden;
+    hidden.length = 0;
+    if (carModel && carModel.visible) {
+      carModel.visible = false; hidden.push(carModel);
+    }
+    if (steeringPivot && steeringPivot.visible) {
+      steeringPivot.visible = false; hidden.push(steeringPivot);
+    }
+    if (driverArms && driverArms.visible) {
+      driverArms.visible = false; hidden.push(driverArms);
+    }
+    if (charRoot && charRoot.visible) {
+      charRoot.visible = false; hidden.push(charRoot);
+    }
+    for (var hi = 0; hi < mirrorMeshes.length; hi++) {
+      if (mirrorMeshes[hi].mesh.visible) {
+        mirrorMeshes[hi].mesh.visible = false;
+        hidden.push(mirrorMeshes[hi].mesh);
+      }
+    }
     var prevRT = renderer.getRenderTarget();
     var prevShadowAuto = renderer.shadowMap.autoUpdate;
     var prevExposure = renderer.toneMappingExposure;
-    var prevLights = [hemi.intensity, key.intensity, rim.intensity,
-      fill.intensity, rearGlow.intensity, sideGlow.intensity];
+    var pl0 = hemi.intensity, pl1 = key.intensity, pl2 = rim.intensity,
+      pl3 = fill.intensity, pl4 = rearGlow.intensity,
+      pl5 = sideGlow.intensity;
     renderer.shadowMap.autoUpdate = false;
     /* cena noturna: captura BEM mais clara (exposição + luzes que
        já existem, sem mudar a contagem de luzes) p/ o reflexo ser
@@ -9070,11 +9170,11 @@
       renderer.setRenderTarget(prevRT);
       renderer.shadowMap.autoUpdate = prevShadowAuto;
       renderer.toneMappingExposure = prevExposure;
-      hemi.intensity = prevLights[0]; key.intensity = prevLights[1];
-      rim.intensity = prevLights[2]; fill.intensity = prevLights[3];
-      rearGlow.intensity = prevLights[4];
-      sideGlow.intensity = prevLights[5];
-      hidden.forEach(function (o) { o.visible = true; });
+      hemi.intensity = pl0; key.intensity = pl1;
+      rim.intensity = pl2; fill.intensity = pl3;
+      rearGlow.intensity = pl4; sideGlow.intensity = pl5;
+      for (var vi = 0; vi < hidden.length; vi++) hidden[vi].visible = true;
+      hidden.length = 0;
     }
     mirrorCaptureCount[kind]++;
     if (kind === "center" && mirrorCaptureCount.center % 30 === 1) {
@@ -9084,14 +9184,22 @@
     }
     return true;
   }
+  var mirrorSideTurn = 0, mirrorDoneAt = -1;
   function updateMirrors() {
     if (!mirrorMeshes.length) return;
+    /* subpassos de física chamam stepGame mais de uma vez por
+       quadro a 60 Hz: espelho só uma vez por quadro renderizado */
+    var tNow = performance.now();
+    if (tNow - mirrorDoneAt < 4) return;
+    mirrorDoneAt = tNow;
     mirrorFrame++;
-    var every = qualityMode === "high" ? 2
-      : qualityMode === "auto" ? 2 : 3;
+    /* um lateral por vez, alternando: metade do custo de render e
+       cada lado ainda atualiza ~30x/s a 120 fps — no vidro pequeno
+       não se percebe, e o orçamento vai p/ a taxa da tela */
+    var every = qualityMode === "high" ? 1 : 2;
     if (mirrorFrame % every !== 0) return;
-    renderMirrorView("left");
-    renderMirrorView("right");
+    mirrorSideTurn ^= 1;
+    renderMirrorView(mirrorSideTurn ? "left" : "right");
   }
   function updateCenterMirror() {
     var has = false;
@@ -9102,8 +9210,10 @@
     centerMirrorFrame++;
     var bassActive = driveLevel > 0.03 || shakeHit > 0.03 ||
       tremorAmp > 0.03;
-    var every = (gameMode === "play" && camMode === "fp") ||
-      bassActive ? 1
+    /* central a cada 2 quadros no Desempenho = 60x/s numa tela de
+       120 Hz: o sub tremendo continua legível e sobra GPU */
+    var every = qualityMode === "perf" ? 2
+      : (gameMode === "play" && camMode === "fp") || bassActive ? 1
       : qualityMode === "high" ? 1 : 2;
     if (centerMirrorFrame % every !== 0) return false;
     return renderMirrorView("center");
@@ -9265,6 +9375,11 @@
       });
     },
     get qualityMode() { return qualityMode; },
+    get perf() { return { fps: fpsNow, frameEmaMs: frameEmaMs,
+      refreshHz: Math.round(1000 / refreshMs), prScale: prScale,
+      pixelRatio: lastPixelRatio, drawCalls: lastDrawCalls,
+      triangles: lastTriangles, ghostQuality: ghostQuality }; },
+    get bassBands() { return bassBands; },
     setQuality: setQuality,
     get lonaOn() { return lonaOn; },
     setLona: setLona,
@@ -9427,6 +9542,12 @@
      começar a perder quadros, cai uma camada; se folgar, volta */
   var ghostQuality = 1, effGhosts = 3;   // 1 = teto do modo Desempenho
   var frameEmaMs = 16.7, qualityCooldownUntil = 0;
+  /* taxa real da tela medida pelo intervalo do rAF: o alvo é segurar
+     essa taxa (até 120 Hz) — Desempenho e Automática adaptam
+     resolução/desfoque pelo orçamento de quadro dela */
+  var refreshMs = 16.7, refreshSeen = 0;
+  var fpsFrames = 0, fpsWindowStart = 0, fpsNow = 0, fpsInfoAt = 0;
+  var lastDrawCalls = 0, lastTriangles = 0;
   function historyX(tSec) {
     if (!histCount) return x;
     var start = (histHead - histCount + HIST_N) % HIST_N;
@@ -9487,32 +9608,69 @@
       var dt = rawDt > 0 ? Math.min(0.08, rawDt) : 0;
       last = now;
       if (rawDt > 0 && rawDt < 1 && renderedPrev) {
-        frameEmaMs = frameEmaMs * 0.92 +
-          Math.min(rawDt * 1000, 100) * 0.08;
-        /* só o modo automático adapta: Alta e Desempenho são escolha
-           do usuário e ficam onde ele pôs */
-        if (qualityMode === "auto" && now > qualityCooldownUntil) {
-          if (frameEmaMs > 26) {
-            /* perdendo quadros de verdade: primeiro cai camada de
-               desfoque, depois a resolução em degraus pequenos
-               (piso 0,7x do teto) — sempre reversível */
+        var rawMs = rawDt * 1000;
+        frameEmaMs = frameEmaMs * 0.92 + Math.min(rawMs, 100) * 0.08;
+        /* menor intervalo visto = taxa da tela (8,3 ms = 120 Hz);
+           relaxa devagar p/ não travar num soluço de medição */
+        if (rawMs >= 4 && rawMs <= 20) {
+          if (refreshSeen < 30 || rawMs < refreshMs) {
+            refreshMs = refreshSeen < 30
+              ? Math.min(refreshMs, rawMs) : rawMs;
+          } else {
+            refreshMs += (rawMs - refreshMs) * 0.002;
+          }
+          refreshSeen++;
+          if (refreshMs < 8.2) refreshMs = 8.2;
+          if (refreshMs > 16.8) refreshMs = 16.8;
+        }
+        fpsFrames++;
+        if (!fpsWindowStart) fpsWindowStart = now;
+        if (now - fpsWindowStart >= 500) {
+          fpsNow = Math.round(fpsFrames * 1000 /
+            (now - fpsWindowStart));
+          fpsFrames = 0;
+          fpsWindowStart = now;
+          if (now - fpsInfoAt > 900) {
+            fpsInfoAt = now;
+            var fel = document.getElementById("fpsInfo");
+            if (fel) {
+              fel.textContent = "FPS: " + fpsNow + " · quadro " +
+                frameEmaMs.toFixed(1).replace(".", ",") +
+                " ms · tela ~" + Math.round(1000 / refreshMs) +
+                " Hz · " + lastDrawCalls + " desenhos · " +
+                Math.round(lastTriangles / 1000) + "k triângulos · " +
+                "resolução " +
+                lastPixelRatio.toFixed(2).replace(".", ",") + "×";
+            }
+          }
+        }
+        /* Desempenho e Automática adaptam mirando a taxa da tela:
+           perdendo quadro, cai desfoque e depois resolução em
+           degraus pequenos; sobrando, volta. Alta é fixa no máximo.
+           Em tela de 60 Hz o alvo é 16,7 ms e nada desce à toa. */
+        if (qualityMode !== "high" && now > qualityCooldownUntil &&
+            refreshSeen > 20) {
+          var budgetMs = refreshMs * 1.22;
+          var floorScale = qualityMode === "perf" ? 0.5 : 0.65;
+          if (frameEmaMs > budgetMs && frameEmaMs > refreshMs + 2.2) {
             if (ghostQuality > 0) ghostQuality--;
-            else if (prScale > 0.7) {
-              prScale = Math.max(0.7, prScale - 0.1);
+            else if (prScale > floorScale) {
+              prScale = Math.max(floorScale, prScale - 0.1);
               applyPixelRatio();
               lastRenderedX = null;
             }
-            qualityCooldownUntil = now + 1800;
-            frameEmaMs = 16.7;
-          } else if (frameEmaMs < 17.4) {
+            qualityCooldownUntil = now + 750;
+            frameEmaMs = refreshMs * 1.15;
+          } else if (frameEmaMs < refreshMs * 1.04) {
             if (prScale < 1) {
-              prScale = Math.min(1, prScale + 0.1);
+              prScale = Math.min(1, prScale + 0.08);
               applyPixelRatio();
               lastRenderedX = null;
-              qualityCooldownUntil = now + 3500;
-            } else if (ghostQuality < 3) {
+              qualityCooldownUntil = now + 3200;
+            } else if (ghostQuality <
+                (qualityMode === "perf" ? 1 : 3)) {
               ghostQuality++;
-              qualityCooldownUntil = now + 3000;
+              qualityCooldownUntil = now + 2800;
             }
           }
         }
@@ -9523,6 +9681,7 @@
       /* nada se movendo: nem física nem render — o quadro parado não
          custa CPU/GPU (qualquer toque, pulso ou aba acorda na hora) */
       if (sceneIdle()) { renderedPrev = false; return; }
+      renderer.info.reset();   // conta espelhos + sombra + principal
 
       if (auto) {
         autoTimer += dt;
@@ -9545,11 +9704,20 @@
       }
       if (hasTrack) { updateMeter(); updateProgress(); }
 
-      stepPhysics(dt);
-      var gameMoving = gameReady ? stepGame(dt, now) : false;
-      var lonaMoving = stepLona(dt);
-      var airMoving = stepAir(dt);
-      var openingsMoving = stepOpenings(dt);
+      /* simulação em subpassos de no máximo 1/120 s: a 120 Hz é um
+         passo por quadro; a 60 Hz são dois — a física anda igual
+         nas duas telas, sem tremida de dt variável */
+      var simSteps = Math.max(1, Math.min(10, Math.ceil(dt * 120)));
+      var simH = dt / simSteps;
+      var gameMoving = false, lonaMoving = false;
+      var airMoving = false, openingsMoving = false;
+      for (var sstep = 0; sstep < simSteps; sstep++) {
+        stepPhysics(simH);
+        if (gameReady && stepGame(simH, now)) gameMoving = true;
+        if (stepLona(simH)) lonaMoving = true;
+        if (stepAir(simH)) airMoving = true;
+        if (stepOpenings(simH)) openingsMoving = true;
+      }
       /* mapa de sombra no máximo ~7x/s enquanto ar/porta/tampa se
          movem (antes era todo quadro: microtravamento clássico) e
          uma vez no assentamento final */
@@ -9557,7 +9725,8 @@
       if (airMoving || openingsMoving || gameMoving) {
         if (now >= shadowNextAt) {
           renderer.shadowMap.needsUpdate = true;
-          shadowNextAt = now + 140;
+          shadowNextAt = now + (qualityMode === "perf" ? 210
+            : qualityMode === "auto" ? 160 : 120);
           shadowDirty = false;
           shadowJustUpdated = true;
         } else shadowDirty = true;
@@ -9754,6 +9923,8 @@
            da pancada pesaria demais no celular; o balanço é de poucos
            centímetros e a sombra parada não entrega */
         renderer.render(scene, camera);
+        lastDrawCalls = renderer.info.render.calls;
+        lastTriangles = renderer.info.render.triangles;
         lastRenderedX = x;
       }
       renderedPrev = needsRender;
