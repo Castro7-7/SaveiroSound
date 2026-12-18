@@ -12,6 +12,7 @@ Jogue em https://castro7-7.github.io/SaveiroSound/
 - Suspensão a ar independente (frente e traseira), com cambagem progressiva ao socar
 - Portas e tampa traseira que abrem ao tocar
 - Lona marítima que treme com as batidas
+- LED na caixa de som (liga/desliga e cor no Editar), brilhando com o grave
 - Controles de moleza, secura da pancada, amplificação do grave, desfoque e qualidade gráfica
 - Jogo: boneco andando em volta, 1ª/3ª pessoa e modo Livre, tela deitada (Deitar) e UI que some no olho
 - Interior do próprio modelo 3D: painel, bancos, console e volante originais do GLB, com o volante girando junto do esterço e as mãos nele
