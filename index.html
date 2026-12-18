@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>Saveiro Paredão 3D</title>
 <style>
@@ -654,6 +654,184 @@
     padding: 12px 14px; font-size: 13px; line-height: 1.4;
     white-space: pre-wrap; word-break: break-word;
   }
+
+  /* ================= INTERFACE BLACK + JOGO ================= */
+  body { color:#f2f2f6; background:radial-gradient(130% 95% at 50% 28%, #14141c 0%, #0a0a10 55%, #050507 100%); }
+  #gearBtn, #viewBtn { background:rgba(16,16,22,.88); box-shadow:0 6px 20px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.12); }
+  #gearBtn svg, #viewBtn svg { fill:#c4b5fd; }
+  #gearBtn.open { background:#5b21b6; }
+  .tool-btn { background:rgba(16,16,22,.9); color:#e9e4ff; box-shadow:0 6px 20px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.12); }
+  .tool-btn.open, .tool-btn.on { background:linear-gradient(180deg,#7c3aed,#4c1d95); color:#fff; box-shadow:0 10px 24px rgba(76,29,149,.55), inset 0 1px 0 rgba(255,255,255,.25); }
+  .tool-btn .dot, #autoBtn .dot { background:#3a3a46; box-shadow:inset 0 1px 2px rgba(0,0,0,.7); }
+  .sheet { background:rgba(12,12,17,.96); color:#f2f2f6; box-shadow:0 16px 40px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.1); }
+  .close-btn { background:#1e1e28; color:#c4b5fd; }
+  .close-btn:active { background:#2a2a38; }
+  .ctl-label, .ctl-val, .variant-label, .color-label, .count-display .num, .axle-name, #trackName { color:#f2f2f6; }
+  .ctl-label .word, .variant-state, .axle-val, .bass-meter .meter-label { color:#a78bfa; }
+  .sheet .ends, .sheet p, .count-display .num small, .count-display .cap, .variant-desc, .lona-desc, .time-label, #musicBtn small, #loadCard .load-credit { color:#9b9ba9; }
+  .ctl-slider::-webkit-slider-runnable-track, .mini-range::-webkit-slider-runnable-track { background:linear-gradient(90deg,#6d28d9,#a855f7); box-shadow:inset 0 1px 3px rgba(0,0,0,.7); }
+  .ctl-slider::-webkit-slider-thumb, .mini-range::-webkit-slider-thumb { background:#17171f; border-color:#8b5cf6; box-shadow:0 4px 12px rgba(0,0,0,.6); }
+  .ctl-slider::-moz-range-track, .mini-range::-moz-range-track { background:linear-gradient(90deg,#6d28d9,#a855f7); }
+  .ctl-slider::-moz-range-thumb, .mini-range::-moz-range-thumb { background:#17171f; border-color:#8b5cf6; }
+  #minusBtn, .preset-chip, #changeBtn, .axle-down { background:#1b1b24; color:#d8ccff; box-shadow:inset 0 0 0 1px rgba(167,139,250,.35); }
+  .preset-chip.active { background:linear-gradient(180deg,#7c3aed,#4c1d95); color:#fff; box-shadow:0 8px 18px rgba(76,29,149,.5); }
+  #plusBtn, .axle-up, #playBtn, #pulseBtn { background:linear-gradient(180deg,#7c3aed,#4c1d95); box-shadow:0 10px 22px rgba(76,29,149,.5), inset 0 1px 0 rgba(255,255,255,.25); }
+  .variant-btn { background:#16161e; color:#f2f2f6; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+  .variant-btn.selected { background:#1e1830; box-shadow:inset 0 0 0 2px #7c3aed, 0 8px 18px rgba(0,0,0,.5); }
+  .toggle-btn { background:#2a2a36; box-shadow:inset 0 1px 4px rgba(0,0,0,.7); }
+  .toggle-btn .knob { background:#e8e8f0; box-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .toggle-btn[aria-pressed="true"] { background:linear-gradient(180deg,#7c3aed,#4c1d95); }
+  .name-input { background:#12121a; border-color:rgba(167,139,250,.4); color:#fff; }
+  .name-input::placeholder { color:#6d6d7d; }
+  .name-input:focus { background:#0c0c12; border-color:#8b5cf6; box-shadow:0 0 0 4px rgba(124,58,237,.3); }
+  .swatch-btn.selected, .custom-color.selected { box-shadow:0 0 0 2px #0c0c12, 0 0 0 5px #8b5cf6, 0 4px 10px rgba(0,0,0,.6); }
+  #musicBtn, #player, #autoBtn, #airBtn { background:rgba(14,14,20,.92); color:#e9e4ff; box-shadow:0 10px 24px rgba(0,0,0,.55), inset 0 0 0 1px rgba(167,139,250,.35); }
+  #musicBtn svg, .volume-group svg { fill:#a78bfa; }
+  #autoBtn.on, #airBtn.open { background:linear-gradient(180deg,#7c3aed,#4c1d95); color:#fff; }
+  .meter-track { background:rgba(255,255,255,.1); box-shadow:inset 0 1px 3px rgba(0,0,0,.7); }
+  #meterFill { background:linear-gradient(90deg,#7c3aed,#e879f9); }
+  #meterTick { background:#fff; }
+  #hint { color:rgba(240,238,255,.94); background:rgba(5,5,9,.62); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+  .sheet .divider { background:rgba(255,255,255,.1); }
+  #loadCard { background:rgba(12,12,17,.96); box-shadow:0 18px 44px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.1); }
+  #loadCard .load-title { color:#f2f2f6; }
+  #loadText { color:#a78bfa; }
+  .load-track { background:rgba(255,255,255,.1); }
+  #loadBar { background:linear-gradient(90deg,#7c3aed,#e879f9); }
+
+  /* barra do jogo (topo, centro) */
+  #gameBar { position:fixed; top:calc(10px + env(safe-area-inset-top,0px)); left:50%; transform:translateX(-50%);
+    z-index:21; display:flex; gap:6px; }
+  .game-btn { min-height:42px; border:none; border-radius:21px; padding:0 13px; font:inherit; font-size:13.5px;
+    font-weight:900; cursor:pointer; display:flex; align-items:center; gap:6px; white-space:nowrap;
+    background:rgba(14,14,20,.9); color:#e9e4ff;
+    box-shadow:0 6px 20px rgba(0,0,0,.55), inset 0 0 0 1px rgba(167,139,250,.4);
+    transition:transform .12s ease, background .2s; }
+  .game-btn svg { width:17px; height:17px; fill:currentColor; flex:none; }
+  .game-btn:active { transform:scale(.94); }
+  .game-btn.on { background:linear-gradient(180deg,#7c3aed,#4c1d95); color:#fff; }
+  /* ocultar UI: sempre acessível, discreto */
+  #hideUiBtn { position:fixed; top:calc(110px + env(safe-area-inset-top,0px)); right:10px; z-index:60;
+    width:38px; height:38px; border:none; border-radius:50%; cursor:pointer; display:grid; place-items:center;
+    background:rgba(14,14,20,.72); color:#c4b5fd;
+    box-shadow:0 4px 14px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.14); }
+  #hideUiBtn svg { width:19px; height:19px; fill:currentColor; }
+  #hideUiBtn:active { transform:scale(.92); }
+  body.ui-hidden #topLeft, body.ui-hidden #gearBtn, body.ui-hidden #viewBtn,
+  body.ui-hidden #gameBar, body.ui-hidden #bottomStack, body.ui-hidden .sheet,
+  body.ui-hidden #hint, body.ui-hidden #footUI, body.ui-hidden #driveUI,
+  body.ui-hidden #speedo, body.ui-hidden #actionBtn { display:none !important; }
+  body.ui-hidden #hideUiBtn { opacity:.45; }
+  body.ui-hidden #hideUiBtn:active { opacity:1; }
+  /* joystick invisível dinâmico (UI oculta): só um anel quase transparente */
+  #ghostJoy { position:fixed; z-index:8; width:104px; height:104px; border-radius:50%; pointer-events:none;
+    border:2px solid rgba(255,255,255,.16); background:rgba(255,255,255,.03);
+    transform:translate(-50%,-50%); display:none; }
+  #ghostJoyKnob { position:absolute; left:50%; top:50%; width:42px; height:42px; border-radius:50%;
+    background:rgba(255,255,255,.14); transform:translate(-50%,-50%); }
+  #toast { position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px); z-index:70; max-width:min(92vw,460px); text-align:center;
+    background:rgba(8,8,12,.92); color:#f0eeff; font-size:13px; font-weight:700; line-height:1.4;
+    padding:10px 16px; border-radius:14px; box-shadow:inset 0 0 0 1px rgba(167,139,250,.45), 0 12px 30px rgba(0,0,0,.6);
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+
+  /* controles de jogo visíveis */
+  #footUI, #driveUI { display:none; }
+  body.playing #footUI { display:block; }
+  body.driving #footUI { display:none; }
+  body.driving #driveUI { display:block; }
+  #joy { position:fixed; left:16px; z-index:15; width:118px; height:118px; border-radius:50%;
+    bottom:calc(var(--dock-h,124px) + 16px); touch-action:none;
+    background:radial-gradient(circle, rgba(20,20,28,.55) 0 58%, rgba(14,14,20,.78) 100%);
+    box-shadow:inset 0 0 0 2px rgba(167,139,250,.4), 0 10px 26px rgba(0,0,0,.5); }
+  #joy::before, #joy::after { content:""; position:absolute; background:rgba(255,255,255,.08); }
+  #joy::before { left:50%; top:12px; bottom:12px; width:1px; }
+  #joy::after { top:50%; left:12px; right:12px; height:1px; }
+  #joyKnob { position:absolute; left:50%; top:50%; width:52px; height:52px; border-radius:50%;
+    transform:translate(-50%,-50%); pointer-events:none;
+    background:radial-gradient(circle at 38% 32%, #3b3b4a, #17171f 72%);
+    box-shadow:inset 0 0 0 2px rgba(167,139,250,.65), 0 6px 16px rgba(0,0,0,.6); }
+  .round-game-btn { position:fixed; z-index:15; border:none; cursor:pointer; font:inherit; font-weight:900;
+    color:#e9e4ff; background:rgba(14,14,20,.88); touch-action:none;
+    box-shadow:0 8px 22px rgba(0,0,0,.55), inset 0 0 0 1px rgba(167,139,250,.45);
+    display:grid; place-items:center; transition:transform .1s ease, background .15s; }
+  .round-game-btn:active, .round-game-btn.held { background:linear-gradient(180deg,#7c3aed,#4c1d95); color:#fff; transform:scale(.94); }
+  #runBtn { right:16px; width:72px; height:72px; border-radius:50%; font-size:13px;
+    bottom:calc(var(--dock-h,124px) + 16px); }
+  #actionBtn { position:fixed; z-index:16; left:50%; transform:translateX(-50%);
+    bottom:calc(var(--dock-h,124px) + 14px); min-height:50px; padding:0 22px; border:none; border-radius:25px;
+    font:inherit; font-size:15px; font-weight:900; cursor:pointer; display:none; align-items:center; gap:8px;
+    background:linear-gradient(180deg,#8b5cf6,#5b21b6); color:#fff;
+    box-shadow:0 14px 32px rgba(76,29,149,.6), inset 0 1px 0 rgba(255,255,255,.3); }
+  #actionBtn.show { display:flex; }
+  #actionBtn:active { transform:translateX(-50%) scale(.95); }
+  .steer-btn { width:66px; height:66px; border-radius:50%; font-size:26px;
+    bottom:calc(var(--dock-h,124px) + 18px); }
+  #steerL { left:16px; } #steerR { left:94px; }
+  .pedal { width:74px; height:96px; border-radius:18px; font-size:13px; flex-direction:column; gap:2px;
+    bottom:calc(var(--dock-h,124px) + 14px); }
+  .pedal small { font-size:10px; font-weight:800; opacity:.75; }
+  #pedalBrake { right:100px; } #pedalGas { right:16px; height:116px; }
+  #speedo { position:fixed; z-index:15; left:50%; transform:translateX(-50%);
+    bottom:calc(var(--dock-h,124px) + 14px); display:none; align-items:baseline; gap:5px;
+    background:rgba(10,10,15,.85); color:#fff; border-radius:16px; padding:7px 16px;
+    box-shadow:inset 0 0 0 1px rgba(167,139,250,.45), 0 10px 24px rgba(0,0,0,.5);
+    font-variant-numeric:tabular-nums; }
+  body.driving #speedo { display:flex; }
+  #speedo b { font-size:26px; font-weight:900; line-height:1; }
+  #speedo span { font-size:11px; font-weight:800; color:#a78bfa; }
+  body.driving #actionBtn { bottom:calc(var(--dock-h,124px) + 76px); }
+  #gearCluster { position:fixed; z-index:15; left:50%; transform:translateX(-50%);
+    bottom:calc(var(--dock-h,124px) + 132px); display:none; align-items:center; gap:6px; }
+  body.driving #gearCluster { display:flex; }
+  body.ui-hidden #gearCluster { display:none !important; }
+  .gear-btn { width:46px; height:46px; border-radius:50%; font-size:20px; position:static; }
+  #gearVal { min-width:52px; text-align:center; font-size:24px; font-weight:900; color:#fff;
+    background:rgba(10,10,15,.88); border-radius:14px; padding:6px 0;
+    box-shadow:inset 0 0 0 1px rgba(167,139,250,.5); font-variant-numeric:tabular-nums; }
+  #gearVal small { display:block; font-size:9px; font-weight:800; color:#a78bfa; letter-spacing:.08em; }
+
+  /* celular deitado: UI compacta nas bordas, jogo livre no meio */
+  @media (orientation:landscape) and (max-height:520px) {
+    #gameBar { top:calc(6px + env(safe-area-inset-top,0px)); }
+    .game-btn, .tool-btn { min-height:36px; font-size:12.5px; padding:0 10px; }
+    #topLeft { top:calc(6px + env(safe-area-inset-top,0px)); left:8px; }
+    #gearBtn { top:calc(6px + env(safe-area-inset-top,0px)); right:8px; width:38px; height:38px; }
+    #viewBtn { top:calc(50px + env(safe-area-inset-top,0px)); right:8px; width:38px; height:38px; }
+    #hideUiBtn { top:calc(94px + env(safe-area-inset-top,0px)); right:8px; width:34px; height:34px; }
+    #hint { top:calc(48px + env(safe-area-inset-top,0px)); }
+    #bottomStack { left:50%; right:auto; transform:translateX(-50%); width:min(440px,46vw);
+      max-width:none; margin:0; gap:5px; padding:4px 6px calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .big-btn { min-height:42px; font-size:13.5px; border-radius:13px; }
+    #musicBtn { min-height:36px; font-size:13.5px; border-radius:12px; }
+    #player { padding:5px 8px 6px; border-radius:13px; }
+    #playBtn { width:36px; height:36px; }
+    .sheet { top:8px !important; bottom:8px !important; width:min(262px,42vw) !important;
+      max-height:none !important; }
+    #editPanel { left:8px !important; right:auto !important; }
+    #panel, #airPanel { right:8px !important; left:auto !important; }
+    #joy { left:14px; bottom:14px; width:108px; height:108px; }
+    #runBtn { right:14px; bottom:14px; width:64px; height:64px; }
+    .steer-btn { bottom:16px; width:60px; height:60px; }
+    #steerL { left:14px; } #steerR { left:84px; }
+    .pedal { bottom:12px; width:66px; height:82px; }
+    #pedalBrake { right:90px; } #pedalGas { right:14px; height:98px; }
+    #actionBtn { bottom:calc(var(--dock-h,96px) + 8px); min-height:44px; font-size:14px; }
+    body.driving #actionBtn { bottom:calc(var(--dock-h,96px) + 8px); }
+    #speedo { bottom:calc(var(--dock-h,96px) + 62px); padding:5px 13px; }
+    #gearCluster { bottom:calc(var(--dock-h,96px) + 112px); }
+    .gear-btn { width:40px; height:40px; }
+    #gearVal { font-size:20px; min-width:46px; }
+    #speedo b { font-size:21px; }
+  }
+  @media (max-width:560px) and (orientation:portrait) {
+    #gameBar { top:calc(58px + env(safe-area-inset-top,0px)); }
+    #hint { top:calc(106px + env(safe-area-inset-top,0px)) !important;
+      left:10px; transform:none; text-align:left;
+      max-width:calc(100vw - 76px); }
+    .game-btn { min-height:38px; font-size:12.5px; padding:0 10px; }
+  }
 </style>
 </head>
 <body>
@@ -927,6 +1105,50 @@
      nem socado no máximo. Ou toque na tampa e nas portas p/ abrir — rodas
      plantadas em qualquer altura.</p>
 </section>
+
+
+<div id="gameBar" role="group" aria-label="Modos do jogo">
+  <button id="modeBtn" class="game-btn on" aria-pressed="true"
+          aria-label="Alternar entre jogar com o boneco e orbitar livre">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 2zm7 7.2-4.2 1-1 4.3 2.4 5.6a1.6 1.6 0 0 1-2.9 1.3L10.6 15l-2.7 6.4a1.6 1.6 0 0 1-3-1.2l3.4-8.1.8-3.6-3.4 2.3a1.6 1.6 0 1 1-1.8-2.6l5-3.4c.4-.3 1-.4 1.5-.3l7.6 1.8a1.6 1.6 0 1 1-.7 3.1z"/></svg>
+    <span id="modeLabel">Jogar</span>
+  </button>
+  <button id="camBtn" class="game-btn" aria-pressed="false"
+          aria-label="Alternar câmera: terceira ou primeira pessoa">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5A7.5 7.5 0 1 0 19.5 12h-2.2A5.3 5.3 0 1 1 12 6.7V4.5zM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg>
+    <span id="camLabel">3ª pessoa</span>
+  </button>
+  <button id="fsBtn" class="game-btn" aria-label="Tela cheia deitada (paisagem)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM4 15h2v3h3v2H4v-5zm14 0h2v5h-5v-2h3v-3z"/></svg>
+    <span>Deitar</span>
+  </button>
+</div>
+
+<button id="hideUiBtn" aria-pressed="false" aria-label="Ocultar a interface e deixar só o jogo">
+  <svg id="eyeOpen" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c5 0 9.3 3 11 7-1.7 4-6 7-11 7S2.7 16 1 12c1.7-4 6-7 11-7zm0 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0-2a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+  <svg id="eyeClosed" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M3.3 2 2 3.3 6.6 8C4 9.4 2.2 10.9 1 12c1.7 4 6 7 11 7 1.9 0 3.7-.4 5.3-1.1l2.4 2.4 1.3-1.3L3.3 2zM12 17c-3.9 0-7.4-2.2-9-5 .7-1.3 2-2.6 3.7-3.6l2.2 2.2A4.5 4.5 0 0 0 16.4 15l2 2c-1.9.6-4 1-6.4 0zm5.5-4.9 5.5 5.5c.4-.5.7-1 1-1.6-.8-1.9-2.3-3.5-4.3-4.7l-2.2.8z"/></svg>
+</button>
+
+<div id="ghostJoy" aria-hidden="true"><div id="ghostJoyKnob"></div></div>
+<div id="toast" role="status"></div>
+
+<div id="footUI">
+  <div id="joy" aria-label="Joystick para andar"><div id="joyKnob"></div></div>
+  <button id="runBtn" class="round-game-btn" aria-label="Segure para correr">Correr</button>
+</div>
+<div id="driveUI">
+  <button id="steerL" class="round-game-btn steer-btn" aria-label="Virar para a esquerda">◀</button>
+  <button id="steerR" class="round-game-btn steer-btn" aria-label="Virar para a direita">▶</button>
+  <button id="pedalBrake" class="round-game-btn pedal" aria-label="Frear">FREIO<small>parar</small></button>
+  <button id="pedalGas" class="round-game-btn pedal" aria-label="Acelerar">ACELERAR<small>▲</small></button>
+</div>
+<div id="gearCluster" role="group" aria-label="Câmbio manual de 5 marchas">
+  <button id="gearDown" class="round-game-btn gear-btn" aria-label="Descer marcha">−</button>
+  <div id="gearVal" aria-label="Marcha atual"><span id="gearNum">N</span><small>MARCHA</small></div>
+  <button id="gearUp" class="round-game-btn gear-btn" aria-label="Subir marcha">+</button>
+</div>
+<div id="speedo" aria-hidden="true"><b id="speedVal">0</b><span>km/h</span></div>
+<button id="actionBtn" aria-label="Entrar na Saveiro"><span id="actionLabel">Entrar na Saveiro</span></button>
 
 <div id="hint">Toque na tampa e nas portas p/ abrir</div>
 
@@ -1210,25 +1432,26 @@
   bgCanvas.width = 16; bgCanvas.height = 512;
   var bgCtx = bgCanvas.getContext("2d");
   var bgGrad = bgCtx.createLinearGradient(0, 0, 0, 512);
-  bgGrad.addColorStop(0, "#0a0d2c");
-  bgGrad.addColorStop(0.52, "#221647");
-  bgGrad.addColorStop(0.78, "#3d1e52");
-  bgGrad.addColorStop(1, "#17102e");
+  bgGrad.addColorStop(0, "#030308");
+  bgGrad.addColorStop(0.52, "#0b0a18");
+  bgGrad.addColorStop(0.78, "#17102a");
+  bgGrad.addColorStop(1, "#07070d");
   bgCtx.fillStyle = bgGrad;
   bgCtx.fillRect(0, 0, 16, 512);
   var bgTex = new THREE.CanvasTexture(bgCanvas);
   bgTex.colorSpace = THREE.SRGBColorSpace;
   scene.background = bgTex;
-  scene.fog = new THREE.Fog(0x1c1438, 17, 40);
+  scene.fog = new THREE.Fog(0x07070f, 26, 85);
 
-  var hemi = new THREE.HemisphereLight(0x7d90e8, 0x1c0f30, 0.42);
+  var hemi = new THREE.HemisphereLight(0x8d9be8, 0x14101f, 0.5);
   scene.add(hemi);
   var key = new THREE.DirectionalLight(0xfff0da, 2.15);
   key.position.set(4.5, 7.5, 3.5);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);   // abre em Desempenho
-  key.shadow.camera.left = -5.5; key.shadow.camera.right = 5.5;
-  key.shadow.camera.top = 5.5; key.shadow.camera.bottom = -5.5;
+  key.shadow.camera.left = -7; key.shadow.camera.right = 7;
+  key.shadow.camera.top = 7; key.shadow.camera.bottom = -7;
+  scene.add(key.target);
   key.shadow.camera.far = 30;
   key.shadow.bias = -0.0004;
   key.shadow.radius = 4;
@@ -1291,10 +1514,14 @@
                    plantadas no chão (não acompanham a carroceria)
      A altura da carroceria é um parâmetro único (suspensionHeight):
      é nele que o sistema de suspensão a ar vai mexer na próxima etapa. */
+  var carRoot = new THREE.Group();   // a Saveiro inteira (dirigir move ele)
+  scene.add(carRoot);
   var carBody = new THREE.Group();
-  scene.add(carBody);
+  carRoot.add(carBody);
   var carWheels = new THREE.Group();
-  scene.add(carWheels);
+  carRoot.add(carWheels);
+  carRoot.add(rearGlow);             // brilhos acompanham o carro
+  carRoot.add(sideGlow);
   /* suspensão a ar INDEPENDENTE por eixo: cada eixo tem alvo, altura
      real e velocidade próprios, perseguindo o alvo com mola amortecida
      e assentando com leve balanço. A carroceria inclina de verdade:
@@ -2019,7 +2246,9 @@
         pivot.name = "wheelPivot " + name;
         pivot.position.copy(wc);
         carWheels.add(pivot);
-        pivot.attach(node);            // mantém a posição no mundo
+        var spin = new THREE.Group();  // giro da roda ao dirigir
+        pivot.add(spin);
+        spin.attach(node);             // mantém a posição no mundo
         pivot.scale.setScalar(1.08);   // roda um pouco maior (paredão)
         /* pneu encostando EXATAMENTE no asfalto (y=0): o centro do eixo
            fica a um raio escalado do chão — nem afundado (a carroceria
@@ -2030,7 +2259,7 @@
         wheelLift += newY - wc.y;
         wheelLiftN++;
         pivot.position.y = newY;
-        wheelPivots.push({ pivot: pivot, name: name, radius: radius,
+        wheelPivots.push({ pivot: pivot, spin: spin, name: name, radius: radius,
           front: name.indexOf("_F") >= 0,
           side: wc.x < 0 ? -1 : 1,
           baseX: pivot.position.x, baseY: newY,
@@ -2088,6 +2317,7 @@
       pivot.add(dProxy);
     });
     applyOpenings();
+    if (typeof buildInteriorExtras === "function") buildInteriorExtras();
 
     /* distância entre eixos real do modelo: é ela que transforma a
        diferença frente/traseira em inclinação da carroceria */
@@ -2126,32 +2356,78 @@
 
   /* ---------- encontro noturno: asfalto, postes, prédios ao fundo ---------- */
   var asphaltTex = canvasTex(512, 512, function (g, w, h) {
-    var grad = g.createRadialGradient(256, 256, 40, 256, 256, 256);
-    grad.addColorStop(0, "#28243e");
-    grad.addColorStop(0.55, "#1a1730");
-    grad.addColorStop(1, "#100d20");
-    g.fillStyle = grad; g.fillRect(0, 0, w, h);
-    for (var i = 0; i < 2600; i++) {
-      g.fillStyle = "rgba(255,255,255," + Math.random() * 0.07 + ")";
-      g.fillRect(Math.random() * w, Math.random() * h, 1.6, 1.6);
+    g.fillStyle = "#1d1d26"; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 9000; i++) {
+      var v = Math.random();
+      g.fillStyle = v < 0.5 ? "rgba(255,255,255," + Math.random() * 0.09 + ")"
+        : "rgba(0,0,0," + Math.random() * 0.35 + ")";
+      g.fillRect(Math.random() * w, Math.random() * h, 1.8, 1.8);
+    }
+    g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 3;
+    g.strokeRect(0, 0, w, h);          // junta de dilatação do piso
+    g.strokeStyle = "rgba(255,255,255,.05)"; g.lineWidth = 1;
+    for (var c = 0; c < 7; c++) {      // rachaduras finas
+      g.beginPath();
+      var cx = Math.random() * w, cy = Math.random() * h;
+      g.moveTo(cx, cy);
+      for (var seg = 0; seg < 5; seg++) {
+        cx += (Math.random() - 0.5) * 90; cy += (Math.random() - 0.5) * 90;
+        g.lineTo(cx, cy);
+      }
+      g.stroke();
     }
   });
-  var asphalt = new THREE.Mesh(new THREE.CircleGeometry(30, 48),
-    new THREE.MeshStandardMaterial({ map: asphaltTex, color: 0x6f6a88,
-      roughness: 0.94, metalness: 0.0, envMapIntensity: 0.1 }));
+  asphaltTex.wrapS = asphaltTex.wrapT = THREE.RepeatWrapping;
+  asphaltTex.repeat.set(15, 15);
+  var asphalt = new THREE.Mesh(new THREE.CircleGeometry(58, 56),
+    new THREE.MeshStandardMaterial({ map: asphaltTex, color: 0x6e6e7e,
+      roughness: 0.94, metalness: 0.0, envMapIntensity: 0.12 }));
   asphalt.rotation.x = -Math.PI / 2;
   asphalt.position.y = 0;
   asphalt.receiveShadow = true;
   scene.add(asphalt);
-  /* faixas da vaga */
-  [-1.35, 1.35].forEach(function (lx) {
-    var line = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 6.4),
-      new THREE.MeshBasicMaterial({ color: 0xcfd4e8, transparent: true,
-        opacity: 0.28 }));
-    line.rotation.x = -Math.PI / 2;
-    line.position.set(lx, 0.004, 0.4);
-    scene.add(line);
-  });
+  /* faixas pintadas: vaga da Saveiro + fileiras de vagas nas bordas,
+     tudo numa malha só (barato) */
+  (function paintLines() {
+    var pos = [];
+    function quad(cx, cz, w, l) {
+      var x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - l / 2, z1 = cz + l / 2;
+      pos.push(x0, 0.006, z0, x1, 0.006, z0, x1, 0.006, z1,
+               x0, 0.006, z0, x1, 0.006, z1, x0, 0.006, z1);
+    }
+    quad(-1.35, 0.4, 0.1, 6.4); quad(1.35, 0.4, 0.1, 6.4);
+    quad(0, 3.6, 2.8, 0.1);
+    for (var side = -1; side <= 1; side += 2) {
+      for (var z = -24; z <= 24; z += 2.7) quad(side * 23.4, z, 5.2, 0.1);
+      quad(side * 20.8, 0, 0.12, 51);
+      for (var x = -24; x <= 24; x += 2.7) quad(x, side * 23.4, 0.1, 5.2);
+      quad(0, side * 20.8, 51, 0.12);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position",
+      new THREE.Float32BufferAttribute(pos, 3));
+    var lines = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      color: 0xdfe3f2, transparent: true, opacity: 0.3,
+      depthWrite: false }));
+    lines.renderOrder = 1;
+    scene.add(lines);
+    /* meio-fio do estacionamento com fita neon roxa discreta */
+    var curbMat = new THREE.MeshStandardMaterial({ color: 0x2a2a34,
+      roughness: 0.9, envMapIntensity: 0.1 });
+    var neonMat = new THREE.MeshBasicMaterial({ color: 0x6d28d9 });
+    [[0, -26.9, 54.4, 0.35], [0, 26.9, 54.4, 0.35],
+     [-26.9, 0, 0.35, 54.4], [26.9, 0, 0.35, 54.4]].forEach(function (c) {
+      var curb = new THREE.Mesh(new THREE.BoxGeometry(c[2], 0.2, c[3]), curbMat);
+      curb.position.set(c[0], 0.1, c[1]);
+      curb.receiveShadow = true;
+      scene.add(curb);
+      var neon = new THREE.Mesh(
+        new THREE.BoxGeometry(c[2] === 0.35 ? 0.08 : c[2], 0.035,
+          c[3] === 0.35 ? 0.08 : c[3]), neonMat);
+      neon.position.set(c[0], 0.215, c[1]);
+      scene.add(neon);
+    });
+  })();
   var glowTex = canvasTex(128, 128, function (g) {
     var grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
     grad.addColorStop(0, "rgba(255,240,210,1)");
@@ -2159,9 +2435,10 @@
     grad.addColorStop(1, "rgba(255,214,150,0)");
     g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
   });
-  [[-7.5, -6], [8, -3.5], [-8.5, 5.5], [7.5, 7]].forEach(function (p) {
+  [[-9, -9], [9, -9], [-9, 9], [9, 9], [-18, 0], [18, 0], [0, -18], [0, 18]].forEach(function (p) {
     var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 4.6, 8),
       trimMat);
+    pole.castShadow = true;
     pole.position.set(p[0], 2.3, p[1]);
     scene.add(pole);
     var bulbM = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10),
@@ -2175,9 +2452,9 @@
     scene.add(glow);
   });
   var buildingMat = new THREE.MeshStandardMaterial({
-    color: 0x171430, roughness: 0.9, envMapIntensity: 0.08 });
+    color: 0x0d0d16, roughness: 0.9, envMapIntensity: 0.08 });
   var windowTex = canvasTex(128, 256, function (g, w, h) {
-    g.fillStyle = "#171430"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#0d0d16"; g.fillRect(0, 0, w, h);
     for (var yy = 12; yy < h - 10; yy += 22) {
       for (var xx = 10; xx < w - 10; xx += 20) {
         if (Math.random() < 0.42) {
@@ -2190,11 +2467,12 @@
     g.globalAlpha = 1;
   });
   var buildingFaceMat = new THREE.MeshBasicMaterial({ map: windowTex });
-  [[-11, -15, 4.5, 9], [-4, -17, 5, 12], [4.5, -16, 4, 8], [11.5, -14, 5, 10],
-   [-15, -4, 4, 7], [15.5, 2, 4.5, 8.5]].forEach(function (b) {
+  [[-24, -40, 9, 17], [-8, -44, 10, 22], [9, -42, 8, 15], [25, -38, 10, 19],
+   [-42, -12, 8, 13], [43, 4, 9, 16], [-38, 18, 9, 14], [20, 42, 10, 18],
+   [-14, 44, 9, 15]].forEach(function (b) {
     var mats = [buildingMat, buildingMat, buildingMat, buildingMat,
       buildingFaceMat, buildingMat];
-    var bm = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 4), mats);
+    var bm = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 7), mats);
     bm.position.set(b[0], b[3] / 2 - 0.1, b[1]);
     scene.add(bm);
   });
@@ -3251,6 +3529,9 @@
   var lastRenderedX = null;   // null = força o próximo render
 
   function placeCamera() {
+    camera.up.set(0, 1, 0);            // cena sempre em pé
+    if (typeof gamePlaceCamera === "function" && gameReady &&
+        gameMode !== "orbit") { gamePlaceCamera(); return; }
     var sp = Math.sin(camPol), cp = Math.cos(camPol);
     camera.position.set(
       lookCur.x + Math.sin(camAz) * sp * camDist,
@@ -3478,6 +3759,7 @@
   }
   function setZoomFixed(on) {
     zoomFixed = !!on;
+    if (typeof syncOrbitTargets === "function") syncOrbitTargets();
     if (zoomFixed) {
       zoomDist = 3.5;                   // close na caçamba cheia de subs
       targetDist = zoomDist;
@@ -3503,6 +3785,9 @@
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h);
+    if (!gameReady || gameMode === "orbit") {
+      if (camera.fov !== 38) { camera.fov = 38; camera.updateProjectionMatrix(); }
+    }
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     layoutGrid(false);                  // reenquadra p/ o novo tamanho de tela
@@ -3515,6 +3800,8 @@
     if (bs) {
       document.documentElement.style.setProperty(
         "--sheet-bottom", (bs.offsetHeight + 8) + "px");
+      document.documentElement.style.setProperty(
+        "--dock-h", bs.offsetHeight + "px");
     }
   }
   function updatePanelFraming() {
@@ -3591,6 +3878,7 @@
     return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
   }
   container.addEventListener("pointerdown", function (e) {
+    if (gameReady && gameMode !== "orbit") { gamePointerDown(e); return; }
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (e.isPrimary) resetPointers();  // resíduo de gesto morto some aqui
     pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
@@ -3607,6 +3895,7 @@
     lastRenderedX = null;               // acorda o render na hora
   });
   container.addEventListener("pointermove", function (e) {
+    if (gameReady && gameMode !== "orbit") { gamePointerMove(e); return; }
     if (!pointers[e.pointerId]) return;
     if (e.pointerType === "mouse" && e.buttons === 0) {
       resetPointers();                  // soltou fora e o up se perdeu
@@ -3644,6 +3933,7 @@
     return false;
   }
   function endDrag(e) {
+    if (gameReady && gameMode !== "orbit") { gamePointerUp(e); return; }
     if (!e || e.pointerId == null || !pointers[e.pointerId]) return;
     var wasTap = false;
     if (e.type === "pointerup" && tapInfo &&
@@ -3695,6 +3985,12 @@
   });
   container.addEventListener("wheel", function (e) {
     e.preventDefault();
+    if (gameReady && gameMode !== "orbit") {
+      playCamDist = Math.max(2.4, Math.min(9,
+        playCamDist * (e.deltaY > 0 ? 1.1 : 0.9)));
+      lastRenderedX = null;
+      return;
+    }
     if (zoomFixed) setZoomFixed(false);
     targetDist = Math.max(3.1, Math.min(14,
       targetDist * (e.deltaY > 0 ? 1.09 : 0.92)));
@@ -4459,6 +4755,1520 @@
     }
   }
 
+  /* ================= JOGO: boneco, câmera e dirigir =================
+     Modos: "play" (boneco a pé / dirigindo, 3ª ou 1ª pessoa) e
+     "orbit" (livre, p/ montar o som como antes). O som, a suspensão
+     a ar, portas, tampa e lona funcionam igual em todos os modos. */
+  var gameReady = false;
+  var gameMode = "play";            // "play" | "orbit"
+  var camMode = "tp";               // "tp" 3ª pessoa | "fp" 1ª pessoa
+  var driving = false;
+  var uiHidden = false;
+  var BOUND = 25.4;                 // limite do estacionamento (meio-fio)
+  var obstacles = [];               // {x,z,r} postes e cones
+  var charX = 2.7, charZ = 3.1, charYaw = -2.42;
+  var charVX = 0, charVZ = 0, charSpeed = 0, walkPhase = 0;
+  var carX = 0, carZ = 0, carYaw = 0, carSpeed = 0, carAccelSm = 0;
+  var steerAngle = 0, wheelSpin = 0;
+  var drivePitch = 0, driveRoll = 0;
+  var camYaw = -2.42, camPitch = 0.24;
+  var playCamDist = 4.4, driveCamDist = 7.8;
+  var camSnap = true, nearDoor = false, nearDoorSide = "doorL", lastShadowFocus = { x: 99, z: 99 };
+  var joyVec = { x: 0, y: 0 };
+  var keysDown = {};
+  var runHeld = false;
+  var driveBtn = { gas: false, brake: false, left: false, right: false };
+  var hiddenDrive = { steer: 0, gas: false, brake: false };
+  var testDrive = null;             // só p/ conferência (__sub)
+  var toastTimer = 0;
+  var lastGameActivity = performance.now();
+  window.addEventListener("pointerdown", function () {
+    lastGameActivity = performance.now();
+  }, true);
+  window.addEventListener("keydown", function () {
+    lastGameActivity = performance.now();
+  }, true);
+  /* parado de verdade (sem andar, dirigir, olhar nem painel mexendo)
+     a cena dorme igual ao modo Livre: quadro parado não custa nada;
+     qualquer toque, tecla, música ou pulso acorda na hora */
+  function gameIsIdle() {
+    if (performance.now() - lastGameActivity < 2200) return false;
+    if (camSnap) return false;
+    if (Math.abs(viewOffXT - viewOffX) > 0.5 ||
+        Math.abs(viewOffYT - viewOffY) > 0.5 ||
+        Math.abs(panelDistFactorT - panelDistFactor) > 0.002) return false;
+    if (driving) {
+      return Math.abs(carSpeed) < 0.02 && !driveBtn.gas &&
+        !driveBtn.brake && !hiddenDrive.gas && !hiddenDrive.brake &&
+        !testDrive;
+    }
+    return charSpeed < 0.05 && Math.hypot(joyVec.x, joyVec.y) < 0.02 &&
+      !keysDown.KeyW && !keysDown.KeyA && !keysDown.KeyS && !keysDown.KeyD &&
+      !keysDown.ArrowUp && !keysDown.ArrowDown &&
+      !keysDown.ArrowLeft && !keysDown.ArrowRight;
+  }
+
+  function showToast(msg, ms) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); },
+      ms || 3400);
+  }
+  function clampNum(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function angLerp(a, b, t) {
+    var d = (b - a) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  }
+  function carLocal(x, z) {
+    var dx = x - carX, dz = z - carZ;
+    var c = Math.cos(carYaw), s = Math.sin(carYaw);
+    return { x: dx * c - dz * s, z: dx * s + dz * c };
+  }
+  function carWorld(lx, lz) {
+    var c = Math.cos(carYaw), s = Math.sin(carYaw);
+    return { x: carX + lx * c + lz * s, z: carZ - lx * s + lz * c };
+  }
+  function syncOrbitTargets() {
+    var b = carWorld(0, 0.38), d = carWorld(0, 1.24);
+    BASE_LOOK.set(b.x, 0.66, b.z);
+    BED_LOOK.set(d.x, 0.95, d.z);
+  }
+
+  /* ---------- boneco articulado (frente = +Z local) ---------- */
+  var charRoot = new THREE.Group();
+  scene.add(charRoot);
+  var charParts = {};
+  (function buildCharacter() {
+    var skin = new THREE.MeshStandardMaterial({ color: 0xc68863,
+      roughness: 0.65, envMapIntensity: 0.35 });
+    var hoodie = new THREE.MeshStandardMaterial({ color: 0x1a1a24,
+      roughness: 0.85, envMapIntensity: 0.25 });
+    var accent = new THREE.MeshStandardMaterial({ color: 0x7c3aed,
+      roughness: 0.6, envMapIntensity: 0.4 });
+    var pants = new THREE.MeshStandardMaterial({ color: 0x23232e,
+      roughness: 0.9, envMapIntensity: 0.2 });
+    var shoeM = new THREE.MeshStandardMaterial({ color: 0xe8e8f0,
+      roughness: 0.55, envMapIntensity: 0.4 });
+    var hairM = new THREE.MeshStandardMaterial({ color: 0x14100c,
+      roughness: 0.95 });
+    function part(geo, mat, x, y, z, parent) {
+      var m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      (parent || charRoot).add(m);
+      return m;
+    }
+    function capsule(r, len) {
+      return new THREE.CapsuleGeometry(r, len, 6, 14);
+    }
+    var hips = new THREE.Group();
+    hips.position.y = 0.9;
+    charRoot.add(hips);
+    charParts.hips = hips;
+    var pelvis = part(capsule(0.155, 0.1), pants, 0, 0.02, 0, hips);
+    pelvis.scale.set(1.12, 0.82, 0.8);
+    var torso = new THREE.Group();
+    torso.position.y = 0.06;
+    hips.add(torso);
+    charParts.torso = torso;
+    var chest = part(capsule(0.19, 0.32), hoodie, 0, 0.3, 0, torso);
+    chest.scale.set(1.14, 1, 0.74);
+    part(new THREE.BoxGeometry(0.035, 0.42, 0.02), accent, 0, 0.3, 0.145, torso);
+    part(new THREE.BoxGeometry(0.2, 0.1, 0.03), hoodie, 0, 0.08, 0.13, torso);
+    var stripe = part(new THREE.TorusGeometry(0.2, 0.018, 8, 28), accent,
+      0, 0.46, 0, torso);
+    stripe.rotation.x = Math.PI / 2;
+    stripe.scale.set(1.1, 0.74, 1);
+    /* cabeça + boné (somem na 1ª pessoa) */
+    var head = new THREE.Group();
+    head.position.y = 0.62;
+    torso.add(head);
+    charParts.head = head;
+    part(new THREE.CylinderGeometry(0.055, 0.065, 0.1, 12), skin, 0, -0.04, 0, head);
+    var skull = part(new THREE.SphereGeometry(0.128, 24, 18), skin, 0, 0.1, 0, head);
+    skull.scale.set(0.92, 1.06, 0.98);
+    var hair = part(new THREE.SphereGeometry(0.134, 24, 14, 0, Math.PI * 2,
+      0, Math.PI * 0.58), hairM, 0, 0.115, -0.012, head);
+    hair.rotation.x = -0.32;
+    hair.scale.set(0.94, 1, 1);
+    var capTop = part(new THREE.SphereGeometry(0.142, 24, 12, 0, Math.PI * 2,
+      0, Math.PI * 0.42), hoodie, 0, 0.145, 0.004, head);
+    capTop.rotation.x = -0.1;
+    var brim = part(new THREE.CylinderGeometry(0.105, 0.115, 0.016, 20),
+      accent, 0, 0.185, 0.15, head);
+    brim.scale.set(1, 1, 1.25);
+    brim.rotation.x = 0.14;
+    [-0.046, 0.046].forEach(function (ex) {
+      var eye = part(new THREE.SphereGeometry(0.0135, 10, 8), hairM,
+        ex, 0.105, 0.118, head);
+      eye.castShadow = false;
+    });
+    part(new THREE.SphereGeometry(0.02, 10, 8), skin, 0, 0.075, 0.128, head);
+    /* braços e pernas com junta no meio */
+    function arm(side) {
+      var sh = new THREE.Group();
+      sh.position.set(side * 0.25, 0.48, 0);
+      torso.add(sh);
+      part(capsule(0.064, 0.19), hoodie, 0, -0.15, 0, sh);
+      var el = new THREE.Group();
+      el.position.y = -0.31;
+      sh.add(el);
+      part(capsule(0.053, 0.17), hoodie, 0, -0.13, 0, el);
+      part(new THREE.SphereGeometry(0.056, 14, 10), skin, 0, -0.3, 0, el);
+      sh.rotation.z = side * 0.09;
+      return { sh: sh, el: el };
+    }
+    function leg(side) {
+      var hip = new THREE.Group();
+      hip.position.set(side * 0.105, -0.02, 0);
+      hips.add(hip);
+      part(capsule(0.088, 0.25), pants, 0, -0.21, 0, hip);
+      var knee = new THREE.Group();
+      knee.position.y = -0.42;
+      hip.add(knee);
+      part(capsule(0.068, 0.26), pants, 0, -0.2, 0, knee);
+      var shoe = part(new THREE.BoxGeometry(0.115, 0.08, 0.27), shoeM,
+        0, -0.42, 0.05, knee);
+      part(new THREE.BoxGeometry(0.12, 0.025, 0.28), accent, 0, -0.452, 0.05, knee);
+      return { hip: hip, knee: knee };
+    }
+    charParts.armL = arm(-1); charParts.armR = arm(1);
+    charParts.legL = leg(-1); charParts.legR = leg(1);
+    charRoot.scale.setScalar(0.97);
+    charRoot.position.set(charX, 0, charZ);
+    charRoot.rotation.y = charYaw;
+  })();
+
+  /* cones de trânsito do estacionamento (obstáculos) */
+  (function buildCones() {
+    var orange = new THREE.MeshStandardMaterial({ color: 0xd9541e,
+      roughness: 0.7, envMapIntensity: 0.3 });
+    var white = new THREE.MeshStandardMaterial({ color: 0xf0f0f5,
+      roughness: 0.6 });
+    [[-4.5, -3.5], [5, -5.5], [-6, 4], [6.5, 3], [-3, 8.5], [3.5, 9.5],
+     [-11, -2], [12, 6]].forEach(function (p) {
+      var g = new THREE.Group();
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.52, 18), orange);
+      cone.position.y = 0.29;
+      cone.castShadow = true;
+      g.add(cone);
+      var band = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.105, 0.13, 0.11, 18), white);
+      band.position.y = 0.3;
+      g.add(band);
+      var base = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.035, 0.36), orange);
+      base.position.y = 0.018;
+      g.add(base);
+      g.position.set(p[0], 0, p[1]);
+      scene.add(g);
+      obstacles.push({ x: p[0], z: p[1], r: 0.3 });
+    });
+    [[-9, -9], [9, -9], [-9, 9], [9, 9], [-18, 0], [18, 0], [0, -18],
+     [0, 18]].forEach(function (p) {
+      obstacles.push({ x: p[0], z: p[1], r: 0.24 });
+    });
+  })();
+
+  function poseCharacter(dt, now) {
+    var spF = clampNum(charSpeed / 5.2, 0, 1);
+    var amp = 0.25 + spF * 0.75;
+    var s = Math.sin(walkPhase), c = Math.cos(walkPhase);
+    var moving = charSpeed > 0.15;
+    var idle = Math.sin(now * 0.0016);
+    charParts.legL.hip.rotation.x = moving ? -s * 0.85 * amp : 0;
+    charParts.legR.hip.rotation.x = moving ? s * 0.85 * amp : 0;
+    charParts.legL.knee.rotation.x = moving
+      ? Math.max(0, Math.sin(walkPhase + 0.7)) * 1.15 * amp : 0.02;
+    charParts.legR.knee.rotation.x = moving
+      ? Math.max(0, Math.sin(walkPhase + Math.PI + 0.7)) * 1.15 * amp : 0.02;
+    charParts.armL.sh.rotation.x = moving ? s * 0.75 * amp : idle * 0.05;
+    charParts.armR.sh.rotation.x = moving ? -s * 0.75 * amp : -idle * 0.05;
+    var elbow = -0.32 - spF * 0.75;
+    charParts.armL.el.rotation.x = elbow + (moving ? c * 0.18 * amp : 0);
+    charParts.armR.el.rotation.x = elbow - (moving ? c * 0.18 * amp : 0);
+    charParts.hips.position.y = 0.9 + (moving
+      ? Math.abs(c) * 0.04 * amp - spF * 0.02
+      : idle * 0.006);
+    charParts.hips.rotation.z = moving ? s * 0.05 * amp : 0;
+    charParts.torso.rotation.x = spF * 0.16 + (moving ? 0.04 : idle * 0.012);
+    charParts.torso.rotation.y = moving ? s * 0.1 * amp : 0;
+    charParts.head.rotation.x = -spF * 0.1;
+    charParts.head.rotation.y = moving ? 0 : Math.sin(now * 0.00045) * 0.35;
+  }
+
+  function collideCircle(px, pz, radius) {
+    /* meio-fio + postes/cones: empurra p/ fora, sem atravessar */
+    var out = { x: clampNum(px, -BOUND, BOUND), z: clampNum(pz, -BOUND, BOUND),
+                hit: false };
+    if (out.x !== px || out.z !== pz) out.hit = true;
+    for (var i = 0; i < obstacles.length; i++) {
+      var o = obstacles[i];
+      var dx = out.x - o.x, dz = out.z - o.z;
+      var rr = o.r + radius;
+      var d2 = dx * dx + dz * dz;
+      if (d2 < rr * rr && d2 > 0.000001) {
+        var d = Math.sqrt(d2);
+        out.x = o.x + dx / d * rr;
+        out.z = o.z + dz / d * rr;
+        out.hit = true;
+      }
+    }
+    return out;
+  }
+  function collideCar(px, pz, radius) {
+    /* caixa da Saveiro (com a tampa abaixada alongando atrás) */
+    var l = carLocal(px, pz);
+    var hx = 0.92 + radius;
+    var zMin = -2.32 - radius;
+    var zMax = 2.32 + radius +
+      (openings.tailgate.angle > 1 ? 0.72 : 0);
+    if (l.x > -hx && l.x < hx && l.z > zMin && l.z < zMax) {
+      var pushL = l.x + hx, pushR = hx - l.x;
+      var pushF = l.z - zMin, pushB = zMax - l.z;
+      var m = Math.min(pushL, pushR, pushF, pushB);
+      if (m === pushL) l.x = -hx;
+      else if (m === pushR) l.x = hx;
+      else if (m === pushF) l.z = zMin;
+      else l.z = zMax;
+      var w = carWorld(l.x, l.z);
+      return { x: w.x, z: w.z, hit: true };
+    }
+    return { x: px, z: pz, hit: false };
+  }
+
+  function updateHint() {
+    var hint = document.getElementById("hint");
+    if (!hint) return;
+    if (gameMode === "orbit") {
+      hint.textContent = zoomFixed ? "Zoom fixo na caçamba"
+        : "Arraste p/ girar · toque na tampa e nas portas p/ abrir";
+    } else if (driving) {
+      hint.textContent = "Marcha no −/+ · acelere e vire · arraste p/ olhar";
+    } else if (nearDoor) {
+      hint.textContent = doorIsOpen(nearDoorSide)
+        ? "Porta aberta: toque em Entrar na Saveiro"
+        : "Porta fechada: abra a porta p/ entrar";
+    } else {
+      hint.textContent = camMode === "fp"
+        ? "1ª pessoa: joystick anda · arraste p/ olhar"
+        : "Joystick anda · arraste p/ olhar · porta p/ entrar";
+    }
+  }
+  function refreshGameUI() {
+    document.body.classList.toggle("playing",
+      gameMode === "play" && !driving);
+    document.body.classList.toggle("driving",
+      gameMode === "play" && driving);
+    var modeBtn = document.getElementById("modeBtn");
+    modeBtn.classList.toggle("on", gameMode === "play");
+    modeBtn.setAttribute("aria-pressed", gameMode === "play" ? "true" : "false");
+    document.getElementById("modeLabel").textContent =
+      gameMode === "play" ? "Jogar" : "Livre";
+    document.getElementById("camLabel").textContent =
+      camMode === "fp" ? "1ª pessoa" : "3ª pessoa";
+    document.getElementById("camBtn").classList.toggle("on", camMode === "fp");
+    document.getElementById("camBtn").setAttribute("aria-pressed",
+      camMode === "fp" ? "true" : "false");
+    charRoot.visible = gameMode === "play" && !driving;
+    charParts.head.visible = camMode !== "fp" || driving;
+    if (typeof driverBody !== "undefined") {
+      driverBody.visible = driving && camMode === "fp";
+    }
+    updateGearUI();
+    updateActionBtn();
+    updateHint();
+  }
+  function doorIsOpen(side) {
+    return openings[side].angle > 0.45;
+  }
+  function updateActionBtn() {
+    var btn = document.getElementById("actionBtn");
+    var show = gameMode === "play" && !uiHidden && (driving || nearDoor);
+    btn.classList.toggle("show", !!show);
+    var label = driving ? "Sair da Saveiro"
+      : doorIsOpen(nearDoorSide) ? "Entrar na Saveiro" : "Abrir a porta";
+    document.getElementById("actionLabel").textContent = label;
+    btn.setAttribute("aria-label", label);
+  }
+  function setGameMode(mode) {
+    if (mode !== "play" && mode !== "orbit") return;
+    gameMode = mode;
+    if (mode === "orbit") {
+      camera.fov = 38;
+      camera.updateProjectionMatrix();
+      syncOrbitTargets();
+      camAzT = carYaw + VIEW_AZ;
+      camPolT = VIEW_POL;
+      targetDist = fitDistanceFor();
+      fitDist = targetDist;
+      lookTarget.copy(zoomFixed ? BED_LOOK : BASE_LOOK);
+      lastRenderedX = null;
+    } else {
+      camSnap = true;
+      if (driving) camYaw = carYaw + Math.PI;
+    }
+    refreshGameUI();
+  }
+  function setCamMode(mode) {
+    if (mode !== "tp" && mode !== "fp") return;
+    camMode = mode;
+    camSnap = true;
+    refreshGameUI();
+  }
+  function enterCar() {
+    if (driving || gameMode !== "play") return false;
+    if (!doorIsOpen(nearDoorSide)) {
+      showToast("A porta está fechada. Abra a porta primeiro " +
+        "(toque nela ou no botão Abrir a porta).", 3200);
+      updateActionBtn();
+      return false;
+    }
+    driving = true;
+    gear = 0; rpm = 900; shiftAnimT = 1;
+    updateGearUI();
+    ensureEngineSound();
+    carSpeed = 0;
+    steerAngle = 0;
+    if (openings.doorL.target > 0) toggleOpening("doorL");
+    if (openings.doorR.target > 0) toggleOpening("doorR");
+    camYaw = carYaw + Math.PI;
+    camPitch = Math.max(camPitch, 0.2);
+    camSnap = true;
+    refreshGameUI();
+    showToast("Você entrou. Engate a 1ª no + e acelere.", 3000);
+    return true;
+  }
+  var exitPending = false;
+  function exitCar() {
+    if (!driving || exitPending) return false;
+    if (Math.abs(carSpeed) > 0.6) {
+      showToast("Freie até parar p/ descer da Saveiro.", 2400);
+      return false;
+    }
+    if (!doorIsOpen("doorL")) {
+      /* abre a porta primeiro, depois desce */
+      if (openings.doorL.target === 0) toggleOpening("doorL");
+      exitPending = true;
+      showToast("Abrindo a porta…", 1400);
+      setTimeout(function () {
+        exitPending = false;
+        if (driving && Math.abs(carSpeed) <= 0.6) exitCar();
+      }, 620);
+      return true;
+    }
+    driving = false;
+    gear = 0; updateGearUI();
+    stopEngineSound();
+    carSpeed = 0;
+    var p = carWorld(-1.5, -0.1);
+    var c = collideCircle(p.x, p.z, 0.32);
+    charX = c.x; charZ = c.z;
+    charVX = 0; charVZ = 0;
+    charYaw = Math.atan2(-Math.cos(carYaw), Math.sin(carYaw));
+    camYaw = Math.atan2(Math.cos(carYaw), -Math.sin(carYaw));
+    camPitch = 0.26;
+    camSnap = true;
+    refreshGameUI();
+    return true;
+  }
+
+  function stepFoot(dt, now) {
+    var ix = joyVec.x, iy = joyVec.y;
+    if (keysDown.KeyW || keysDown.ArrowUp) iy += 1;
+    if (keysDown.KeyS || keysDown.ArrowDown) iy -= 1;
+    if (keysDown.KeyD || keysDown.ArrowRight) ix += 1;
+    if (keysDown.KeyA || keysDown.ArrowLeft) ix -= 1;
+    var mag = Math.hypot(ix, iy);
+    if (mag > 1) { ix /= mag; iy /= mag; mag = 1; }
+    var running = runHeld || keysDown.ShiftLeft || keysDown.ShiftRight;
+    var maxSpeed = (running ? 5.4 : 2.7) * mag;
+    var fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+    var rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
+    var dvx = mag > 0.02 ? (fx * iy + rx * ix) / mag * maxSpeed : 0;
+    var dvz = mag > 0.02 ? (fz * iy + rz * ix) / mag * maxSpeed : 0;
+    if (mag <= 0.02) { dvx = 0; dvz = 0; }
+    var accel = 1 - Math.exp(-dt * (mag > 0.02 ? 9 : 11));
+    charVX += (dvx - charVX) * accel;
+    charVZ += (dvz - charVZ) * accel;
+    charSpeed = Math.hypot(charVX, charVZ);
+    if (charSpeed > 0.12) {
+      var targetYaw = Math.atan2(charVX, charVZ);
+      charYaw = angLerp(charYaw, targetYaw, 1 - Math.exp(-dt * 11));
+      walkPhase += dt * (4.2 + charSpeed * 1.55);
+    }
+    var nx = charX + charVX * dt, nz = charZ + charVZ * dt;
+    var cc = collideCar(nx, nz, 0.3);
+    nx = cc.x; nz = cc.z;
+    var co = collideCircle(nx, nz, 0.3);
+    charX = co.x; charZ = co.z;
+    if (cc.hit || co.hit) { charVX *= 0.4; charVZ *= 0.4; }
+    charRoot.position.set(charX, 0, charZ);
+    charRoot.rotation.y = charYaw;
+    poseCharacter(dt, now);
+    /* perto de alguma porta? */
+    var dl = carWorld(-0.9, -0.1), dr = carWorld(0.9, -0.1);
+    var wasNear = nearDoor, wasSide = nearDoorSide;
+    var distL = Math.hypot(charX - dl.x, charZ - dl.z);
+    var distR = Math.hypot(charX - dr.x, charZ - dr.z);
+    nearDoorSide = distL <= distR ? "doorL" : "doorR";
+    nearDoor = Math.min(distL, distR) < 1.75;
+    if (nearDoor !== wasNear || nearDoorSide !== wasSide) {
+      updateActionBtn(); updateHint();
+    }
+    return charSpeed > 0.2;
+  }
+
+  function stepDrive(dt) {
+    var gas = 0, brake = 0, steerIn = 0;
+    if (testDrive) {
+      gas = testDrive.gas || 0; brake = testDrive.brake || 0;
+      steerIn = testDrive.steer || 0;
+    } else {
+      if (driveBtn.gas || keysDown.KeyW || keysDown.ArrowUp ||
+          hiddenDrive.gas) gas = 1;
+      if (driveBtn.brake || keysDown.KeyS || keysDown.ArrowDown ||
+          keysDown.Space || hiddenDrive.brake) brake = 1;
+      if (driveBtn.left || keysDown.KeyA || keysDown.ArrowLeft) steerIn += 1;
+      if (driveBtn.right || keysDown.KeyD || keysDown.ArrowRight) steerIn -= 1;
+      steerIn += hiddenDrive.steer;
+      steerIn = clampNum(steerIn, -1, 1);
+    }
+    var maxSteer = 0.56 / (1 + Math.abs(carSpeed) * 0.055);
+    var steerTarget = steerIn * maxSteer;
+    var steerRate = steerIn !== 0 ? 7.5 : 9;
+    steerAngle += (steerTarget - steerAngle) *
+      (1 - Math.exp(-dt * steerRate));
+    var accel = 0;
+    var effGear = shiftAnimT < 1 && !shiftEngaged ? 0 : gear;
+    if (gas > 0 && effGear !== 0) {
+      var top = GEAR_TOP[String(effGear)];
+      var dirSign = effGear < 0 ? -1 : 1;
+      var along = carSpeed * dirSign;
+      accel += dirSign * gas * GEAR_ACCEL[String(effGear)] *
+        Math.max(0, 1 - along / top);
+      if (carSpeed * dirSign < -0.1) accel += dirSign * gas * 9;
+    }
+    if (brake > 0 && Math.abs(carSpeed) > 0.05) {
+      accel -= Math.sign(carSpeed) * brake * 11.5;
+    }
+    if (!gas && effGear !== 0 && Math.abs(carSpeed) > 0.3) {
+      accel -= Math.sign(carSpeed) * 1.1;         // freio-motor
+    }
+    accel -= carSpeed * 0.1;                      // arrasto + rolamento
+    if (!gas && Math.abs(carSpeed) < 0.12 &&
+        (brake > 0 || effGear === 0)) {
+      carSpeed = 0; accel = 0;
+    }
+    var prevSpeed = carSpeed;
+    carSpeed = clampNum(carSpeed + accel * dt, -6.5, 34);
+    if (brake > 0 && prevSpeed !== 0 &&
+        Math.sign(carSpeed) !== Math.sign(prevSpeed)) carSpeed = 0;
+    /* rotação do motor pela marcha e velocidade (neutro acelera livre) */
+    var rpmTarget;
+    if (effGear === 0) {
+      rpmTarget = 900 + gas * 5100;
+    } else {
+      var frac = clampNum(Math.abs(carSpeed) /
+        GEAR_TOP[String(effGear)], 0, 1.08);
+      rpmTarget = 900 + frac * 5600 + gas * 250;
+    }
+    rpm += (rpmTarget - rpm) * (1 - Math.exp(-dt * (gas > 0 ? 7 : 4)));
+    rpm = clampNum(rpm, 750, 6800);
+    updateCockpit(dt, gas);
+    carAccelSm += (accel - carAccelSm) * (1 - Math.exp(-dt * 5));
+    var wb = Math.max(1.8, axleZR - axleZF);
+    if (Math.abs(carSpeed) > 0.01) {
+      carYaw += carSpeed / wb * Math.tan(steerAngle) * dt;
+    }
+    var fx = -Math.sin(carYaw), fz = -Math.cos(carYaw);
+    var nx = carX + fx * carSpeed * dt;
+    var nz = carZ + fz * carSpeed * dt;
+    /* batida no meio-fio/postes/cones: para sem atravessar */
+    var hit = false;
+    var lim = BOUND - 1.7;
+    if (nx < -lim || nx > lim || nz < -lim || nz > lim) hit = true;
+    nx = clampNum(nx, -lim, lim);
+    nz = clampNum(nz, -lim, lim);
+    var probes = [carWorld(0, axleZF), carWorld(0, axleZR)];
+    /* sondas na posição nova */
+    var c = Math.cos(carYaw), s = Math.sin(carYaw);
+    probes = [
+      { x: nx + axleZF * s, z: nz + axleZF * c },
+      { x: nx + axleZR * s, z: nz + axleZR * c }];
+    for (var i = 0; i < obstacles.length && !hit; i++) {
+      var o = obstacles[i];
+      for (var j = 0; j < 2; j++) {
+        var dx = probes[j].x - o.x, dz = probes[j].z - o.z;
+        var rr = o.r + 0.95;
+        if (dx * dx + dz * dz < rr * rr) { hit = true; break; }
+      }
+    }
+    if (hit) {
+      if (Math.abs(carSpeed) > 2.2) showToast("Bateu! Freie e dê ré.", 1800);
+      carSpeed = 0;
+    } else {
+      carX = nx; carZ = nz;
+    }
+    carRoot.position.set(carX, 0, carZ);
+    carRoot.rotation.y = carYaw;
+    wheelSpin -= carSpeed * dt / 0.34;
+    for (var w = 0; w < wheelPivots.length; w++) {
+      var wp = wheelPivots[w];
+      if (wp.spin) wp.spin.rotation.x = wheelSpin;
+      wp.pivot.rotation.y = wp.front ? steerAngle : 0;
+    }
+    drivePitch += (clampNum(carAccelSm * 0.0042, -0.032, 0.036) -
+      drivePitch) * (1 - Math.exp(-dt * 4.5));
+    driveRoll += (clampNum(-steerAngle * carSpeed * 0.0038, -0.04, 0.04) -
+      driveRoll) * (1 - Math.exp(-dt * 4.5));
+    syncOrbitTargets();
+    var kmh = Math.round(Math.abs(carSpeed) * 3.6);
+    var sv = document.getElementById("speedVal");
+    if (sv && sv.textContent !== String(kmh)) sv.textContent = kmh;
+    return Math.abs(carSpeed) > 0.15;
+  }
+
+  var camPosSm = new THREE.Vector3(6, 3, 7);
+  var camLookSm = new THREE.Vector3(0, 1, 0);
+  function gamePlaceCamera() {
+    var fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+    var pos = new THREE.Vector3(), look = new THREE.Vector3();
+    if (driving && camMode === "fp") {
+      var seat = carWorld(-0.38, 0.02);
+      pos.set(seat.x, 1.24 + suspensionHeight, seat.z);
+      var lookYaw = carYaw + Math.PI + steerAngle * 0.35 +
+        (camYaw - (carYaw + Math.PI)) * 0.0;
+      /* olhar segue o arrasto em volta da direção do carro */
+      var rel = ((camYaw - (carYaw + Math.PI) + Math.PI * 3) %
+        (Math.PI * 2)) - Math.PI;
+      lookYaw = carYaw + Math.PI + clampNum(rel, -1.15, 1.15) +
+        steerAngle * 0.25;
+      var lp = clampNum(camPitch - 0.24, -0.5, 0.55);
+      look.set(pos.x + Math.sin(lookYaw) * Math.cos(lp) * 10,
+        pos.y + Math.sin(lp) * 10,
+        pos.z + Math.cos(lookYaw) * Math.cos(lp) * 10);
+      camera.position.copy(pos);
+      camera.lookAt(look);
+      camPosSm.copy(pos); camLookSm.copy(look);
+      return;
+    }
+    if (!driving && camMode === "fp") {
+      var bob = charSpeed > 0.2
+        ? Math.abs(Math.cos(walkPhase)) * 0.035 : 0;
+      pos.set(charX + fx * 0.06, 1.6 + bob, charZ + fz * 0.06);
+      var lp2 = clampNum(camPitch - 0.24, -0.85, 0.85);
+      look.set(pos.x + fx * Math.cos(lp2) * 10,
+        pos.y + Math.sin(lp2) * 10,
+        pos.z + fz * Math.cos(lp2) * 10);
+      camera.position.copy(pos);
+      camera.lookAt(look);
+      camPosSm.copy(pos); camLookSm.copy(look);
+      return;
+    }
+    /* terceira pessoa: atrás do boneco ou da Saveiro */
+    var tx = driving ? carX : charX;
+    var tz = driving ? carZ : charZ;
+    var ty = driving ? 1.0 : 1.32;
+    var dist = driving ? driveCamDist : playCamDist;
+    var horiz = Math.cos(camPitch) * dist;
+    pos.set(tx - fx * horiz,
+      ty + Math.sin(camPitch) * dist * 0.62 + 0.25,
+      tz - fz * horiz);
+    pos.y = Math.max(0.38, pos.y);
+    pos.x = clampNum(pos.x, -BOUND - 2, BOUND + 2);
+    pos.z = clampNum(pos.z, -BOUND - 2, BOUND + 2);
+    if (!driving) {
+      var cc = collideCar(pos.x, pos.z, 0.22);
+      pos.x = cc.x; pos.z = cc.z;
+    }
+    look.set(tx + fx * 0.6, ty + 0.08, tz + fz * 0.6);
+    if (camSnap) {
+      camPosSm.copy(pos); camLookSm.copy(look);
+      camSnap = false;
+    } else {
+      var k = 1 - Math.exp(-0.016 * 8);
+      camPosSm.lerp(pos, k);
+      camLookSm.lerp(look, k);
+      camPosSm.y = Math.max(0.35, camPosSm.y);
+    }
+    camera.position.copy(camPosSm);
+    camera.lookAt(camLookSm);
+  }
+
+  function stepGame(dt, now) {
+    var moving = false;
+    if (charSpeed > 0.05 || Math.abs(carSpeed) > 0.02 ||
+        Math.hypot(joyVec.x, joyVec.y) > 0.02 || driveBtn.gas ||
+        driveBtn.brake || hiddenDrive.gas || hiddenDrive.brake ||
+        testDrive) {
+      lastGameActivity = performance.now();
+    }
+    if (gameMode === "play") {
+      moving = driving ? stepDrive(dt) : stepFoot(dt, now);
+      /* campo de visão: abre um pouco correndo/dirigindo rápido */
+      var fovT = driving
+        ? (camMode === "fp" ? 68 : 58) + Math.abs(carSpeed) * 0.32
+        : camMode === "fp" ? 70 : 55 + charSpeed * 0.7;
+      if (Math.abs(camera.fov - fovT) > 0.05) {
+        camera.fov = clampNum(camera.fov +
+          (fovT - camera.fov) * clampNum(1 - Math.exp(-dt * 4), 0, 1),
+          30, 85);
+        camera.updateProjectionMatrix();
+      }
+    } else if (Math.abs(carSpeed) > 0.01) {
+      var keep = testDrive;
+      testDrive = { gas: 0, brake: 0, steer: 0 };
+      moving = stepDrive(dt);
+      testDrive = keep;
+    }
+    if (gameMode === "play") updateMirrors();
+    /* sombra acompanha quem está em cena */
+    var focusX = (gameMode === "play" && !driving) ? charX : carX;
+    var focusZ = (gameMode === "play" && !driving) ? charZ : carZ;
+    if (Math.hypot(focusX - lastShadowFocus.x,
+        focusZ - lastShadowFocus.z) > 0.7) {
+      lastShadowFocus.x = focusX; lastShadowFocus.z = focusZ;
+      key.position.set(focusX + 4.5, 7.5, focusZ + 3.5);
+      key.target.position.set(focusX, 0, focusZ);
+      moving = true;
+    }
+    return moving;
+  }
+
+  /* ---------- gestos do jogo (toque/mouse na cena) ---------- */
+  var gamePointers = {};
+  var gamePinchDist = 0, lastTapAt = 0, lastTapX = 0, lastTapY = 0;
+  function gamePointerDown(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.isPrimary) { gamePointers = {}; gamePinchDist = 0; }
+    var role = "cam";
+    if (uiHidden && e.pointerType !== "mouse") {
+      if (driving) role = e.clientX < window.innerWidth * 0.45
+        ? "steer" : "pedal";
+      else role = e.clientX < window.innerWidth * 0.45 ? "joy" : "cam";
+    }
+    gamePointers[e.pointerId] = { x: e.clientX, y: e.clientY,
+      ox: e.clientX, oy: e.clientY, role: role, t: performance.now() };
+    if (role === "joy") showGhostJoy(e.clientX, e.clientY, 0, 0);
+    if (role === "pedal") updateHiddenPedal(e.clientY);
+    try { container.setPointerCapture(e.pointerId); } catch (err) {}
+    lastRenderedX = null;
+  }
+  function showGhostJoy(x, y, dx, dy) {
+    var g = document.getElementById("ghostJoy");
+    g.style.display = "block";
+    g.style.left = x + "px";
+    g.style.top = y + "px";
+    document.getElementById("ghostJoyKnob").style.transform =
+      "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
+  }
+  function hideGhostJoy() {
+    document.getElementById("ghostJoy").style.display = "none";
+  }
+  function updateHiddenPedal(y) {
+    var gas = y < window.innerHeight * 0.55;
+    hiddenDrive.gas = gas;
+    hiddenDrive.brake = !gas;
+  }
+  function gamePointerMove(e) {
+    var p = gamePointers[e.pointerId];
+    if (!p) return;
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      gamePointers = {}; hideGhostJoy();
+      joyVec.x = 0; joyVec.y = 0;
+      hiddenDrive.steer = 0; hiddenDrive.gas = false;
+      hiddenDrive.brake = false;
+      return;
+    }
+    var dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastRenderedX = null;
+    var ids = Object.keys(gamePointers);
+    if (ids.length >= 2 && p.role === "cam") {
+      var pts = ids.map(function (id) { return gamePointers[id]; })
+        .filter(function (q) { return q.role === "cam"; });
+      if (pts.length >= 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (gamePinchDist > 0 && d > 0) {
+          if (driving) driveCamDist = clampNum(
+            driveCamDist * gamePinchDist / d, 4.5, 12);
+          else playCamDist = clampNum(
+            playCamDist * gamePinchDist / d, 2.4, 9);
+        }
+        gamePinchDist = d;
+        return;
+      }
+    }
+    if (p.role === "joy") {
+      var jx = e.clientX - p.ox, jy = e.clientY - p.oy;
+      var len = Math.hypot(jx, jy), max = 46;
+      if (len > max) { jx = jx / len * max; jy = jy / len * max; }
+      joyVec.x = jx / max;
+      joyVec.y = -jy / max;
+      runHeld = len > max * 1.55;
+      showGhostJoy(p.ox, p.oy, jx, jy);
+    } else if (p.role === "steer") {
+      hiddenDrive.steer = clampNum(-(e.clientX - p.ox) / 72, -1, 1);
+      if (e.clientY - p.oy < -64) { shiftGear(1); p.oy = e.clientY; }
+      else if (e.clientY - p.oy > 64) { shiftGear(-1); p.oy = e.clientY; }
+    } else if (p.role === "pedal") {
+      updateHiddenPedal(e.clientY);
+    } else {
+      camYaw -= dx * 0.0052;
+      camPitch = clampNum(camPitch - dy * 0.0042, -0.55, 1.15);
+    }
+  }
+  function gamePointerUp(e) {
+    if (!e || e.pointerId == null) return;
+    var p = gamePointers[e.pointerId];
+    if (!p) return;
+    delete gamePointers[e.pointerId];
+    if (Object.keys(gamePointers).length < 2) gamePinchDist = 0;
+    lastRenderedX = null;
+    if (p.role === "joy") {
+      joyVec.x = 0; joyVec.y = 0; runHeld = false;
+      hideGhostJoy();
+    }
+    if (p.role === "steer") hiddenDrive.steer = 0;
+    if (p.role === "pedal") {
+      hiddenDrive.gas = false; hiddenDrive.brake = false;
+    }
+    if (e.type !== "pointerup") return;
+    var moved = Math.hypot(e.clientX - p.ox, e.clientY - p.oy);
+    var quick = performance.now() - p.t < 400 && moved < 10;
+    if (!quick) return;
+    if (uiHidden) {
+      /* dois toques rápidos: entrar/sair da Saveiro */
+      var now = performance.now();
+      if (now - lastTapAt < 380 &&
+          Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 60) {
+        lastTapAt = 0;
+        if (driving) exitCar();
+        else if (nearDoor) enterCar();
+        else setCamMode(camMode === "fp" ? "tp" : "fp");
+      } else {
+        lastTapAt = now; lastTapX = e.clientX; lastTapY = e.clientY;
+      }
+      return;
+    }
+    /* UI visível: tocar na porta/tampa continua abrindo e fechando */
+    if (!handleTap(e.clientX, e.clientY) && openSheetName) setSheet(null);
+  }
+
+  /* ---------- botões do jogo ---------- */
+  document.getElementById("modeBtn").addEventListener("click", function () {
+    setGameMode(gameMode === "play" ? "orbit" : "play");
+    showToast(gameMode === "play"
+      ? "Modo Jogar: ande com o joystick e entre na Saveiro."
+      : "Modo Livre: gire em volta e monte o som.", 2600);
+  });
+  document.getElementById("camBtn").addEventListener("click", function () {
+    if (gameMode !== "play") setGameMode("play");
+    setCamMode(camMode === "fp" ? "tp" : "fp");
+    showToast(camMode === "fp" ? "Primeira pessoa." : "Terceira pessoa.", 1600);
+  });
+  document.getElementById("actionBtn").addEventListener("click", function () {
+    if (driving) { exitCar(); return; }
+    if (nearDoor && !doorIsOpen(nearDoorSide)) {
+      toggleOpening(nearDoorSide);
+      showToast("Porta aberta. Agora toque em Entrar.", 2200);
+      setTimeout(updateActionBtn, 650);
+      return;
+    }
+    enterCar();
+  });
+  document.getElementById("gearUp").addEventListener("click", function () {
+    shiftGear(1);
+  });
+  document.getElementById("gearDown").addEventListener("click", function () {
+    shiftGear(-1);
+  });
+  document.getElementById("viewBtn").addEventListener("click", function () {
+    if (gameMode !== "play") return;
+    camYaw = driving ? carYaw + Math.PI : charYaw;
+    camPitch = 0.26;
+    camSnap = true;
+    lastRenderedX = null;
+  });
+
+  function bindHold(el, on, off) {
+    function start(e) {
+      e.preventDefault();
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      el.classList.add("held");
+      on();
+      lastRenderedX = null;
+    }
+    function end() { el.classList.remove("held"); off(); }
+    el.addEventListener("pointerdown", start);
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("lostpointercapture", end);
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  bindHold(document.getElementById("runBtn"),
+    function () { runHeld = true; }, function () { runHeld = false; });
+  bindHold(document.getElementById("steerL"),
+    function () { driveBtn.left = true; },
+    function () { driveBtn.left = false; });
+  bindHold(document.getElementById("steerR"),
+    function () { driveBtn.right = true; },
+    function () { driveBtn.right = false; });
+  bindHold(document.getElementById("pedalGas"),
+    function () { driveBtn.gas = true; },
+    function () { driveBtn.gas = false; });
+  bindHold(document.getElementById("pedalBrake"),
+    function () { driveBtn.brake = true; },
+    function () { driveBtn.brake = false; });
+
+  /* joystick visível */
+  (function bindJoystick() {
+    var joy = document.getElementById("joy");
+    var knob = document.getElementById("joyKnob");
+    var activeId = null;
+    function setKnob(dx, dy) {
+      knob.style.transform = "translate(calc(-50% + " + dx +
+        "px), calc(-50% + " + dy + "px))";
+    }
+    function update(e) {
+      var r = joy.getBoundingClientRect();
+      var dx = e.clientX - (r.left + r.width / 2);
+      var dy = e.clientY - (r.top + r.height / 2);
+      var len = Math.hypot(dx, dy), max = 40;
+      if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+      joyVec.x = dx / max;
+      joyVec.y = -dy / max;
+      setKnob(dx, dy);
+    }
+    joy.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      activeId = e.pointerId;
+      try { joy.setPointerCapture(e.pointerId); } catch (err) {}
+      update(e);
+      lastRenderedX = null;
+    });
+    joy.addEventListener("pointermove", function (e) {
+      if (e.pointerId === activeId) update(e);
+    });
+    function end(e) {
+      if (e.pointerId !== activeId) return;
+      activeId = null;
+      joyVec.x = 0; joyVec.y = 0;
+      setKnob(0, 0);
+    }
+    joy.addEventListener("pointerup", end);
+    joy.addEventListener("pointercancel", end);
+    joy.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  })();
+
+  /* teclado (desktop) */
+  window.addEventListener("keydown", function (e) {
+    var tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    keysDown[e.code] = true;
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"]
+        .indexOf(e.code) >= 0) e.preventDefault();
+    if (e.repeat) return;
+    if (e.code === "KeyE" && gameMode === "play") {
+      if (driving) shiftGear(1);
+      else if (nearDoor) {
+        if (doorIsOpen(nearDoorSide)) enterCar();
+        else showToast("Abra a porta primeiro (toque nela).", 2600);
+      }
+    } else if (e.code === "KeyQ" && driving) {
+      shiftGear(-1);
+    } else if (e.code === "KeyX" && driving) {
+      exitCar();
+    } else if (e.code === "KeyC") {
+      if (gameMode !== "play") setGameMode("play");
+      setCamMode(camMode === "fp" ? "tp" : "fp");
+    } else if (e.code === "KeyF") {
+      toggleLandscape();
+    } else if (e.code === "KeyH") {
+      setUiHidden(!uiHidden);
+    } else if (e.code === "Escape" && uiHidden) {
+      setUiHidden(false);
+    }
+    lastRenderedX = null;
+  });
+  window.addEventListener("keyup", function (e) {
+    keysDown[e.code] = false;
+  });
+  window.addEventListener("blur", function () {
+    keysDown = {};
+    driveBtn = { gas: false, brake: false, left: false, right: false };
+    hiddenDrive = { steer: 0, gas: false, brake: false };
+    joyVec.x = 0; joyVec.y = 0; runHeld = false;
+  });
+
+  /* ---------- tela cheia deitada ---------- */
+  function toggleLandscape() {
+    if (document.fullscreenElement) {
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (err) {}
+      }
+      document.exitFullscreen().catch(function () {});
+      return;
+    }
+    var el = document.documentElement;
+    var req = el.requestFullscreen
+      ? el.requestFullscreen({ navigationUI: "hide" }).catch(function () {
+          return el.requestFullscreen();
+        })
+      : Promise.reject(new Error("sem fullscreen"));
+    req.then(function () {
+      if (screen.orientation && screen.orientation.lock) {
+        return screen.orientation.lock("landscape");
+      }
+      throw new Error("sem trava de orientação");
+    }).then(function () {
+      showToast("Tela deitada. Bom jogo!", 2200);
+    }).catch(function () {
+      showToast("O navegador não deixou travar deitado aqui. " +
+        "Gire o celular: o jogo se adapta em paisagem também.", 4200);
+    });
+  }
+  document.getElementById("fsBtn").addEventListener("click", toggleLandscape);
+  document.addEventListener("fullscreenchange", function () {
+    setTimeout(resize, 60);
+    if (!document.fullscreenElement && screen.orientation &&
+        screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (err) {}
+    }
+  });
+
+  /* ---------- ocultar a UI (tela limpa) ---------- */
+  function setUiHidden(on) {
+    uiHidden = !!on;
+    document.body.classList.toggle("ui-hidden", uiHidden);
+    var btn = document.getElementById("hideUiBtn");
+    btn.setAttribute("aria-pressed", uiHidden ? "true" : "false");
+    btn.setAttribute("aria-label", uiHidden
+      ? "Mostrar a interface" : "Ocultar a interface e deixar só o jogo");
+    document.getElementById("eyeOpen").style.display = uiHidden ? "none" : "";
+    document.getElementById("eyeClosed").style.display = uiHidden ? "" : "none";
+    if (uiHidden) {
+      setSheet(null);
+      showToast(driving
+        ? "Tela limpa: esquerda vira (cima/baixo troca marcha), " +
+          "direita acelera (embaixo freia). Dois toques: sair."
+        : "Tela limpa: toque à esquerda e arraste p/ andar, " +
+          "à direita p/ olhar. Dois toques perto da porta: entrar.", 4600);
+    }
+    updateActionBtn();
+    lastRenderedX = null;
+  }
+  document.getElementById("hideUiBtn").addEventListener("click", function () {
+    setUiHidden(!uiHidden);
+  });
+
+  /* ---------- câmbio manual, volante, interior e retrovisores ---------- */
+  var gear = 0;                     // -1 ré, 0 neutro, 1..5
+  var rpm = 900;
+  var shiftAnimT = 1;               // 1 = mão direita no volante
+  var shiftFromGear = 0, shiftToGear = 0, shiftEngaged = true;
+  var GEAR_TOP = { "-1": 5.2, "1": 10.5, "2": 16, "3": 22, "4": 28, "5": 34 };
+  var GEAR_ACCEL = { "-1": 4.2, "1": 8.6, "2": 6.4, "3": 4.8, "4": 3.6, "5": 2.7 };
+  var engineNodes = null;
+  function gearLabel() { return gear === -1 ? "R" : gear === 0 ? "N" : String(gear); }
+  function updateGearUI() {
+    var el = document.getElementById("gearNum");
+    if (el) el.textContent = gearLabel();
+  }
+  function shiftGear(dir) {
+    if (!driving || shiftAnimT < 1) return false;
+    var next = gear + dir;
+    if (next > 5 || next < -1) return false;
+    if (next === -1 && Math.abs(carSpeed) > 0.8) {
+      showToast("Ré só engata parado ou quase.", 2200);
+      return false;
+    }
+    shiftFromGear = gear;
+    shiftToGear = next;
+    shiftAnimT = 0;
+    shiftEngaged = false;
+    lastGameActivity = performance.now();
+    return true;
+  }
+  function ensureEngineSound() {
+    if (engineNodes || volumeVal <= 0.01) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = sfxCtx || new AC();
+      sfxCtx = ctx;
+      if (ctx.state === "suspended") ctx.resume();
+      var osc1 = ctx.createOscillator(); osc1.type = "sawtooth";
+      var osc2 = ctx.createOscillator(); osc2.type = "square";
+      var filter = ctx.createBiquadFilter();
+      filter.type = "lowpass"; filter.frequency.value = 420; filter.Q.value = 2;
+      var gain = ctx.createGain(); gain.gain.value = 0;
+      osc1.connect(filter); osc2.connect(filter);
+      filter.connect(gain); gain.connect(ctx.destination);
+      osc1.start(); osc2.start();
+      engineNodes = { ctx: ctx, osc1: osc1, osc2: osc2,
+        filter: filter, gain: gain };
+    } catch (err) { engineNodes = null; }
+  }
+  function stopEngineSound() {
+    if (!engineNodes) return;
+    try {
+      engineNodes.gain.gain.setTargetAtTime(0, engineNodes.ctx.currentTime, 0.08);
+      var nodes = engineNodes;
+      setTimeout(function () {
+        try { nodes.osc1.stop(); nodes.osc2.stop(); } catch (e) {}
+      }, 350);
+    } catch (err) {}
+    engineNodes = null;
+  }
+  function updateEngineSound(throttle) {
+    if (!engineNodes) return;
+    var t = engineNodes.ctx.currentTime;
+    var f = 42 + rpm / 15;
+    engineNodes.osc1.frequency.setTargetAtTime(f, t, 0.05);
+    engineNodes.osc2.frequency.setTargetAtTime(f * 0.5 + 2, t, 0.05);
+    engineNodes.filter.frequency.setTargetAtTime(
+      320 + rpm * 0.16 + throttle * 500, t, 0.08);
+    engineNodes.gain.gain.setTargetAtTime(
+      volumeVal * (0.012 + throttle * 0.035 + rpm / 6500 * 0.014), t, 0.09);
+  }
+
+  /* interior complementar HD (o GLB é pobre por dentro): painel,
+     volante que gira, alavanca, bancos, forros, teto e retrovisores
+     com reflexo real (cube camera compartilhada, resolução pela
+     qualidade). Tudo preso à carroceria: balança na suspensão e no
+     grave junto com ela. */
+  var interior = new THREE.Group();
+  carBody.add(interior);
+  var wheelSpinGroup = null, gearLever = null, gearKnobPos = new THREE.Vector3();
+  var needleSpeed = null, needleRpm = null;
+  var driverBody = new THREE.Group();
+  var armSegs = {}, handL = null, handR = null;
+  var mirrorRT = null, mirrorCam = null, mirrorFrame = 0, mirrorSize = 0;
+  var WHEEL_C = new THREE.Vector3(-0.38, 1.05, -0.40);
+  var WHEEL_TILT = -0.42, WHEEL_R = 0.185;
+  function gearKnobTarget(g) {
+    var col = (g === 1 || g === 2) ? -0.055
+      : (g === 5 || g === -1) ? 0.055 : 0;
+    var row = (g === 1 || g === 3 || g === 5) ? -0.062
+      : (g === 2 || g === 4 || g === -1) ? 0.062 : 0;
+    return new THREE.Vector3(-0.03 + col, 0.97, -0.02 + row);
+  }
+  (function buildInterior() {
+    var dashTex = canvasTex(512, 256, function (g, w, h) {
+      g.fillStyle = "#15151c"; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < 9000; i++) {
+        g.fillStyle = "rgba(255,255,255," + Math.random() * 0.05 + ")";
+        g.fillRect(Math.random() * w, Math.random() * h, 1.4, 1.4);
+      }
+      g.strokeStyle = "rgba(139,92,246,.55)"; g.lineWidth = 2;
+      g.setLineDash([7, 5]);
+      g.beginPath(); g.moveTo(0, h - 26); g.lineTo(w, h - 26); g.stroke();
+    });
+    var fabricTex = canvasTex(256, 256, function (g, w, h) {
+      g.fillStyle = "#1b1b24"; g.fillRect(0, 0, w, h);
+      for (var y = 0; y < h; y += 3) {
+        g.fillStyle = "rgba(255,255,255," + (0.02 + Math.random() * 0.04) + ")";
+        g.fillRect(0, y, w, 1);
+      }
+      g.strokeStyle = "rgba(139,92,246,.7)"; g.lineWidth = 3;
+      g.setLineDash([8, 6]);
+      g.beginPath(); g.moveTo(18, 0); g.lineTo(18, h); g.stroke();
+      g.beginPath(); g.moveTo(w - 18, 0); g.lineTo(w - 18, h); g.stroke();
+    });
+    fabricTex.wrapS = fabricTex.wrapT = THREE.RepeatWrapping;
+    var dialTex = canvasTex(512, 256, function (g, w, h) {
+      g.fillStyle = "#0a0a10"; g.fillRect(0, 0, w, h);
+      function dial(cx, cy, r, max, label, redFrom) {
+        g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 3;
+        g.beginPath(); g.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
+        if (redFrom) {
+          g.strokeStyle = "#e11d2e"; g.lineWidth = 6;
+          g.beginPath();
+          g.arc(cx, cy, r, Math.PI * (0.75 + 1.5 * redFrom / max),
+            Math.PI * 2.25);
+          g.stroke();
+        }
+        g.fillStyle = "#e8e8f2"; g.font = "700 17px system-ui";
+        g.textAlign = "center";
+        for (var v = 0; v <= max; v += max / 6) {
+          var a = Math.PI * (0.75 + 1.5 * v / max);
+          var tx = cx + Math.cos(a) * (r - 20), ty = cy + Math.sin(a) * (r - 20);
+          g.fillText(String(Math.round(v)), tx, ty + 6);
+          g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(cx + Math.cos(a) * (r - 8), cy + Math.sin(a) * (r - 8));
+          g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          g.stroke();
+        }
+        g.fillStyle = "#a78bfa"; g.font = "800 15px system-ui";
+        g.fillText(label, cx, cy + r * 0.52);
+      }
+      dial(128, 128, 104, 8, "x1000 rpm", 6.2);
+      dial(384, 128, 104, 180, "km/h", 0);
+    });
+    var dashMat = new THREE.MeshStandardMaterial({ map: dashTex,
+      roughness: 0.82, envMapIntensity: 0.35 });
+    var plastic = new THREE.MeshStandardMaterial({ color: 0x17171f,
+      roughness: 0.7, envMapIntensity: 0.4 });
+    var fabric = new THREE.MeshStandardMaterial({ map: fabricTex,
+      roughness: 0.95, envMapIntensity: 0.2 });
+    var leather = new THREE.MeshStandardMaterial({ color: 0x101016,
+      roughness: 0.55, envMapIntensity: 0.6 });
+    var chrome = new THREE.MeshStandardMaterial({ color: 0xc9ccd6,
+      roughness: 0.25, metalness: 1, envMapIntensity: 1.2 });
+    var violet = new THREE.MeshStandardMaterial({ color: 0x7c3aed,
+      roughness: 0.5, envMapIntensity: 0.6 });
+    function box(w, h, d, mat, x, y, z, parent, rx) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      if (rx) m.rotation.x = rx;
+      m.castShadow = false; m.receiveShadow = true;
+      (parent || interior).add(m);
+      return m;
+    }
+    /* painel + console + teto */
+    box(1.3, 0.3, 0.42, dashMat, 0, 0.98, -0.62, interior, 0.1);
+    box(1.28, 0.07, 0.46, plastic, 0, 1.14, -0.6, interior, 0.16);
+    box(0.34, 0.34, 0.85, plastic, -0.03, 0.62, 0.02);
+    box(0.3, 0.05, 0.4, dashMat, -0.03, 0.8, -0.18, interior, 0.35);
+    box(0.5, 0.16, 0.03, plastic, 0.38, 0.92, -0.44, interior, 0.12); // porta-luvas
+    /* saídas de ar + multimídia */
+    [-0.58, -0.14, 0.14, 0.58].forEach(function (vx) {
+      box(0.16, 0.055, 0.03, leather, vx, 1.06, -0.42, interior, 0.1);
+    });
+    var screen = box(0.3, 0.19, 0.025, new THREE.MeshBasicMaterial({
+      color: 0x1b1030 }), 0.02, 1.02, -0.43, interior, 0.1);
+    screen.material = new THREE.MeshStandardMaterial({ color: 0x120a24,
+      emissive: 0x3b1470, emissiveIntensity: 0.9, roughness: 0.3 });
+    /* quadro de instrumentos com ponteiros de verdade */
+    var cluster = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.23),
+      new THREE.MeshBasicMaterial({ map: dialTex }));
+    cluster.position.set(-0.38, 1.08, -0.47);
+    cluster.rotation.x = 0.1;
+    interior.add(cluster);
+    function needle(x) {
+      var pivot = new THREE.Group();
+      pivot.position.set(x, 1.08, -0.462);
+      var n = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.085, 0.004),
+        new THREE.MeshBasicMaterial({ color: 0xe11d2e }));
+      n.position.y = 0.032;
+      pivot.add(n);
+      interior.add(pivot);
+      return pivot;
+    }
+    needleRpm = needle(-0.495);
+    needleSpeed = needle(-0.265);
+    /* volante: aro, raios, cubo e coluna — gira com o esterço */
+    var column = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.028, 0.034, 0.3, 12), plastic);
+    column.position.set(WHEEL_C.x, WHEEL_C.y - 0.03, WHEEL_C.z - 0.13);
+    column.rotation.x = Math.PI / 2 + WHEEL_TILT;
+    interior.add(column);
+    var wheelTiltGroup = new THREE.Group();
+    wheelTiltGroup.position.copy(WHEEL_C);
+    wheelTiltGroup.rotation.x = WHEEL_TILT;
+    interior.add(wheelTiltGroup);
+    wheelSpinGroup = new THREE.Group();
+    wheelTiltGroup.add(wheelSpinGroup);
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R, 0.021, 14, 44),
+      leather);
+    wheelSpinGroup.add(rim);
+    var rimStripe = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R, 0.0225,
+      10, 8, 0.5), violet);
+    rimStripe.rotation.z = Math.PI / 2 - 0.25;
+    wheelSpinGroup.add(rimStripe);
+    [-1, 1].forEach(function (sd) {
+      var spoke = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.035, 0.025),
+        plastic);
+      spoke.position.x = sd * 0.1;
+      wheelSpinGroup.add(spoke);
+    });
+    var spokeDown = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.16, 0.025),
+      plastic);
+    spokeDown.position.y = -0.1;
+    wheelSpinGroup.add(spokeDown);
+    var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.05, 24),
+      plastic);
+    hub.rotation.x = Math.PI / 2;
+    wheelSpinGroup.add(hub);
+    var hubBadge = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032,
+      0.056, 24), chrome);
+    hubBadge.rotation.x = Math.PI / 2;
+    wheelSpinGroup.add(hubBadge);
+    /* alavanca de câmbio com coifa */
+    var boot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.085, 0.12, 18),
+      leather);
+    boot.position.set(-0.03, 0.8, -0.02);
+    interior.add(boot);
+    gearLever = new THREE.Group();
+    gearLever.position.set(-0.03, 0.82, -0.02);
+    interior.add(gearLever);
+    var leverRod = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.011, 0.013, 0.17, 10), chrome);
+    leverRod.position.y = 0.075;
+    gearLever.add(leverRod);
+    var knob = new THREE.Mesh(new THREE.SphereGeometry(0.032, 18, 14), leather);
+    knob.position.y = 0.17;
+    knob.scale.y = 1.15;
+    gearLever.add(knob);
+    var knobRing = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.006, 8, 20),
+      violet);
+    knobRing.position.y = 0.145;
+    knobRing.rotation.x = Math.PI / 2;
+    gearLever.add(knobRing);
+    gearKnobPos.copy(gearKnobTarget(0));
+    /* bancos dianteiros */
+    [-0.38, 0.38].forEach(function (sx) {
+      var seat = new THREE.Group();
+      seat.position.set(sx, 0, 0.02);
+      interior.add(seat);
+      var base = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.18, 6, 16),
+        fabric);
+      base.rotation.x = Math.PI / 2;
+      base.scale.set(1.05, 1, 0.42);
+      base.position.y = 0.56;
+      seat.add(base);
+      var back = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.34, 6, 16),
+        fabric);
+      back.scale.set(1.05, 1, 0.4);
+      back.position.set(0, 0.92, 0.24);
+      back.rotation.x = 0.16;
+      seat.add(back);
+      var headrest = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.08, 6, 14),
+        fabric);
+      headrest.scale.set(1.15, 1, 0.55);
+      headrest.position.set(0, 1.32, 0.3);
+      seat.add(headrest);
+    });
+    /* pedais */
+    box(0.09, 0.13, 0.02, plastic, -0.5, 0.34, -0.52, interior, -0.5);
+    box(0.09, 0.13, 0.02, plastic, -0.36, 0.34, -0.52, interior, -0.5);
+    box(0.07, 0.16, 0.02, plastic, -0.2, 0.32, -0.52, interior, -0.5);
+
+    /* retrovisores com reflexo real (env compartilhado) */
+    ensureMirrorTarget();
+    var mirrorMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
+      metalness: 1, roughness: 0.04, envMap: mirrorRT.texture,
+      envMapIntensity: 1.35 });
+    window.__mirrorMat = mirrorMat;
+    function mirror(w, h, x, y, z, ry) {
+      var g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = ry;
+      var housing = new THREE.Mesh(new THREE.BoxGeometry(w + 0.03, h + 0.03,
+        0.035), plastic);
+      g.add(housing);
+      var glass = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mirrorMat);
+      glass.position.z = 0.02;
+      glass.name = "mirrorGlass";
+      g.add(glass);
+      interior.add(g);
+      return g;
+    }
+    mirror(0.3, 0.1, 0, 1.4, -0.46, 0);                    // central
+    mirror(0.15, 0.1, -0.84, 1.13, -0.52, 0.5);            // esquerdo
+    mirror(0.15, 0.1, 0.84, 1.13, -0.52, -0.5);            // direito
+
+    /* corpo do motorista (só 1ª pessoa dirigindo): tronco, pernas e
+       braços com mãos no volante; direita sai p/ trocar marcha */
+    driverBody.visible = false;
+    interior.add(driverBody);
+    var hoodieM = new THREE.MeshStandardMaterial({ color: 0x1a1a24,
+      roughness: 0.85, envMapIntensity: 0.25 });
+    var pantsM = new THREE.MeshStandardMaterial({ color: 0x23232e,
+      roughness: 0.9 });
+    var skinM = new THREE.MeshStandardMaterial({ color: 0xc68863,
+      roughness: 0.65 });
+    var torsoD = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.32, 6, 16),
+      hoodieM);
+    torsoD.scale.set(1.14, 1, 0.74);
+    torsoD.position.set(-0.38, 0.98, 0.16);
+    torsoD.rotation.x = 0.1;
+    driverBody.add(torsoD);
+    [-0.49, -0.27].forEach(function (lx) {
+      var thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.26, 6, 14),
+        pantsM);
+      thigh.rotation.x = Math.PI / 2 - 0.18;
+      thigh.position.set(lx, 0.62, -0.08);
+      driverBody.add(thigh);
+      var shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.26, 6, 14),
+        pantsM);
+      shin.position.set(lx, 0.38, -0.3);
+      shin.rotation.x = 0.25;
+      driverBody.add(shin);
+      var shoe = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.25),
+        new THREE.MeshStandardMaterial({ color: 0xe8e8f0, roughness: 0.55 }));
+      shoe.position.set(lx, 0.22, -0.42);
+      driverBody.add(shoe);
+    });
+    function limb(r, mat) {
+      var m = new THREE.Mesh(new THREE.CapsuleGeometry(r, 1, 4, 12), mat);
+      driverBody.add(m);
+      return m;
+    }
+    armSegs.upperL = limb(0.06, hoodieM);
+    armSegs.foreL = limb(0.05, hoodieM);
+    armSegs.upperR = limb(0.06, hoodieM);
+    armSegs.foreR = limb(0.05, hoodieM);
+    handL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), skinM);
+    handL.scale.set(0.9, 1.15, 0.9);
+    driverBody.add(handL);
+    handR = handL.clone();
+    driverBody.add(handR);
+  })();
+  function ensureMirrorTarget() {
+    var want = qualityMode === "high" ? 256
+      : qualityMode === "auto" ? 192 : 128;
+    if (mirrorRT && mirrorSize === want) return;
+    if (mirrorRT) mirrorRT.dispose();
+    mirrorSize = want;
+    mirrorRT = new THREE.WebGLCubeRenderTarget(want, {
+      generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    mirrorCam = new THREE.CubeCamera(0.4, 90, mirrorRT);
+    scene.add(mirrorCam);
+    if (window.__mirrorMat) {
+      window.__mirrorMat.envMap = mirrorRT.texture;
+      window.__mirrorMat.needsUpdate = true;
+    }
+  }
+  function updateMirrors() {
+    if (!mirrorCam) return;
+    mirrorFrame++;
+    var every = qualityMode === "high" ? 2
+      : qualityMode === "auto" ? 3 : 5;
+    if (mirrorFrame % every !== 0) return;
+    ensureMirrorTarget();
+    var p = carWorld(0, 0.1);
+    mirrorCam.position.set(p.x, 1.35, p.z);
+    interior.visible = false;
+    charRoot.visible = false;
+    mirrorCam.update(renderer, scene);
+    interior.visible = true;
+    charRoot.visible = gameMode === "play" && !driving;
+    renderer.shadowMap.needsUpdate = true;
+  }
+  /* forros das portas (presos nos pivôs: abrem junto) */
+  function buildInteriorExtras() {
+    var cardMat = new THREE.MeshStandardMaterial({ color: 0x17171f,
+      roughness: 0.8, envMapIntensity: 0.3 });
+    var violetM = new THREE.MeshStandardMaterial({ color: 0x7c3aed,
+      roughness: 0.55 });
+    [[doorPivotL, -1], [doorPivotR, 1]].forEach(function (cfg) {
+      var pivot = cfg[0], side = cfg[1];
+      if (!pivot) return;
+      var card = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.52, 0.92),
+        cardMat);
+      card.position.set(-side * 0.06, 0.72, 0.52);
+      pivot.add(card);
+      var armrest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.5),
+        cardMat);
+      armrest.position.set(-side * 0.1, 0.82, 0.55);
+      pivot.add(armrest);
+      var strip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 0.8),
+        violetM);
+      strip.position.set(-side * 0.085, 0.95, 0.52);
+      pivot.add(strip);
+      var speaker = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09,
+        0.03, 20), cardMat);
+      speaker.rotation.z = Math.PI / 2;
+      speaker.position.set(-side * 0.085, 0.52, 0.3);
+      pivot.add(speaker);
+    });
+  }
+  var _limbDir = new THREE.Vector3(), _limbMid = new THREE.Vector3(),
+      _upVec = new THREE.Vector3(0, 1, 0);
+  function setLimb(mesh, a, b) {
+    _limbDir.subVectors(b, a);
+    var len = Math.max(0.05, _limbDir.length());
+    _limbMid.addVectors(a, b).multiplyScalar(0.5);
+    mesh.position.copy(_limbMid);
+    mesh.scale.set(1, len, 1);
+    mesh.quaternion.setFromUnitVectors(_upVec, _limbDir.normalize());
+  }
+  function wheelGrip(sideSign) {
+    var a = (sideSign < 0 ? Math.PI : 0) + steerAngle * 4.0;
+    var up = new THREE.Vector3(0, Math.cos(WHEEL_TILT), Math.sin(WHEEL_TILT));
+    return new THREE.Vector3(
+      WHEEL_C.x + Math.cos(a) * WHEEL_R,
+      WHEEL_C.y + Math.sin(a) * up.y * WHEEL_R,
+      WHEEL_C.z + Math.sin(a) * up.z * WHEEL_R + 0.025);
+  }
+  function poseDriverArms(dt) {
+    if (!driverBody.visible) return;
+    if (shiftAnimT < 1) {
+      shiftAnimT = Math.min(1, shiftAnimT + dt / 0.55);
+      if (!shiftEngaged && shiftAnimT >= 0.5) {
+        gear = shiftToGear;
+        shiftEngaged = true;
+        updateGearUI();
+        playLatchSound(true);
+      }
+    }
+    var knobT = gearKnobTarget(shiftAnimT < 1 && shiftAnimT >= 0.5
+      ? shiftToGear : gear);
+    gearKnobPos.lerp(knobT, 1 - Math.exp(-dt * 14));
+    if (gearLever) {
+      gearLever.rotation.z = -(gearKnobPos.x + 0.03) * 2.4;
+      gearLever.rotation.x = (gearKnobPos.z + 0.02) * 2.2;
+    }
+    var shoulderL = new THREE.Vector3(-0.62, 1.2, 0.1);
+    var shoulderR = new THREE.Vector3(-0.14, 1.2, 0.1);
+    var gripL = wheelGrip(-1), gripR = wheelGrip(1);
+    var handPosR = gripR.clone();
+    if (shiftAnimT < 1) {
+      var t = shiftAnimT;
+      var knob = gearKnobPos.clone(); knob.y += 0.02;
+      if (t < 0.38) {
+        var k1 = t / 0.38;
+        handPosR.lerpVectors(gripR, knob, k1 * k1 * (3 - 2 * k1));
+        handPosR.y += Math.sin(k1 * Math.PI) * 0.07;
+      } else if (t < 0.62) {
+        handPosR.copy(knob);
+      } else {
+        var k2 = (t - 0.62) / 0.38;
+        handPosR.lerpVectors(knob, gripR, k2 * k2 * (3 - 2 * k2));
+        handPosR.y += Math.sin(k2 * Math.PI) * 0.07;
+      }
+    }
+    function arm(upper, fore, shoulder, hand, outSign) {
+      var elbow = shoulder.clone().add(hand).multiplyScalar(0.5);
+      elbow.x += outSign * 0.13;
+      elbow.y -= 0.17;
+      elbow.z += 0.06;
+      setLimb(upper, shoulder, elbow);
+      setLimb(fore, elbow, hand);
+    }
+    arm(armSegs.upperL, armSegs.foreL, shoulderL, gripL, -1);
+    arm(armSegs.upperR, armSegs.foreR, shoulderR, handPosR, 1);
+    handL.position.copy(gripL);
+    handR.position.copy(handPosR);
+    handL.rotation.z = steerAngle * 4.0;
+    handR.rotation.z = shiftAnimT < 1 ? 0 : steerAngle * 4.0;
+  }
+  function updateCockpit(dt, throttle) {
+    if (wheelSpinGroup) wheelSpinGroup.rotation.z = steerAngle * 4.0;
+    if (needleSpeed) {
+      needleSpeed.rotation.z = 2.35 -
+        clampNum(Math.abs(carSpeed) * 3.6 / 180, 0, 1) * 4.71;
+    }
+    if (needleRpm) {
+      needleRpm.rotation.z = 2.35 -
+        clampNum(rpm / 8000, 0, 1) * 4.71;
+    }
+    poseDriverArms(dt);
+    updateEngineSound(throttle || 0);
+  }
+
+  gameReady = true;
+  refreshGameUI();
+  updateSheetBottom();
+
   /* estado exposto para conferência */
   window.__sub = {
     get x() { return x; },
@@ -4586,6 +6396,59 @@
     pulse: pulse,
     bandLevelFromDb: bandLevelFromDb,
     feedBass: function (raw, dt) { updateBass(raw, dt || 1 / 60); },
+    get gameMode() { return gameMode; },
+    setGameMode: setGameMode,
+    get camMode() { return camMode; },
+    setCamMode: setCamMode,
+    get driving() { return driving; },
+    get nearDoor() { return nearDoor; },
+    enterCar: enterCar,
+    exitCar: exitCar,
+    get charPos() { return { x: charX, z: charZ, yaw: charYaw,
+      speed: charSpeed }; },
+    setCharPos: function (x, z, yaw) {
+      charX = x; charZ = z;
+      if (yaw != null) charYaw = yaw;
+      charVX = 0; charVZ = 0;
+      charRoot.position.set(charX, 0, charZ);
+      charRoot.rotation.y = charYaw;
+      lastRenderedX = null;
+    },
+    setJoy: function (x, y, run) {
+      joyVec.x = x || 0; joyVec.y = y || 0; runHeld = !!run;
+      lastRenderedX = null;
+    },
+    get carPos() { return { x: carX, z: carZ, yaw: carYaw,
+      speed: carSpeed, steer: steerAngle }; },
+    setDrive: function (gas, brake, steer) {
+      testDrive = (gas == null && brake == null && steer == null)
+        ? null : { gas: gas || 0, brake: brake || 0, steer: steer || 0 };
+      lastRenderedX = null;
+    },
+    setCamYaw: function (yaw, pitch) {
+      if (yaw != null) camYaw = yaw;
+      if (pitch != null) camPitch = pitch;
+      camSnap = true;
+      lastRenderedX = null;
+    },
+    get uiHidden() { return uiHidden; },
+    setUiHidden: setUiHidden,
+    get wheelSteerDeg() {
+      var f = wheelPivots.filter(function (w) { return w.front; });
+      return f.length ? f[0].pivot.rotation.y * 180 / Math.PI : 0;
+    },
+    get wheelSpin() { return wheelSpin; },
+    get gear() { return gear; },
+    get rpm() { return rpm; },
+    shiftGear: shiftGear,
+    setGear: function (g) {
+      gear = clampNum(Math.round(g) || 0, -1, 5);
+      shiftAnimT = 1; shiftEngaged = true;
+      updateGearUI();
+      lastRenderedX = null;
+    },
+    get nearDoorSide() { return nearDoorSide; },
+    get doorOpenForEnter() { return doorIsOpen(nearDoorSide); },
     resetBassStats: resetBassStats
   };
 
@@ -4617,6 +6480,7 @@
   var prevEffGhosts = -1, prevBlurAmount = -1, prevShakeActive = false;
   var appliedViewOffX = 0, appliedViewOffY = 0, viewOffsetOn = false;
   function sceneIdle() {
+    if (gameReady && gameMode !== "orbit" && !gameIsIdle()) return false;
     if (auto || dragging || lastRenderedX === null) return false;
     if (hasTrack && !audioEl.paused && !audioEl.ended) return false;
     if (x !== 0 || v !== 0 || blurEnv !== 0 || shakeHit !== 0 ||
@@ -4629,13 +6493,14 @@
        deformação restante a cena continua acordada até ela assentar,
        nunca congela ondulada */
     if (lonaOn && lonaEnergy !== 0) return false;
-    if (Math.abs(camAzT - camAz) > 0.001 ||
+    if ((!gameReady || gameMode === "orbit") &&
+        (Math.abs(camAzT - camAz) > 0.001 ||
         Math.abs(camPolT - camPol) > 0.001 ||
         Math.abs(targetDist * panelDistFactor - camDist) > 0.01 ||
         Math.abs(viewOffXT - viewOffX) > 0.5 ||
         Math.abs(viewOffYT - viewOffY) > 0.5 ||
         Math.abs(panelDistFactorT - panelDistFactor) > 0.002 ||
-        lookCur.distanceTo(lookTarget) > 0.003) return false;
+        lookCur.distanceTo(lookTarget) > 0.003)) return false;
     for (var i = 0; i < subs.length; i++) {
       var e = subs[i];
       if (Math.abs(e.xi) > 0.0004 ||
@@ -4650,7 +6515,7 @@
     requestAnimationFrame(frame);
     try {
       var rawDt = (now - last) / 1000;
-      var dt = Math.min(0.08, rawDt);
+      var dt = rawDt > 0 ? Math.min(0.08, rawDt) : 0;
       last = now;
       if (rawDt > 0 && rawDt < 1 && renderedPrev) {
         frameEmaMs = frameEmaMs * 0.92 +
@@ -4709,6 +6574,7 @@
       if (hasTrack) { updateMeter(); updateProgress(); }
 
       stepPhysics(dt);
+      var gameMoving = gameReady ? stepGame(dt, now) : false;
       var lonaMoving = stepLona(dt);
       var airMoving = stepAir(dt);
       var openingsMoving = stepOpenings(dt);
@@ -4716,7 +6582,7 @@
          movem (antes era todo quadro: microtravamento clássico) e
          uma vez no assentamento final */
       var shadowJustUpdated = false;
-      if (airMoving || openingsMoving) {
+      if (airMoving || openingsMoving || gameMoving) {
         if (now >= shadowNextAt) {
           renderer.shadowMap.needsUpdate = true;
           shadowNextAt = now + 140;
@@ -4842,8 +6708,8 @@
       carBody.position.y = suspensionHeight + suspYeff +
         bodyVib * 0.005 * Math.sin(nowSec * 91) * downScale;
       carBody.rotation.x = airPitch + suspPitchEff + airVel * 0.012 +
-        bodyVib * 0.0016 * Math.sin(nowSec * 83 + 1.3);
-      carBody.rotation.z =
+        drivePitch + bodyVib * 0.0016 * Math.sin(nowSec * 83 + 1.3);
+      carBody.rotation.z = driveRoll +
         bodyVib * 0.0018 * Math.sin(nowSec * 77 + 0.6);
       /* cambagem acompanha a altura de cada eixo (e o afundamento da
          pancada): frente socada entorta p/ dentro e não atravessa o
@@ -4887,7 +6753,8 @@
         layoutDelta > 0.002 ||
         Math.abs(suspY) > 0.0003 || Math.abs(suspV) > 0.0008 ||
         Math.abs(suspPitch) > 0.0002 ||
-        airMoving || openingsMoving || lonaMoving ||
+        airMoving || openingsMoving || lonaMoving || gameMoving ||
+        (gameReady && gameMode !== "orbit") ||
         ghostVisChanged || shakeJustStopped || shadowJustUpdated ||
         Math.abs(viewOffXT - viewOffX) > 0.5 ||
         Math.abs(viewOffYT - viewOffY) > 0.5 ||
